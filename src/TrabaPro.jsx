@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const STORAGE_KEY = "trabapro_prototipo_v6";
+const STORAGE_KEY = "trabapro_prototipo_v7";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 
 function makeBirdSvgDataUrl(plumaje = "Gallino", sexo = "Gallo") {
@@ -38,6 +38,26 @@ function getBirdImageSrc(ave) {
   if (raw.startsWith("data:") || raw.startsWith("http")) return raw;
   const base = import.meta.env.BASE_URL || "/";
   return raw.startsWith("/") ? `${base}${raw.slice(1)}` : `${base}${raw}`;
+}
+
+function compressImageFile(file, callback) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const size = 320;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, size, size);
+      const compressed = canvas.toDataURL("image/jpeg", 0.82);
+      callback(compressed);
+    };
+    img.src = String(reader.result || "");
+  };
+  reader.readAsDataURL(file);
 }
 
 function getStatusStyle(estado = "") {
@@ -456,6 +476,22 @@ export default function TrabaPro() {
   });
 
   const [logoError, setLogoError] = useState(false);
+  const [isEditingAve, setIsEditingAve] = useState(false);
+
+  const [editAveForm, setEditAveForm] = useState({
+    placa: "",
+    nombre: "",
+    plumaje: "Gallino",
+    sexo: "Gallo",
+    estado: "Cuido",
+    galpon: "Galpón A",
+    marcaje: 0,
+    anio: 2025,
+    castador: "Don Tomás",
+    padreId: "",
+    madreId: "",
+    fotoUrl: "",
+  });
 
   const [newAve, setNewAve] = useState({
     placa: "",
@@ -517,14 +553,31 @@ export default function TrabaPro() {
   }, [avesMap, state.activeAveId, state.aves]);
 
   useEffect(() => {
-    if (activeAve && activeAve.pesos?.length) {
-      const last = activeAve.pesos[activeAve.pesos.length - 1];
-      setCuidoForm((prev) => ({
-        ...prev,
-        lb: last.lb,
-        oz: last.oz,
-        dec: last.dec,
-      }));
+    if (activeAve) {
+      setEditAveForm({
+        placa: activeAve.placa || "",
+        nombre: activeAve.nombre || "",
+        plumaje: activeAve.plumaje || "Gallino",
+        sexo: activeAve.sexo || "Gallo",
+        estado: activeAve.estado || "Cuido",
+        galpon: activeAve.galpon || "Galpón A",
+        marcaje: activeAve.marcaje ?? 0,
+        anio: activeAve.anio || 2025,
+        castador: activeAve.castador || "Don Tomás",
+        padreId: activeAve.padreId || "",
+        madreId: activeAve.madreId || "",
+        fotoUrl: activeAve.fotoUrl || "",
+      });
+      setIsEditingAve(false);
+      if (activeAve.pesos?.length) {
+        const last = activeAve.pesos[activeAve.pesos.length - 1];
+        setCuidoForm((prev) => ({
+          ...prev,
+          lb: last.lb,
+          oz: last.oz,
+          dec: last.dec,
+        }));
+      }
     }
   }, [activeAve?.id]);
 
@@ -629,23 +682,49 @@ export default function TrabaPro() {
 
   function handlePhotoUpload(e) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const size = 320;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, size, size);
-        const compressed = canvas.toDataURL("image/jpeg", 0.8);
-        setNewAve((prev) => ({ ...prev, fotoUrl: compressed }));
-      };
-      img.src = String(reader.result || "");
-    };
-    reader.readAsDataURL(file);
+    compressImageFile(file, (compressed) => {
+      setNewAve((prev) => ({ ...prev, fotoUrl: compressed }));
+    });
+  }
+
+  function handleEditPhotoUpload(e) {
+    const file = e.target.files?.[0];
+    compressImageFile(file, (compressed) => {
+      setEditAveForm((prev) => ({ ...prev, fotoUrl: compressed }));
+    });
+  }
+
+  function handleSaveAveEdit(e) {
+    e.preventDefault();
+    if (!canEdit || !activeAve) return;
+    const cleanPlaca = (editAveForm.placa || activeAve.placa || activeAve.id).trim();
+    const nextId = cleanPlaca || activeAve.id;
+
+    setState((s) => ({
+      ...s,
+      activeAveId: nextId,
+      selectedIds: s.selectedIds.map((x) => (x === activeAve.id ? nextId : x)),
+      aves: s.aves.map((a) => {
+        if (a.id !== activeAve.id) return a;
+        return {
+          ...a,
+          id: nextId,
+          placa: cleanPlaca,
+          nombre: editAveForm.nombre.trim() || `Ave #${cleanPlaca}`,
+          plumaje: editAveForm.plumaje,
+          sexo: editAveForm.sexo,
+          estado: editAveForm.estado,
+          galpon: editAveForm.galpon,
+          marcaje: Number(editAveForm.marcaje) || 0,
+          anio: Number(editAveForm.anio) || a.anio,
+          castador: editAveForm.castador.trim() || a.castador,
+          padreId: editAveForm.padreId.trim(),
+          madreId: editAveForm.madreId.trim(),
+          fotoUrl: editAveForm.fotoUrl,
+        };
+      }),
+    }));
+    setIsEditingAve(false);
   }
 
   function handleCreateAve(e) {
@@ -776,6 +855,13 @@ export default function TrabaPro() {
     state.marcajeFilter !== "TODOS" ||
     state.yearFilter !== "TODOS" ||
     state.castadorFilter !== "TODOS";
+
+  const previewEditSrc = getBirdImageSrc({
+    ...activeAve,
+    fotoUrl: editAveForm.fotoUrl,
+    plumaje: editAveForm.plumaje,
+    sexo: editAveForm.sexo,
+  });
 
   return (
     <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", paddingBottom: 86 }}>
@@ -1146,16 +1232,216 @@ export default function TrabaPro() {
                   </div>
                 </div>
 
-                <select
-                  value={activeAve.id}
-                  onChange={(e) => setState((s) => ({ ...s, activeAveId: e.target.value }))}
-                  style={{ padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontWeight: 700, fontSize: 13 }}
-                >
-                  {state.aves.map((a) => (
-                    <option key={a.id} value={a.id}>Cambiar ave: #{a.placa} {a.nombre}</option>
-                  ))}
-                </select>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingAve((v) => !v)}
+                      style={{
+                        padding: "8px 14px",
+                        borderRadius: 10,
+                        border: `1px solid ${isEditingAve ? "#3b82f6" : border}`,
+                        background: isEditingAve ? "#2563eb" : elevatedBg,
+                        color: isEditingAve ? "#fff" : "#60a5fa",
+                        fontWeight: 700,
+                        fontSize: 13,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {isEditingAve ? "Cerrar edición" : "✎ Editar perfil / Foto"}
+                    </button>
+                  )}
+                  <select
+                    value={activeAve.id}
+                    onChange={(e) => setState((s) => ({ ...s, activeAveId: e.target.value }))}
+                    style={{ padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontWeight: 700, fontSize: 13 }}
+                  >
+                    {state.aves.map((a) => (
+                      <option key={a.id} value={a.id}>Cambiar ave: #{a.placa} {a.nombre}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
+
+              {isEditingAve && canEdit && (
+                <form
+                  onSubmit={handleSaveAveEdit}
+                  style={{
+                    marginTop: 16,
+                    padding: 16,
+                    borderRadius: 14,
+                    background: elevatedBg,
+                    border: "1px solid rgba(59,130,246,0.45)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                    <strong style={{ fontSize: 15, color: "#60a5fa" }}>Editar Datos y Foto de la Placa</strong>
+                    <span style={{ fontSize: 12, color: muted }}>Los cambios se guardan al pulsar "Guardar cambios"</span>
+                  </div>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, padding: 12, borderRadius: 12, background: cardBg, border: `1px solid ${border}` }}>
+                    <img
+                      src={previewEditSrc}
+                      alt="Vista previa"
+                      onError={(e) => {
+                        e.currentTarget.src = makeBirdSvgDataUrl(editAveForm.plumaje, editAveForm.sexo);
+                      }}
+                      style={{ width: 72, height: 72, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: elevatedBg }}
+                    />
+                    <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 8 }}>
+                      <label style={{ fontSize: 12, fontWeight: 700 }}>
+                        Actualizar imagen (cámara o galería):
+                        <input type="file" accept="image/*" onChange={handleEditPhotoUpload} style={{ display: "block", marginTop: 4, fontSize: 12 }} />
+                      </label>
+                      <input
+                        placeholder="O escribe ruta/URL de imagen (ej. /aves/641.png o https://...)"
+                        value={editAveForm.fotoUrl}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, fotoUrl: e.target.value }))}
+                        style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Placa / ID
+                      <input
+                        required
+                        value={editAveForm.placa}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, placa: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Nombre
+                      <input
+                        value={editAveForm.nombre}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, nombre: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Sexo
+                      <select
+                        value={editAveForm.sexo}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, sexo: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      >
+                        <option value="Gallo">Gallo</option>
+                        <option value="Pollo">Pollo</option>
+                        <option value="Gallina">Gallina</option>
+                        <option value="Polla">Polla</option>
+                      </select>
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Plumaje
+                      <select
+                        value={editAveForm.plumaje}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, plumaje: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      >
+                        <option value="Gallino">Gallino</option>
+                        <option value="Giro">Giro</option>
+                        <option value="Cenizo">Cenizo</option>
+                        <option value="Pinto">Pinto</option>
+                        <option value="Indio">Indio</option>
+                        <option value="Jabao">Jabao</option>
+                        <option value="Negro">Negro</option>
+                      </select>
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Estado
+                      <select
+                        value={editAveForm.estado}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, estado: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      >
+                        <option value="Cuido">Cuido</option>
+                        <option value="Ganó">Ganó</option>
+                        <option value="Descanso">Descanso</option>
+                        <option value="Cría">Cría</option>
+                        <option value="Reproductor">Reproductor</option>
+                      </select>
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Galpón
+                      <select
+                        value={editAveForm.galpon}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, galpon: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      >
+                        <option value="Galpón A">Galpón A</option>
+                        <option value="Galpón B">Galpón B</option>
+                        <option value="Galpón C">Galpón C</option>
+                        <option value="Galpón D">Galpón D</option>
+                      </select>
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Marcaje
+                      <input
+                        type="number"
+                        min={0}
+                        max={15}
+                        value={editAveForm.marcaje}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, marcaje: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Año
+                      <input
+                        type="number"
+                        value={editAveForm.anio}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, anio: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Castador
+                      <input
+                        value={editAveForm.castador}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, castador: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Placa Padre
+                      <input
+                        value={editAveForm.padreId}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, padreId: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                    <label style={{ fontSize: 12, color: muted }}>
+                      Placa Madre
+                      <input
+                        value={editAveForm.madreId}
+                        onChange={(e) => setEditAveForm((p) => ({ ...p, madreId: e.target.value }))}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                      />
+                    </label>
+                  </div>
+
+                  <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingAve(false)}
+                      style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      style={{ padding: "8px 16px", borderRadius: 10, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
+                    >
+                      Guardar cambios
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginTop: 14 }}>
                 <div style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}` }}>
