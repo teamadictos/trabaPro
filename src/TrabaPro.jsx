@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const STORAGE_KEY = "trabapro_prototipo_v7";
+const STORAGE_KEY = "trabapro_prototipo_v8";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 
 function makeBirdSvgDataUrl(plumaje = "Gallino", sexo = "Gallo") {
@@ -58,72 +58,6 @@ function compressImageFile(file, callback) {
     img.src = String(reader.result || "");
   };
   reader.readAsDataURL(file);
-}
-
-function getStatusStyle(estado = "") {
-  const e = estado.toLowerCase();
-  if (e.includes("cuido")) return { bg: "rgba(37,99,235,0.16)", color: "#60a5fa", border: "rgba(59,130,246,0.35)", accent: "#3b82f6" };
-  if (e.includes("gan")) return { bg: "rgba(22,163,74,0.18)", color: "#4ade80", border: "rgba(34,197,94,0.35)", accent: "#22c55e" };
-  if (e.includes("descanso")) return { bg: "rgba(217,119,6,0.18)", color: "#fbbf24", border: "rgba(245,158,11,0.35)", accent: "#f59e0b" };
-  if (e.includes("cría") || e.includes("cria")) return { bg: "rgba(168,85,247,0.18)", color: "#c084fc", border: "rgba(168,85,247,0.35)", accent: "#a855f7" };
-  if (e.includes("reproductor")) return { bg: "rgba(234,88,12,0.18)", color: "#fb923c", border: "rgba(249,115,22,0.35)", accent: "#f97316" };
-  if (e.includes("perdi")) return { bg: "rgba(220,38,38,0.18)", color: "#f87171", border: "rgba(239,68,68,0.35)", accent: "#ef4444" };
-  return { bg: "rgba(148,163,184,0.16)", color: "#cbd5e1", border: "rgba(148,163,184,0.3)", accent: "#94a3b8" };
-}
-
-function NavIcon({ id, active }) {
-  const stroke = active ? "#3b82f6" : "currentColor";
-  const sw = active ? 2.3 : 1.8;
-  if (id === "inventario") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="3" width="7" height="7" rx="1.5" />
-        <rect x="3" y="14" width="7" height="7" rx="1.5" />
-        <rect x="14" y="14" width="7" height="7" rx="1.5" />
-      </svg>
-    );
-  }
-  if (id === "ficha") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="8" y1="13" x2="16" y2="13" />
-        <line x1="8" y1="17" x2="13" y2="17" />
-      </svg>
-    );
-  }
-  if (id === "cruces") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 3v3a4 4 0 0 0 8 0V3" />
-        <path d="M12 10v11" />
-        <path d="M8 21h8" />
-        <circle cx="12" cy="15" r="2.5" />
-      </svg>
-    );
-  }
-  if (id === "coliseo") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-        <path d="M4 22h16" />
-        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
 }
 
 const INITIAL_DATA = {
@@ -433,36 +367,6 @@ function calculateConsanguinidad(ave, avesMap) {
   return { pct: Number(total.toFixed(2)), commonAncestors };
 }
 
-function WeightSparkline({ pesos = [], isDark }) {
-  if (!pesos || pesos.length < 2) return null;
-  const values = pesos.map((p) => totalOz(p));
-  const min = Math.min(...values) - 0.5;
-  const max = Math.max(...values) + 0.5;
-  const span = Math.max(0.5, max - min);
-  const w = 260;
-  const h = 54;
-  const pts = values.map((v, i) => {
-    const x = 10 + (i / (values.length - 1)) * (w - 20);
-    const y = h - 10 - ((v - min) / span) * (h - 20);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  return (
-    <div style={{ marginTop: 10, padding: "8px 10px", borderRadius: 10, background: isDark ? "rgba(15,23,42,0.65)" : "#f1f5f9" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: isDark ? "#94a3b8" : "#64748b", marginBottom: 4 }}>
-        <span>Curva de peso ({pesos.length} controles)</span>
-        <span>{formatPeso(pesos[0])} → {formatPeso(pesos[pesos.length - 1])}</span>
-      </div>
-      <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
-        <polyline fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={pts.join(" ")} />
-        {pts.map((pt, idx) => {
-          const [cx, cy] = pt.split(",");
-          return <circle key={idx} cx={cx} cy={cy} r="3.5" fill={idx === pts.length - 1 ? "#22c55e" : "#3b82f6"} />;
-        })}
-      </svg>
-    </div>
-  );
-}
-
 export default function TrabaPro() {
   const [state, setState] = useState(() => {
     try {
@@ -476,22 +380,6 @@ export default function TrabaPro() {
   });
 
   const [logoError, setLogoError] = useState(false);
-  const [isEditingAve, setIsEditingAve] = useState(false);
-
-  const [editAveForm, setEditAveForm] = useState({
-    placa: "",
-    nombre: "",
-    plumaje: "Gallino",
-    sexo: "Gallo",
-    estado: "Cuido",
-    galpon: "Galpón A",
-    marcaje: 0,
-    anio: 2025,
-    castador: "Don Tomás",
-    padreId: "",
-    madreId: "",
-    fotoUrl: "",
-  });
 
   const [newAve, setNewAve] = useState({
     placa: "",
@@ -581,15 +469,24 @@ export default function TrabaPro() {
     }
   }, [activeAve?.id]);
 
-  const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
+  const [isEditingAve, setIsEditingAve] = useState(false);
+  const [editAveForm, setEditAveForm] = useState({
+    placa: "",
+    nombre: "",
+    plumaje: "Gallino",
+    sexo: "Gallo",
+    estado: "Cuido",
+    galpon: "Galpón A",
+    marcaje: 0,
+    anio: 2025,
+    castador: "Don Tomás",
+    padreId: "",
+    madreId: "",
+    fotoUrl: "",
+  });
 
-  const inventorySummary = useMemo(() => {
-    const total = state.aves.length;
-    const cuido = state.aves.filter((a) => a.estado === "Cuido").length;
-    const ganadoras = state.aves.filter((a) => (a.peleas || []).some((p) => p.resultado === "Ganó")).length;
-    const cria = state.aves.filter((a) => a.estado === "Cría" || a.estado === "Reproductor").length;
-    return { total, cuido, ganadoras, cria };
-  }, [state.aves]);
+  const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
+  const canEditPlaca = state.role === "administrador";
 
   const filteredAves = useMemo(() => {
     const q = state.search.trim().toLowerCase();
@@ -621,13 +518,11 @@ export default function TrabaPro() {
 
   const globalStats = useMemo(() => {
     let v = 0, d = 0, t = 0, n = 0;
-    const combates = [];
     for (const ave of state.aves) {
       for (const p of ave.peleas || []) {
         if (state.torneoFilter !== "TODOS" && p.torneo !== state.torneoFilter) continue;
         if (state.yearFilter !== "TODOS" && !String(p.fecha || "").includes(String(state.yearFilter))) continue;
         if (state.castadorFilter !== "TODOS" && ave.castador !== state.castadorFilter) continue;
-        combates.push({ ...p, avePlaca: ave.placa, aveNombre: ave.nombre, aveFoto: getBirdImageSrc(ave) });
         if (p.resultado === "Ganó") v += 1;
         else if (p.resultado === "Perdió") d += 1;
         else if (p.resultado === "Tabla") t += 1;
@@ -635,7 +530,7 @@ export default function TrabaPro() {
       }
     }
     const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
-    return { v, d, t, n, promedio, combates };
+    return { v, d, t, n, promedio };
   }, [state.aves, state.torneoFilter, state.yearFilter, state.castadorFilter]);
 
   const crucesRecomendados = useMemo(() => {
@@ -697,7 +592,9 @@ export default function TrabaPro() {
   function handleSaveAveEdit(e) {
     e.preventDefault();
     if (!canEdit || !activeAve) return;
-    const cleanPlaca = (editAveForm.placa || activeAve.placa || activeAve.id).trim();
+    const cleanPlaca = canEditPlaca
+      ? (editAveForm.placa || activeAve.placa || activeAve.id).trim()
+      : (activeAve.placa || activeAve.id).trim();
     const nextId = cleanPlaca || activeAve.id;
 
     setState((s) => ({
@@ -826,13 +723,11 @@ export default function TrabaPro() {
   }
 
   const isDark = state.theme === "dark";
-  const bg = isDark ? "#090e1a" : "#f1f5f9";
-  const cardBg = isDark ? "#131c31" : "#ffffff";
-  const elevatedBg = isDark ? "#1a2540" : "#f8fafc";
+  const bg = isDark ? "#0f172a" : "#f8fafc";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
   const text = isDark ? "#f8fafc" : "#0f172a";
   const muted = isDark ? "#94a3b8" : "#475569";
-  const border = isDark ? "#24324f" : "#e2e8f0";
-  const shadow = isDark ? "0 10px 25px -8px rgba(0,0,0,0.55)" : "0 8px 20px -6px rgba(15,23,42,0.08)";
+  const border = isDark ? "#334155" : "#e2e8f0";
 
   const activeCons = activeAve ? calculateConsanguinidad(activeAve, avesMap) : { pct: 0, commonAncestors: [] };
   const activeRecord = activeAve ? getRecordSummary(activeAve.peleas) : { v: 0, d: 0, t: 0, n: 0, promedio: 0, textoCorto: "0V-0D-0T" };
@@ -847,317 +742,197 @@ export default function TrabaPro() {
     }
   }
 
-  const hasActiveFilters =
-    state.search ||
-    state.sexoFilter !== "TODOS" ||
-    state.estadoFilter !== "TODOS" ||
-    state.galponFilter !== "TODOS" ||
-    state.marcajeFilter !== "TODOS" ||
-    state.yearFilter !== "TODOS" ||
-    state.castadorFilter !== "TODOS";
-
-  const previewEditSrc = getBirdImageSrc({
-    ...activeAve,
-    fotoUrl: editAveForm.fotoUrl,
-    plumaje: editAveForm.plumaje,
-    sexo: editAveForm.sexo,
-  });
-
   return (
-    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", paddingBottom: 86 }}>
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 20,
-          background: isDark ? "rgba(19,28,49,0.92)" : "rgba(255,255,255,0.92)",
-          backdropFilter: "blur(10px)",
-          borderBottom: `1px solid ${border}`,
-          padding: "12px 16px",
-        }}
-      >
-        <div style={{ maxWidth: 980, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {!logoError ? (
-              <img
-                src={LOGO_SRC}
-                alt="Logo TrabaPro"
-                onError={() => setLogoError(true)}
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 12,
-                  objectFit: "cover",
-                  border: "2px solid rgba(59,130,246,0.45)",
-                  background: elevatedBg,
-                  boxShadow: "0 4px 12px rgba(37,99,235,0.25)",
-                }}
-              />
-            ) : (
-              <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg, #2563eb, #1d4ed8)", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                TP
-              </div>
-            )}
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontWeight: 900, fontSize: 19, letterSpacing: "-0.02em" }}>TrabaPro</span>
-                <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "rgba(59,130,246,0.18)", color: "#60a5fa", letterSpacing: "0.04em" }}>
-                  PRO
-                </span>
-              </div>
-              <div style={{ fontSize: 12, color: muted }}>{state.activeRoleLabel}</div>
+    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 76 }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 20, background: cardBg, borderBottom: `1px solid ${border}`, padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {!logoError ? (
+            <img
+              src={LOGO_SRC}
+              alt="Logo TrabaPro"
+              onError={() => setLogoError(true)}
+              style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+            />
+          ) : (
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: "#2563eb", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              TP
             </div>
+          )}
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.02em" }}>TrabaPro</div>
+            <div style={{ fontSize: 12, color: muted }}>{state.activeRoleLabel}</div>
           </div>
+        </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
-              style={{ padding: "7px 11px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
-            >
-              {isDark ? "☀ Claro" : "☾ Oscuro"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setState((s) => ({ ...s, online: !s.online }))}
-              style={{
-                padding: "7px 12px",
-                borderRadius: 999,
-                border: "none",
-                cursor: "pointer",
-                fontSize: 12,
-                fontWeight: 700,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                background: state.online ? "rgba(22,163,74,0.2)" : "rgba(217,119,6,0.2)",
-                color: state.online ? "#4ade80" : "#fbbf24",
-              }}
-            >
-              <span style={{ width: 7, height: 7, borderRadius: 999, background: state.online ? "#22c55e" : "#f59e0b" }} />
-              {state.online ? "Nube al día" : "Sin conexión"}
-            </button>
-          </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
+            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer", fontSize: 12 }}
+          >
+            {isDark ? "Claro" : "Oscuro"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, online: !s.online }))}
+            style={{
+              padding: "6px 10px",
+              borderRadius: 999,
+              border: "none",
+              cursor: "pointer",
+              fontSize: 12,
+              fontWeight: 700,
+              background: state.online ? "#16a34a" : "#d97706",
+              color: "#ffffff",
+            }}
+          >
+            {state.online ? "Nube al día" : "Sin conexión"}
+          </button>
         </div>
       </header>
 
-      <main style={{ maxWidth: 980, margin: "0 auto", padding: 16 }}>
-        {/* ======================== 1. INVENTARIO ======================== */}
+      <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
         {state.tab === "inventario" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))", gap: 10 }}>
-              {[
-                { label: "Total aves", value: inventorySummary.total, color: "#3b82f6" },
-                { label: "En cuido", value: inventorySummary.cuido, color: "#60a5fa" },
-                { label: "Con victoria", value: inventorySummary.ganadoras, color: "#22c55e" },
-                { label: "Cría / Reprod.", value: inventorySummary.cria, color: "#c084fc" },
-              ].map((stat) => (
-                <div key={stat.label} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: "12px 14px", boxShadow: shadow }}>
-                  <div style={{ fontSize: 11, color: muted, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>{stat.label}</div>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: stat.color, marginTop: 2 }}>{stat.value}</div>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 14, boxShadow: shadow }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                <input
-                  value={state.search}
-                  onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
-                  placeholder='Busca placa, nombre, o escribe "cuido", "ganó", "marcados 8"...'
-                  style={{ flex: 1, minWidth: 220, padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 14 }}
-                />
+          <div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+              <input
+                value={state.search}
+                onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
+                placeholder='Busca placa, o escribe "cuido", "ganó" o "marcados 8"...'
+                style={{ flex: 1, minWidth: 220, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 14 }}
+              />
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
+                style={{ padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, cursor: "pointer" }}
+              >
+                123 Placa
+              </button>
+              {canEdit && (
                 <button
                   type="button"
-                  onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
-                  style={{ padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: state.keypadOpen ? "#2563eb" : elevatedBg, color: state.keypadOpen ? "#fff" : text, fontWeight: 700, cursor: "pointer" }}
+                  onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+                  style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
                 >
-                  123 Placa
+                  + Nueva Ave
                 </button>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                    style={{ padding: "10px 16px", borderRadius: 10, border: "none", background: "linear-gradient(135deg, #2563eb, #1d4ed8)", color: "#fff", fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 12px rgba(37,99,235,0.35)" }}
-                  >
-                    + Nueva Ave
-                  </button>
-                )}
-              </div>
-
-              {state.keypadOpen && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12, background: elevatedBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => {
-                        if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
-                        else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
-                        else setState((s) => ({ ...s, search: s.search + k }));
-                      }}
-                      style={{
-                        padding: "12px",
-                        borderRadius: 10,
-                        border: `1px solid ${border}`,
-                        background: k === "Listo" ? "#2563eb" : cardBg,
-                        color: k === "Listo" ? "#fff" : text,
-                        fontWeight: 800,
-                        fontSize: 16,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </div>
               )}
+            </div>
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}>
-                  <option value="TODOS">Sexo: Todos</option>
-                  <option value="Gallo">Gallo</option>
-                  <option value="Pollo">Pollo</option>
-                  <option value="Gallina">Gallina</option>
-                  <option value="Polla">Polla</option>
-                </select>
-                <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}>
-                  <option value="TODOS">Estado: Todos</option>
-                  <option value="Cuido">Cuido</option>
-                  <option value="Ganó">Ganó</option>
-                  <option value="Descanso">Descanso</option>
-                  <option value="Cría">Cría</option>
-                  <option value="Reproductor">Reproductor</option>
-                </select>
-                <select value={state.galponFilter} onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}>
-                  <option value="TODOS">Galpón: Todos</option>
-                  <option value="Galpón A">Galpón A</option>
-                  <option value="Galpón B">Galpón B</option>
-                  <option value="Galpón C">Galpón C</option>
-                  <option value="Galpón D">Galpón D</option>
-                </select>
-                <select value={state.marcajeFilter} onChange={(e) => setState((s) => ({ ...s, marcajeFilter: e.target.value }))} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}>
-                  <option value="TODOS">Marcaje: Todos</option>
-                  {Array.from({ length: 16 }, (_, idx) => (
-                    <option key={idx} value={String(idx)}>Marcaje {idx}</option>
-                  ))}
-                </select>
-                <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}>
-                  <option value="TODOS">Año: Todos</option>
-                  <option value="2026">2026</option>
-                  <option value="2025">2025</option>
-                  <option value="2024">2024</option>
-                  <option value="2023">2023</option>
-                </select>
-                <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}>
-                  <option value="TODOS">Castador: Todos</option>
-                  <option value="Don Tomás">Don Tomás</option>
-                  <option value="Reyes">Reyes</option>
-                </select>
-                {hasActiveFilters && (
+            {state.keypadOpen && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12, background: cardBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
                   <button
+                    key={k}
                     type="button"
-                    onClick={() =>
-                      setState((s) => ({
-                        ...s,
-                        search: "",
-                        sexoFilter: "TODOS",
-                        estadoFilter: "TODOS",
-                        galponFilter: "TODOS",
-                        marcajeFilter: "TODOS",
-                        yearFilter: "TODOS",
-                        castadorFilter: "TODOS",
-                      }))
-                    }
-                    style={{ padding: "7px 10px", borderRadius: 8, border: "none", background: "rgba(239,68,68,0.16)", color: "#f87171", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                    onClick={() => {
+                      if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
+                      else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
+                      else setState((s) => ({ ...s, search: s.search + k }));
+                    }}
+                    style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
                   >
-                    Limpiar filtros
+                    {k}
                   </button>
-                )}
+                ))}
               </div>
+            )}
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+              <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Sexo: Todos</option>
+                <option value="Gallo">Gallo</option>
+                <option value="Pollo">Pollo</option>
+                <option value="Gallina">Gallina</option>
+                <option value="Polla">Polla</option>
+              </select>
+              <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Estado: Todos</option>
+                <option value="Cuido">Cuido</option>
+                <option value="Ganó">Ganó</option>
+                <option value="Descanso">Descanso</option>
+                <option value="Cría">Cría</option>
+                <option value="Reproductor">Reproductor</option>
+              </select>
+              <select value={state.galponFilter} onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Galpón: Todos</option>
+                <option value="Galpón A">Galpón A</option>
+                <option value="Galpón B">Galpón B</option>
+                <option value="Galpón C">Galpón C</option>
+                <option value="Galpón D">Galpón D</option>
+              </select>
+              <select value={state.marcajeFilter} onChange={(e) => setState((s) => ({ ...s, marcajeFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Marcaje: Todos</option>
+                {Array.from({ length: 16 }, (_, idx) => (
+                  <option key={idx} value={String(idx)}>Marcaje {idx}</option>
+                ))}
+              </select>
+              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Año: Todos</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+              </select>
+              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Castador: Todos</option>
+                <option value="Don Tomás">Don Tomás</option>
+                <option value="Reyes">Reyes</option>
+              </select>
             </div>
 
             {canEdit && state.selectedIds.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 14, background: cardBg, border: "1px solid #3b82f6", boxShadow: shadow }}>
-                <strong style={{ color: "#60a5fa" }}>{state.selectedIds.length} aves seleccionadas</strong>
-                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, background: cardBg, border: "1px solid #2563eb", marginBottom: 14 }}>
+                <strong>{state.selectedIds.length} aves seleccionadas</strong>
+                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
                   <option value="Galpón A">Galpón A</option>
                   <option value="Galpón B">Galpón B</option>
                   <option value="Galpón C">Galpón C</option>
                   <option value="Galpón D">Galpón D</option>
                 </select>
-                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text }}>
+                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
                   <option value="">Mantener estado</option>
                   <option value="Cuido">Cuido</option>
                   <option value="Descanso">Descanso</option>
                   <option value="Cría">Cría</option>
                 </select>
-                <button type="button" onClick={handleBulkMove} style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                <button type="button" onClick={handleBulkMove} style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                   Mover aves
                 </button>
               </div>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 12 }}>
               {filteredAves.map((ave) => {
                 const rec = getRecordSummary(ave.peleas);
                 const lastPeso = ave.pesos?.[ave.pesos.length - 1];
                 const checked = state.selectedIds.includes(ave.id);
                 const birdImgSrc = getBirdImageSrc(ave);
-                const st = getStatusStyle(ave.estado);
-
                 return (
                   <div
                     key={ave.id}
-                    style={{
-                      background: cardBg,
-                      border: `1px solid ${checked ? "#3b82f6" : border}`,
-                      borderTop: `3px solid ${st.accent}`,
-                      borderRadius: 16,
-                      padding: 14,
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 10,
-                      boxShadow: shadow,
-                    }}
+                    style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <img
                           src={birdImgSrc}
                           alt={`Foto de ${ave.nombre}`}
                           onError={(e) => {
                             e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
                           }}
-                          style={{
-                            width: 62,
-                            height: 62,
-                            borderRadius: 14,
-                            objectFit: "cover",
-                            border: `2px solid ${st.border}`,
-                            background: elevatedBg,
-                            flexShrink: 0,
-                          }}
+                          style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
                         />
                         <div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                            <span style={{ fontSize: 12, fontWeight: 900, padding: "2px 7px", borderRadius: 6, background: elevatedBg, border: `1px solid ${border}` }}>
-                              #{ave.placa}
-                            </span>
-                            <span style={{ fontWeight: 800, fontSize: 16 }}>{ave.nombre}</span>
-                          </div>
-                          <div style={{ fontSize: 12, color: muted, marginTop: 3 }}>
-                            {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje}
-                          </div>
-                          <div style={{ fontSize: 11, color: muted, marginTop: 1 }}>
-                            {ave.galpon} · {ave.castador} ({ave.anio})
+                          <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
+                          <div style={{ fontSize: 12, color: muted }}>
+                            {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
                           </div>
                         </div>
                       </div>
                       <input
                         type="checkbox"
                         checked={checked}
-                        style={{ width: 17, height: 17, accentColor: "#2563eb", cursor: "pointer" }}
                         onChange={() =>
                           setState((s) => ({
                             ...s,
@@ -1167,27 +942,21 @@ export default function TrabaPro() {
                       />
                     </div>
 
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
-                        {ave.estado}
-                      </span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: text }}>
-                        Récord: <span style={{ color: "#60a5fa" }}>{rec.textoCorto}</span>
-                      </span>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                      <span>Estado: <strong>{ave.estado}</strong></span>
+                      <span>{ave.galpon}</span>
                     </div>
-
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 8, borderTop: `1px solid ${border}` }}>
-                      <span style={{ fontSize: 12, color: muted }}>
-                        Peso: <strong style={{ color: text }}>{formatPeso(lastPeso)}</strong>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                        style={{ padding: "7px 14px", borderRadius: 9, border: "none", background: elevatedBg, color: "#60a5fa", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
-                      >
-                        Abrir ficha →
-                      </button>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
+                      <span>Récord: <strong>{rec.textoCorto}</strong></span>
+                      <span>Peso: <strong>{formatPeso(lastPeso)}</strong></span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                      style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}
+                    >
+                      Abrir ficha
+                    </button>
                   </div>
                 );
               })}
@@ -1195,71 +964,48 @@ export default function TrabaPro() {
           </div>
         )}
 
-        {/* ======================== 2. FICHA DEL AVE ======================== */}
         {state.tab === "ficha" && activeAve && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <img
                     src={getBirdImageSrc(activeAve)}
                     alt={`Foto de ${activeAve.nombre}`}
                     onError={(e) => {
                       e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
                     }}
-                    style={{
-                      width: 82,
-                      height: 82,
-                      borderRadius: 18,
-                      objectFit: "cover",
-                      border: `2px solid ${getStatusStyle(activeAve.estado).accent}`,
-                      background: elevatedBg,
-                    }}
+                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
                   />
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 13, fontWeight: 900, padding: "3px 9px", borderRadius: 8, background: "rgba(59,130,246,0.18)", color: "#60a5fa" }}>
-                        PLACA #{activeAve.placa}
-                      </span>
-                      <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: getStatusStyle(activeAve.estado).bg, color: getStatusStyle(activeAve.estado).color }}>
-                        {activeAve.estado}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 22, fontWeight: 900, marginTop: 4 }}>{activeAve.nombre}</div>
+                    <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
                     <div style={{ fontSize: 13, color: muted }}>
-                      {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · {activeAve.galpon} · {activeAve.castador}
+                      {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
                     </div>
                   </div>
                 </div>
-
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontWeight: 800, fontSize: 15, marginRight: 6 }}>
+                    Récord {activeRecord.textoCorto} · Promedio {activeRecord.promedio}
+                  </div>
                   {canEdit && (
                     <button
                       type="button"
                       onClick={() => setIsEditingAve((v) => !v)}
                       style={{
-                        padding: "8px 14px",
-                        borderRadius: 10,
-                        border: `1px solid ${isEditingAve ? "#3b82f6" : border}`,
-                        background: isEditingAve ? "#2563eb" : elevatedBg,
-                        color: isEditingAve ? "#fff" : "#60a5fa",
+                        padding: "7px 12px",
+                        borderRadius: 8,
+                        border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
+                        background: isEditingAve ? "#2563eb" : bg,
+                        color: isEditingAve ? "#fff" : text,
                         fontWeight: 700,
-                        fontSize: 13,
+                        fontSize: 12,
                         cursor: "pointer",
                       }}
                     >
-                      {isEditingAve ? "Cerrar edición" : "✎ Editar perfil / Foto"}
+                      {isEditingAve ? "Cerrar edición" : "Editar perfil / Foto"}
                     </button>
                   )}
-                  <select
-                    value={activeAve.id}
-                    onChange={(e) => setState((s) => ({ ...s, activeAveId: e.target.value }))}
-                    style={{ padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontWeight: 700, fontSize: 13 }}
-                  >
-                    {state.aves.map((a) => (
-                      <option key={a.id} value={a.id}>Cambiar ave: #{a.placa} {a.nombre}</option>
-                    ))}
-                  </select>
                 </div>
               </div>
 
@@ -1267,52 +1013,59 @@ export default function TrabaPro() {
                 <form
                   onSubmit={handleSaveAveEdit}
                   style={{
-                    marginTop: 16,
-                    padding: 16,
-                    borderRadius: 14,
-                    background: elevatedBg,
-                    border: "1px solid rgba(59,130,246,0.45)",
+                    marginTop: 14,
+                    padding: 14,
+                    borderRadius: 12,
+                    background: bg,
+                    border: "1px solid #2563eb",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 12,
+                    gap: 10,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                    <strong style={{ fontSize: 15, color: "#60a5fa" }}>Editar Datos y Foto de la Placa</strong>
-                    <span style={{ fontSize: 12, color: muted }}>Los cambios se guardan al pulsar "Guardar cambios"</span>
-                  </div>
-
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, padding: 12, borderRadius: 12, background: cardBg, border: `1px solid ${border}` }}>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>Editar Perfil y Foto del Ave</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: 10, borderRadius: 10, background: cardBg, border: `1px solid ${border}` }}>
                     <img
-                      src={previewEditSrc}
+                      src={getBirdImageSrc({ ...activeAve, fotoUrl: editAveForm.fotoUrl, plumaje: editAveForm.plumaje, sexo: editAveForm.sexo })}
                       alt="Vista previa"
                       onError={(e) => {
                         e.currentTarget.src = makeBirdSvgDataUrl(editAveForm.plumaje, editAveForm.sexo);
                       }}
-                      style={{ width: 72, height: 72, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: elevatedBg }}
+                      style={{ width: 64, height: 64, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
                     />
-                    <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div style={{ flex: 1, minWidth: 190, display: "flex", flexDirection: "column", gap: 6 }}>
                       <label style={{ fontSize: 12, fontWeight: 700 }}>
-                        Actualizar imagen (cámara o galería):
+                        Actualizar imagen:
                         <input type="file" accept="image/*" onChange={handleEditPhotoUpload} style={{ display: "block", marginTop: 4, fontSize: 12 }} />
                       </label>
                       <input
-                        placeholder="O escribe ruta/URL de imagen (ej. /aves/641.png o https://...)"
+                        placeholder="Ruta o URL de foto (opcional)"
                         value={editAveForm.fotoUrl}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, fotoUrl: e.target.value }))}
-                        style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: elevatedBg, color: text, fontSize: 12 }}
+                        style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 12 }}
                       />
                     </div>
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
                     <label style={{ fontSize: 12, color: muted }}>
-                      Placa / ID
+                      Placa {!canEditPlaca && <span style={{ color: "#d97706" }}>(Solo admin)</span>}
                       <input
                         required
+                        disabled={!canEditPlaca}
                         value={editAveForm.placa}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, placa: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{
+                          width: "100%",
+                          marginTop: 4,
+                          padding: "8px 10px",
+                          borderRadius: 8,
+                          border: `1px solid ${border}`,
+                          background: !canEditPlaca ? cardBg : bg,
+                          color: !canEditPlaca ? muted : text,
+                          fontSize: 13,
+                          cursor: !canEditPlaca ? "not-allowed" : "text",
+                        }}
                       />
                     </label>
                     <label style={{ fontSize: 12, color: muted }}>
@@ -1320,7 +1073,7 @@ export default function TrabaPro() {
                       <input
                         value={editAveForm.nombre}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, nombre: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       />
                     </label>
                     <label style={{ fontSize: 12, color: muted }}>
@@ -1328,7 +1081,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.sexo}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, sexo: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       >
                         <option value="Gallo">Gallo</option>
                         <option value="Pollo">Pollo</option>
@@ -1341,7 +1094,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.plumaje}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, plumaje: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       >
                         <option value="Gallino">Gallino</option>
                         <option value="Giro">Giro</option>
@@ -1357,7 +1110,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.estado}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, estado: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       >
                         <option value="Cuido">Cuido</option>
                         <option value="Ganó">Ganó</option>
@@ -1371,7 +1124,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.galpon}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, galpon: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       >
                         <option value="Galpón A">Galpón A</option>
                         <option value="Galpón B">Galpón B</option>
@@ -1387,16 +1140,7 @@ export default function TrabaPro() {
                         max={15}
                         value={editAveForm.marcaje}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, marcaje: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
-                      />
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Año
-                      <input
-                        type="number"
-                        value={editAveForm.anio}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, anio: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       />
                     </label>
                     <label style={{ fontSize: 12, color: muted }}>
@@ -1404,84 +1148,44 @@ export default function TrabaPro() {
                       <input
                         value={editAveForm.castador}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, castador: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
-                      />
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Placa Padre
-                      <input
-                        value={editAveForm.padreId}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, padreId: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
-                      />
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Placa Madre
-                      <input
-                        value={editAveForm.madreId}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, madreId: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       />
                     </label>
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingAve(false)}
-                      style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 13, cursor: "pointer" }}
-                    >
+                    <button type="button" onClick={() => setIsEditingAve(false)} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}>
                       Cancelar
                     </button>
-                    <button
-                      type="submit"
-                      style={{ padding: "8px 16px", borderRadius: 10, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" }}
-                    >
+                    <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                       Guardar cambios
                     </button>
                   </div>
                 </form>
               )}
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginTop: 14 }}>
-                <div style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}` }}>
-                  <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>RÉCORD</div>
-                  <div style={{ fontSize: 18, fontWeight: 900, marginTop: 2 }}>{activeRecord.textoCorto}</div>
-                </div>
-                <div style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}` }}>
-                  <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>PROMEDIO</div>
-                  <div style={{ fontSize: 18, fontWeight: 900, color: "#4ade80", marginTop: 2 }}>{activeRecord.promedio}</div>
-                </div>
-                <div style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}` }}>
-                  <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>PESO ACTUAL</div>
-                  <div style={{ fontSize: 16, fontWeight: 900, marginTop: 3 }}>{formatPeso(activeAve.pesos?.[activeAve.pesos.length - 1])}</div>
-                </div>
-                <div style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}` }}>
-                  <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>CONSANGUINIDAD</div>
-                  <div style={{ fontSize: 18, fontWeight: 900, color: activeCons.pct >= 12.5 ? "#f87171" : "#60a5fa", marginTop: 2 }}>
-                    {activeCons.pct}%
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}`, fontSize: 13 }}>
-                <div style={{ fontWeight: 700, marginBottom: 4 }}>Genealogía y Línea</div>
-                <div style={{ color: muted }}>
-                  Padre: <strong style={{ color: text }}>{activeAve.padreId ? `#${activeAve.padreId} (${avesMap.get(activeAve.padreId)?.nombre || "Ancestro"})` : "No registrado"}</strong> ·{" "}
-                  Madre: <strong style={{ color: text }}>{activeAve.madreId ? `#${activeAve.madreId} (${avesMap.get(activeAve.madreId)?.nombre || "Ancestro"})` : "No registrada"}</strong>
+              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>
+                  Consanguinidad: {activeCons.pct}%
                   {activeCons.commonAncestors.length > 0 && (
-                    <span> · Ancestro común: <strong style={{ color: "#fbbf24" }}>{activeCons.commonAncestors.map((c) => `${c.nombre} (${c.id})`).join(", ")}</strong></span>
+                    <span>
+                      {" "}· Ancestro común: {activeCons.commonAncestors.map((c) => `${c.nombre} (${c.id})`).join(", ")}
+                    </span>
                   )}
+                </div>
+                <div style={{ fontSize: 13, color: muted }}>
+                  Padre: {activeAve.padreId ? `#${activeAve.padreId} (${avesMap.get(activeAve.padreId)?.nombre || "Ancestro"})` : "No registrado"} ·{" "}
+                  Madre: {activeAve.madreId ? `#${activeAve.madreId} (${avesMap.get(activeAve.madreId)?.nombre || "Ancestro"})` : "No registrada"}
                 </div>
               </div>
             </div>
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
-                <strong style={{ fontSize: 16 }}>Cuido y Control de Peso (Lb · Oz · Décimas)</strong>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <strong>Cuido y Pesos (Lb · Oz · Décimas)</strong>
                 {pesoAlerta1Oz && (
-                  <span style={{ background: "rgba(220,38,38,0.2)", color: "#f87171", border: "1px solid rgba(239,68,68,0.4)", padding: "4px 12px", borderRadius: 999, fontSize: 12, fontWeight: 800 }}>
-                    ⚠ Variación de {pesoAlerta1Oz} oz (&ge; 1 oz)
+                  <span style={{ background: "#dc2626", color: "#fff", padding: "4px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>
+                    Alerta: variación de {pesoAlerta1Oz} oz (&ge; 1 oz)
                   </span>
                 )}
               </div>
@@ -1492,22 +1196,22 @@ export default function TrabaPro() {
                   { label: "Oz", key: "oz", min: 0, max: 15 },
                   { label: "Déc", key: "dec", min: 0, max: 9 },
                 ].map((unit) => (
-                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: elevatedBg, padding: "6px 10px", borderRadius: 10, border: `1px solid ${border}` }}>
-                    <span style={{ fontSize: 12, color: muted, fontWeight: 600 }}>{unit.label}</span>
+                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: bg, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}` }}>
+                    <span style={{ fontSize: 12, color: muted }}>{unit.label}</span>
                     <button
                       type="button"
                       disabled={!canEdit}
                       onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.max(unit.min, Number(prev[unit.key]) - 1) }))}
-                      style={{ width: 28, height: 28, borderRadius: 7, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 800, cursor: "pointer" }}
+                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
                     >
                       -
                     </button>
-                    <strong style={{ minWidth: 20, textAlign: "center", fontSize: 15 }}>{cuidoForm[unit.key]}</strong>
+                    <strong style={{ minWidth: 18, textAlign: "center" }}>{cuidoForm[unit.key]}</strong>
                     <button
                       type="button"
                       disabled={!canEdit}
                       onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.min(unit.max, Number(prev[unit.key]) + 1) }))}
-                      style={{ width: 28, height: 28, borderRadius: 7, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 800, cursor: "pointer" }}
+                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
                     >
                       +
                     </button>
@@ -1517,10 +1221,10 @@ export default function TrabaPro() {
                   value={cuidoForm.notaPeso}
                   onChange={(e) => setCuidoForm((prev) => ({ ...prev, notaPeso: e.target.value }))}
                   placeholder="Nota del pesaje..."
-                  style={{ flex: 1, minWidth: 160, padding: "9px 12px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }}
+                  style={{ flex: 1, minWidth: 150, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
                 />
                 {canEdit && (
-                  <button type="submit" style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                  <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                     Guardar peso
                   </button>
                 )}
@@ -1528,68 +1232,44 @@ export default function TrabaPro() {
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {(activeAve.pesos || []).map((p, idx) => (
-                  <div key={idx} style={{ padding: "8px 12px", borderRadius: 10, background: elevatedBg, border: `1px solid ${border}`, fontSize: 13 }}>
-                    <strong>{p.fecha}:</strong> <span style={{ color: "#60a5fa", fontWeight: 700 }}>{formatPeso(p)}</span> {p.nota ? <span style={{ color: muted }}>· {p.nota}</span> : ""}
+                  <div key={idx} style={{ padding: "8px 10px", borderRadius: 8, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                    <strong>{p.fecha}:</strong> {formatPeso(p)} {p.nota ? `· ${p.nota}` : ""}
                   </div>
                 ))}
               </div>
-
-              <WeightSparkline pesos={activeAve.pesos} isDark={isDark} />
             </div>
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <strong style={{ fontSize: 16 }}>Récord de Peleas (incluye Nulas)</strong>
+                <strong>Récord de Peleas (incluye Nulas)</strong>
                 {canEdit && (
                   <button
                     type="button"
                     onClick={() => setState((s) => ({ ...s, showPeleaModal: true }))}
-                    style={{ padding: "8px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+                    style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
                   >
                     + Registrar pelea
                   </button>
                 )}
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, fontSize: 13, color: muted, marginBottom: 12 }}>
-                <span>Victorias: <strong style={{ color: "#4ade80" }}>{activeRecord.v}</strong></span>
-                <span>· Derrotas: <strong style={{ color: "#f87171" }}>{activeRecord.d}</strong></span>
-                <span>· Tablas: <strong style={{ color: "#fbbf24" }}>{activeRecord.t}</strong></span>
-                <span>· Nulas: <strong style={{ color: text }}>{activeRecord.n}</strong></span>
+              <div style={{ fontSize: 13, color: muted, marginBottom: 10 }}>
+                Victorias: {activeRecord.v} · Derrotas: {activeRecord.d} · Tablas: {activeRecord.t} · Nulas: {activeRecord.n}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {(activeAve.peleas || []).length === 0 && (
-                  <div style={{ fontSize: 13, color: muted, padding: 10, borderRadius: 10, background: elevatedBg }}>Sin combates registrados todavía.</div>
-                )}
-                {(activeAve.peleas || []).map((p) => {
-                  const resStyle = getStatusStyle(p.resultado);
-                  return (
-                    <div key={p.id} style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}`, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 13 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ fontWeight: 800, padding: "3px 9px", borderRadius: 999, background: resStyle.bg, color: resStyle.color }}>{p.resultado}</span>
-                        <strong>vs {p.oponente}</strong>
-                      </div>
-                      <div style={{ color: muted }}>
-                        {p.coliseo} ({p.torneo}) · {p.tiempo} · <strong style={{ color: text }}>{p.apuesta}</strong>
-                      </div>
-                    </div>
-                  );
-                })}
+                {(activeAve.peleas || []).map((p) => (
+                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                    <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.tiempo} · {p.apuesta}
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow }}>
-              <strong style={{ display: "block", fontSize: 16, marginBottom: 10 }}>Bitácora y Chat del Ave</strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-                {(activeAve.chat || []).length === 0 && (
-                  <div style={{ fontSize: 13, color: muted }}>No hay mensajes en el historial de esta ave.</div>
-                )}
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <strong style={{ display: "block", marginBottom: 8 }}>Chat por ave</strong>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
                 {(activeAve.chat || []).map((m, i) => (
-                  <div key={i} style={{ padding: "10px 12px", borderRadius: 12, background: elevatedBg, border: `1px solid ${border}`, fontSize: 13 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                      <strong style={{ color: "#60a5fa" }}>{m.autor}</strong>
-                      <span style={{ fontSize: 11, color: muted }}>{m.hora}</span>
-                    </div>
-                    <div>{m.texto}</div>
+                  <div key={i} style={{ padding: 8, borderRadius: 8, background: bg, fontSize: 13 }}>
+                    <strong>{m.autor}</strong> <span style={{ color: muted }}>({m.hora})</span>: {m.texto}
                   </div>
                 ))}
               </div>
@@ -1598,9 +1278,9 @@ export default function TrabaPro() {
                   value={cuidoForm.chatMsg}
                   onChange={(e) => setCuidoForm((prev) => ({ ...prev, chatMsg: e.target.value }))}
                   placeholder="Escribir nota en el chat del ave..."
-                  style={{ flex: 1, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }}
+                  style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
                 />
-                <button type="submit" style={{ padding: "10px 16px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                   Enviar
                 </button>
               </form>
@@ -1608,236 +1288,96 @@ export default function TrabaPro() {
           </div>
         )}
 
-        {/* ======================== 3. CRUCES ======================== */}
         {state.tab === "cruces" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16, boxShadow: shadow }}>
-              <div style={{ fontWeight: 900, fontSize: 18 }}>Laboratorio de Cruces y Consanguinidad</div>
-              <div style={{ fontSize: 13, color: muted, marginTop: 2 }}>
-                Evaluación automática de efectividad de cría y coeficiente de consanguinidad por pareja.
-              </div>
-            </div>
-
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {crucesRecomendados.map(({ hen, options }) => (
-              <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 16, boxShadow: shadow }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, paddingBottom: 12, marginBottom: 12, borderBottom: `1px solid ${border}` }}>
+              <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                   <img
                     src={getBirdImageSrc(hen)}
                     alt={hen.nombre}
-                    style={{ width: 52, height: 52, borderRadius: 14, objectFit: "cover", border: "2px solid rgba(168,85,247,0.45)", background: elevatedBg }}
+                    style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
                   />
-                  <div>
-                    <span style={{ fontSize: 11, fontWeight: 800, color: "#c084fc", textTransform: "uppercase" }}>Madre · Placa #{hen.placa}</span>
-                    <div style={{ fontWeight: 900, fontSize: 17 }}>{hen.nombre} <span style={{ fontSize: 13, fontWeight: 500, color: muted }}>({hen.plumaje} · {hen.castador})</span></div>
+                  <div style={{ fontWeight: 800, fontSize: 16 }}>
+                    Gallina #{hen.placa} — {hen.nombre} ({hen.plumaje})
                   </div>
                 </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10 }}>
-                  {options.map((opt) => {
-                    const consColor = opt.cons.pct >= 12.5 ? "#f87171" : opt.cons.pct > 0 ? "#fbbf24" : "#4ade80";
-                    return (
-                      <div key={opt.macho.id} style={{ padding: 12, borderRadius: 14, background: elevatedBg, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 8 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <img
-                            src={getBirdImageSrc(opt.macho)}
-                            alt={opt.macho.nombre}
-                            style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}` }}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 800, fontSize: 14 }}>#{opt.macho.placa} · {opt.macho.nombre}</div>
-                            <div style={{ fontSize: 12, color: muted }}>{opt.macho.plumaje} · {opt.hijosCount} hijos registrados</div>
-                          </div>
-                        </div>
-
-                        <div>
-                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
-                            <span style={{ color: muted }}>Efectividad cría</span>
-                            <strong style={{ color: "#4ade80" }}>{opt.efectividad}%</strong>
-                          </div>
-                          <div style={{ height: 6, borderRadius: 999, background: cardBg, overflow: "hidden" }}>
-                            <div style={{ width: `${opt.efectividad}%`, height: "100%", background: "#22c55e" }} />
-                          </div>
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                          <span style={{ color: muted }}>Consanguinidad estimada</span>
-                          <strong style={{ color: consColor }}>{opt.cons.pct}%</strong>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                {options.map((opt) => (
+                  <div key={opt.macho.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, marginBottom: 8, fontSize: 13 }}>
+                    <strong>Recomendado: #{opt.macho.placa} {opt.macho.nombre}</strong> · Efectividad hijos: <strong>{opt.efectividad}%</strong> · Consanguinidad estimada: <strong>{opt.cons.pct}%</strong>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
         )}
 
-        {/* ======================== 4. COLISEO ======================== */}
         {state.tab === "coliseo" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#60a5fa", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    Rendimiento en Valla
-                  </div>
-                  <div style={{ fontWeight: 900, fontSize: 28, marginTop: 2 }}>
-                    Promedio Oficial: <span style={{ color: "#4ade80" }}>{globalStats.promedio}</span>
-                  </div>
-                  <div style={{ fontSize: 12, color: muted }}>
-                    Fórmula oficial: V &divide; (V + D) &times; 1000
-                  </div>
-                </div>
-
-                <select
-                  value={state.torneoFilter}
-                  onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))}
-                  style={{ padding: "9px 12px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontWeight: 700 }}
-                >
-                  <option value="TODOS">Torneo / Pool: Todos</option>
-                  <option value="Copa Diciembre">Copa Diciembre</option>
-                  <option value="Pool Apertura">Pool Apertura</option>
-                </select>
-              </div>
-
-              <div style={{ height: 10, borderRadius: 999, background: elevatedBg, overflow: "hidden", marginBottom: 16 }}>
-                <div style={{ width: `${Math.min(100, globalStats.promedio / 10)}%`, height: "100%", background: "linear-gradient(90deg, #2563eb, #22c55e)" }} />
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 10 }}>
-                {[
-                  { label: "Victorias", value: globalStats.v, color: "#4ade80" },
-                  { label: "Derrotas", value: globalStats.d, color: "#f87171" },
-                  { label: "Tablas", value: globalStats.t, color: "#fbbf24" },
-                  { label: "Nulas", value: globalStats.n, color: "#94a3b8" },
-                ].map((item) => (
-                  <div key={item.label} style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}`, textAlign: "center" }}>
-                    <div style={{ fontSize: 22, fontWeight: 900, color: item.color }}>{item.value}</div>
-                    <div style={{ fontSize: 12, color: muted, fontWeight: 600 }}>{item.label}</div>
-                  </div>
-                ))}
-              </div>
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>
+              Promedio Oficial de la Traba: {globalStats.promedio}
             </div>
-
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow }}>
-              <strong style={{ display: "block", fontSize: 16, marginBottom: 12 }}>Historial de Combates ({globalStats.combates.length})</strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {globalStats.combates.map((c) => {
-                  const resStyle = getStatusStyle(c.resultado);
-                  return (
-                    <div key={c.id} style={{ padding: 12, borderRadius: 12, background: elevatedBg, border: `1px solid ${border}`, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <img src={c.aveFoto} alt={c.aveNombre} style={{ width: 40, height: 40, borderRadius: 10, objectFit: "cover" }} />
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: 14 }}>
-                            #{c.avePlaca} {c.aveNombre} <span style={{ fontWeight: 500, color: muted }}>vs</span> {c.oponente}
-                          </div>
-                          <div style={{ fontSize: 12, color: muted }}>
-                            {c.coliseo} · {c.torneo} · {c.fecha} · {c.tiempo}
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ fontWeight: 800, fontSize: 13 }}>{c.apuesta}</span>
-                        <span style={{ fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 999, background: resStyle.bg, color: resStyle.color }}>
-                          {c.resultado}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+            <div style={{ fontSize: 13, color: muted, marginBottom: 14 }}>
+              Fórmula: V &divide; (V + D) &times; 1000 · V: {globalStats.v} · D: {globalStats.d} · T: {globalStats.t} · Nulas: {globalStats.n}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <select value={state.torneoFilter} onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <option value="TODOS">Torneo / Pool: Todos</option>
+                <option value="Copa Diciembre">Copa Diciembre</option>
+                <option value="Pool Apertura">Pool Apertura</option>
+              </select>
             </div>
           </div>
         )}
 
-        {/* ======================== 5. EQUIPO ======================== */}
         {state.tab === "equipo" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: 18, boxShadow: shadow, display: "flex", flexDirection: "column", gap: 14 }}>
-              <div>
-                <div style={{ fontWeight: 900, fontSize: 18 }}>Control de Acceso y Equipo de Traba</div>
-                <p style={{ fontSize: 13, color: muted, margin: "4px 0 0 0" }}>
-                  Ingresa un código de 6 dígitos para cambiar el nivel de permisos en el dispositivo sin necesidad de correo ni contraseña.
-                </p>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
-                {[
-                  { code: "482910", role: "Cuido", desc: "Registra pesos, trabajos, peleas y chat", active: state.role === "cuido" },
-                  { code: "915004", role: "Solo lectura", desc: "Consulta inventario, ficha y coliseo", active: state.role === "lectura" },
-                  { code: "770123", role: "Personalizado", desc: "Gestión operativa con edición activa", active: state.role === "personalizado" },
-                  { code: "Otro / Maestro", role: "Administrador", desc: "Control total de traba y equipo", active: state.role === "administrador" },
-                ].map((item) => (
-                  <button
-                    key={item.role}
-                    type="button"
-                    onClick={() => setState((s) => ({ ...s, accessCodeInput: item.code.replace(/\D/g, "") }))}
-                    style={{
-                      textAlign: "left",
-                      padding: 12,
-                      borderRadius: 12,
-                      border: `1px solid ${item.active ? "#3b82f6" : border}`,
-                      background: item.active ? "rgba(37,99,235,0.14)" : elevatedBg,
-                      color: text,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <strong style={{ fontSize: 14 }}>{item.role}</strong>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: "#60a5fa" }}>{item.code}</span>
-                    </div>
-                    <div style={{ fontSize: 12, color: muted, marginTop: 4 }}>{item.desc}</div>
-                  </button>
-                ))}
-              </div>
-
-              <form onSubmit={handleCodeUnlock} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <input
-                  value={state.accessCodeInput}
-                  onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
-                  placeholder="Código de 6 dígitos"
-                  maxLength={6}
-                  style={{ padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontWeight: 700, letterSpacing: "0.12em" }}
-                />
-                <button type="submit" style={{ padding: "10px 16px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                  Aplicar código
-                </button>
-              </form>
-
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, paddingTop: 12, borderTop: `1px solid ${border}`, fontSize: 13 }}>
-                <div>
-                  Respaldo: <strong style={{ color: state.online ? "#4ade80" : "#fbbf24" }}>{state.online ? "Activo y sincronizado" : "Modo local sin conexión"}</strong> · Edición:{" "}
-                  <strong>{canEdit ? "Habilitada" : "Bloqueada (Solo lectura)"}</strong>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleResetDemo}
-                  style={{ padding: "8px 14px", borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text, fontWeight: 700, cursor: "pointer", fontSize: 12 }}
-                >
-                  Restaurar datos demo iniciales
-                </button>
-              </div>
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ fontWeight: 800, fontSize: 17 }}>Acceso por código de 6 dígitos y roles</div>
+            <p style={{ fontSize: 13, color: muted, margin: 0 }}>
+              Códigos de prueba: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro (Administrador).
+            </p>
+            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8 }}>
+              <input
+                value={state.accessCodeInput}
+                onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
+                placeholder="Código de 6 dígitos"
+                maxLength={6}
+                style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+              />
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                Aplicar código
+              </button>
+            </form>
+            <div style={{ fontSize: 13 }}>
+              Respaldo en nube: <strong>{state.online ? "Activo y sincronizado" : "En espera de conexión (guardado local)"}</strong> · Permisos de edición: <strong>{canEdit ? "Habilitados" : "Solo lectura"}</strong>
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer", fontSize: 12 }}
+              >
+                Restaurar datos demo iniciales
+              </button>
             </div>
           </div>
         )}
       </main>
 
-      {/* ======================== MODAL NUEVA AVE ======================== */}
       {state.showNewAveModal && canEdit && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
-          <form onSubmit={handleCreateAve} style={{ width: "100%", maxWidth: 460, background: cardBg, color: text, borderRadius: 18, padding: 20, border: `1px solid ${border}`, boxShadow: shadow, display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontWeight: 900, fontSize: 18 }}>Registrar Nueva Ave</div>
-            <input required placeholder="Placa / ID (ej. 805)" value={newAve.placa} onChange={(e) => setNewAve((p) => ({ ...p, placa: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }} />
-            <input placeholder="Nombre (ej. Tornado)" value={newAve.nombre} onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }} />
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
+          <form onSubmit={handleCreateAve} style={{ width: "100%", maxWidth: 460, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ fontWeight: 800, fontSize: 17 }}>Nueva Ave</div>
+            <input required placeholder="Placa / ID (ej. 805)" value={newAve.placa} onChange={(e) => setNewAve((p) => ({ ...p, placa: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input placeholder="Nombre (ej. Tornado)" value={newAve.nombre} onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              <select value={newAve.sexo} onChange={(e) => setNewAve((p) => ({ ...p, sexo: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }}>
+              <select value={newAve.sexo} onChange={(e) => setNewAve((p) => ({ ...p, sexo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
                 <option value="Gallo">Gallo</option>
                 <option value="Pollo">Pollo</option>
                 <option value="Gallina">Gallina</option>
                 <option value="Polla">Polla</option>
               </select>
-              <select value={newAve.plumaje} onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }}>
+              <select value={newAve.plumaje} onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
                 <option value="Gallino">Gallino</option>
                 <option value="Giro">Giro</option>
                 <option value="Cenizo">Cenizo</option>
@@ -1847,16 +1387,16 @@ export default function TrabaPro() {
                 <option value="Negro">Negro</option>
               </select>
             </div>
-            <input placeholder="Ruta o URL de foto (opcional)" value={newAve.fotoUrl} onChange={(e) => setNewAve((p) => ({ ...p, fotoUrl: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }} />
-            <label style={{ fontSize: 12, color: muted, padding: 10, borderRadius: 10, border: `1px dashed ${border}`, background: elevatedBg }}>
-              Subir foto desde cámara o galería:
-              <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "block", marginTop: 6 }} />
+            <input placeholder="Ruta o URL de foto (ej. /aves/641.png o https://...)" value={newAve.fotoUrl} onChange={(e) => setNewAve((p) => ({ ...p, fotoUrl: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <label style={{ fontSize: 12, color: muted }}>
+              O subir foto desde el dispositivo:
+              <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "block", marginTop: 4 }} />
             </label>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
-              <button type="button" onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))} style={{ padding: "9px 14px", borderRadius: 10, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
+              <button type="button" onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
                 Cancelar
               </button>
-              <button type="submit" style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                 Guardar ave
               </button>
             </div>
@@ -1864,25 +1404,24 @@ export default function TrabaPro() {
         </div>
       )}
 
-      {/* ======================== MODAL REGISTRAR PELEA ======================== */}
       {state.showPeleaModal && canEdit && activeAve && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
-          <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 18, padding: 20, border: `1px solid ${border}`, boxShadow: shadow, display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontWeight: 900, fontSize: 18 }}>Registrar pelea — #{activeAve.placa}</div>
-            <select value={newPelea.resultado} onChange={(e) => setNewPelea((p) => ({ ...p, resultado: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
+          <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ fontWeight: 800, fontSize: 17 }}>Registrar pelea — #{activeAve.placa}</div>
+            <select value={newPelea.resultado} onChange={(e) => setNewPelea((p) => ({ ...p, resultado: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
               <option value="Ganó">Ganó</option>
               <option value="Perdió">Perdió</option>
               <option value="Tabla">Tabla</option>
               <option value="Nula">Nula</option>
             </select>
-            <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }} />
-            <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }} />
-            <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: elevatedBg, color: text }} />
+            <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
-              <button type="button" onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))} style={{ padding: "9px 14px", borderRadius: 10, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
+              <button type="button" onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
                 Cancelar
               </button>
-              <button type="submit" style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                 Guardar pelea
               </button>
             </div>
@@ -1890,54 +1429,38 @@ export default function TrabaPro() {
         </div>
       )}
 
-      {/* ======================== BARRA INFERIOR ======================== */}
-      <nav
-        style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: isDark ? "rgba(19,28,49,0.95)" : "rgba(255,255,255,0.95)",
-          backdropFilter: "blur(10px)",
-          borderTop: `1px solid ${border}`,
-          zIndex: 25,
-        }}
-      >
-        <div style={{ maxWidth: 980, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(5, 1fr)" }}>
-          {[
-            { id: "inventario", label: "Inventario" },
-            { id: "ficha", label: "Ficha" },
-            { id: "cruces", label: "Cruces" },
-            { id: "coliseo", label: "Coliseo" },
-            { id: "equipo", label: "Equipo" },
-          ].map((item) => {
-            const active = state.tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setState((s) => ({ ...s, tab: item.id }))}
-                style={{
-                  padding: "10px 4px 11px",
-                  border: "none",
-                  background: active ? "rgba(59,130,246,0.1)" : "transparent",
-                  color: active ? "#3b82f6" : muted,
-                  fontWeight: active ? 800 : 600,
-                  fontSize: 11,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 4,
-                  cursor: "pointer",
-                }}
-              >
-                <NavIcon id={item.id} active={active} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: cardBg, borderTop: `1px solid ${border}`, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", zIndex: 25 }}>
+        {[
+          { id: "inventario", label: "Inventario" },
+          { id: "ficha", label: "Ficha" },
+          { id: "cruces", label: "Cruces" },
+          { id: "coliseo", label: "Coliseo" },
+          { id: "equipo", label: "Equipo" },
+        ].map((item) => {
+          const active = state.tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setState((s) => ({ ...s, tab: item.id }))}
+              style={{
+                padding: "12px 6px",
+                border: "none",
+                background: "transparent",
+                color: active ? "#2563eb" : muted,
+                fontWeight: active ? 800 : 600,
+                fontSize: 12,
+                cursor: "pointer",
+              }}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </nav>
     </div>
   );
 }
+```[cite: 20]
+
+Solo tienes que copiar este código, pegarlo en `src/TrabaPro.jsx` en GitHub y hacer **Commit changes** para que Vercel actualice el despliegue[cite: 20]. ¿Quieres que revisemos algún otro archivo o ajuste?
