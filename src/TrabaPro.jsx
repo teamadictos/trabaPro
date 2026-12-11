@@ -1,6 +1,44 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const STORAGE_KEY = "trabapro_prototipo_v2";
+const STORAGE_KEY = "trabapro_prototipo_v5";
+const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
+
+function makeBirdSvgDataUrl(plumaje = "Gallino", sexo = "Gallo") {
+  const palette = {
+    Gallino: { body: "#b91c1c", accent: "#f59e0b", wing: "#7f1d1d" },
+    Giro: { body: "#d97706", accent: "#fef3c7", wing: "#92400e" },
+    Cenizo: { body: "#64748b", accent: "#e2e8f0", wing: "#334155" },
+    Pinto: { body: "#ea580c", accent: "#f8fafc", wing: "#1e293b" },
+    Indio: { body: "#991b1b", accent: "#eab308", wing: "#450a0a" },
+    Jabao: { body: "#c2410c", accent: "#fde68a", wing: "#7c2d12" },
+    Negro: { body: "#1e293b", accent: "#38bdf8", wing: "#0f172a" },
+  };
+  const colors = palette[plumaje] || palette.Gallino;
+  const combColor = sexo === "Gallina" || sexo === "Polla" ? "#f43f5e" : "#ef4444";
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+    <rect width="120" height="120" rx="20" fill="#0f172a"/>
+    <circle cx="60" cy="60" r="44" fill="${colors.wing}" opacity="0.55"/>
+    <path d="M26 74 C24 52, 42 36, 62 40 C76 43, 86 52, 92 64 C80 76, 56 86, 26 74 Z" fill="${colors.body}"/>
+    <path d="M40 62 C52 54, 70 56, 82 66 C70 74, 52 74, 40 62 Z" fill="${colors.wing}"/>
+    <circle cx="72" cy="36" r="13" fill="${colors.body}"/>
+    <path d="M67 22 C69 15, 75 15, 76 22 C79 16, 84 18, 81 24 Z" fill="${combColor}"/>
+    <polygon points="84,35 94,38 84,42" fill="${colors.accent}"/>
+    <circle cx="76" cy="34" r="2.2" fill="#f8fafc"/>
+    <line x1="54" y1="78" x2="52" y2="96" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+    <line x1="66" y1="78" x2="68" y2="96" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function getBirdImageSrc(ave) {
+  const raw = ave?.fotoUrl?.trim();
+  if (!raw) return makeBirdSvgDataUrl(ave?.plumaje, ave?.sexo);
+  if (raw.startsWith("data:") || raw.startsWith("http")) return raw;
+  const base = import.meta.env.BASE_URL || "/";
+  return raw.startsWith("/") ? `${base}${raw.slice(1)}` : `${base}${raw}`;
+}
 
 const INITIAL_DATA = {
   online: true,
@@ -37,7 +75,7 @@ const INITIAL_DATA = {
       castador: "Don Tomás",
       padreId: "109",
       madreId: "204",
-      fotoUrl: "",
+      fotoUrl: "/aves/641.png",
       pesos: [
         { fecha: "02 Dic", lb: 4, oz: 2, dec: 0, nota: "Entrada a cuido" },
         { fecha: "05 Dic", lb: 4, oz: 1, dec: 5, nota: "Trabajo suave" },
@@ -80,7 +118,7 @@ const INITIAL_DATA = {
       castador: "Don Tomás",
       padreId: "109",
       madreId: "219",
-      fotoUrl: "",
+      fotoUrl: "/aves/712.png",
       pesos: [
         { fecha: "03 Dic", lb: 4, oz: 5, dec: 0, nota: "Peso inicial" },
         { fecha: "07 Dic", lb: 4, oz: 4, dec: 2, nota: "Descanso" },
@@ -132,7 +170,7 @@ const INITIAL_DATA = {
       castador: "Reyes",
       padreId: "109",
       madreId: "204",
-      fotoUrl: "",
+      fotoUrl: "/aves/528.png",
       pesos: [
         { fecha: "01 Dic", lb: 4, oz: 6, dec: 0, nota: "Post-combate" },
         { fecha: "09 Dic", lb: 4, oz: 6, dec: 4, nota: "Recuperado" },
@@ -169,7 +207,7 @@ const INITIAL_DATA = {
       castador: "Reyes",
       padreId: "109",
       madreId: "",
-      fotoUrl: "",
+      fotoUrl: "/aves/204.png",
       pesos: [
         { fecha: "04 Dic", lb: 3, oz: 8, dec: 0, nota: "Línea de cría" },
       ],
@@ -190,7 +228,7 @@ const INITIAL_DATA = {
       castador: "Don Tomás",
       padreId: "",
       madreId: "204",
-      fotoUrl: "",
+      fotoUrl: "/aves/219.png",
       pesos: [
         { fecha: "04 Dic", lb: 3, oz: 6, dec: 5, nota: "Línea de cría" },
       ],
@@ -211,7 +249,7 @@ const INITIAL_DATA = {
       castador: "Don Tomás",
       padreId: "",
       madreId: "",
-      fotoUrl: "",
+      fotoUrl: "/aves/109.png",
       pesos: [
         { fecha: "01 Dic", lb: 4, oz: 8, dec: 0, nota: "Padre base" },
       ],
@@ -321,6 +359,8 @@ export default function TrabaPro() {
     return INITIAL_DATA;
   });
 
+  const [logoError, setLogoError] = useState(false);
+
   const [newAve, setNewAve] = useState({
     placa: "",
     nombre: "",
@@ -393,7 +433,6 @@ export default function TrabaPro() {
   }, [activeAve?.id]);
 
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
-  const canManageTeam = state.role === "administrador";
 
   const filteredAves = useMemo(() => {
     const q = state.search.trim().toLowerCase();
@@ -487,7 +526,18 @@ export default function TrabaPro() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      setNewAve((prev) => ({ ...prev, fotoUrl: String(reader.result || "") }));
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 320;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, size, size);
+        const compressed = canvas.toDataURL("image/jpeg", 0.8);
+        setNewAve((prev) => ({ ...prev, fotoUrl: compressed }));
+      };
+      img.src = String(reader.result || "");
     };
     reader.readAsDataURL(file);
   }
@@ -568,19 +618,6 @@ export default function TrabaPro() {
     }));
   }
 
-  function handleAddTrabajo() {
-    if (!canEdit || !activeAve || !cuidoForm.detalleTrabajo.trim()) return;
-    const job = {
-      fecha: "Hoy",
-      tipo: cuidoForm.tipoTrabajo,
-      detalle: cuidoForm.detalleTrabajo.trim(),
-    };
-    setState((s) => ({
-      ...s,
-      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, trabajos: [job, ...(a.trabajos || [])] } : a)),
-    }));
-  }
-
   function handleSendChat(e) {
     e.preventDefault();
     if (!activeAve || !cuidoForm.chatMsg.trim()) return;
@@ -594,6 +631,13 @@ export default function TrabaPro() {
       aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, chat: [...(a.chat || []), msg] } : a)),
     }));
     setCuidoForm((prev) => ({ ...prev, chatMsg: "" }));
+  }
+
+  function handleResetDemo() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    setState(INITIAL_DATA);
   }
 
   const isDark = state.theme === "dark";
@@ -619,10 +663,25 @@ export default function TrabaPro() {
   return (
     <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 76 }}>
       <header style={{ position: "sticky", top: 0, zIndex: 20, background: cardBg, borderBottom: `1px solid ${border}`, padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <div>
-          <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.02em" }}>TrabaPro</div>
-          <div style={{ fontSize: 12, color: muted }}>{state.activeRoleLabel}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {!logoError ? (
+            <img
+              src={LOGO_SRC}
+              alt="Logo TrabaPro"
+              onError={() => setLogoError(true)}
+              style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+            />
+          ) : (
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: "#2563eb", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              TP
+            </div>
+          )}
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.02em" }}>TrabaPro</div>
+            <div style={{ fontSize: 12, color: muted }}>{state.activeRoleLabel}</div>
+          </div>
         </div>
+
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button
             type="button"
@@ -766,13 +825,29 @@ export default function TrabaPro() {
                 const rec = getRecordSummary(ave.peleas);
                 const lastPeso = ave.pesos?.[ave.pesos.length - 1];
                 const checked = state.selectedIds.includes(ave.id);
+                const birdImgSrc = getBirdImageSrc(ave);
                 return (
                   <div
                     key={ave.id}
                     style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <img
+                          src={birdImgSrc}
+                          alt={`Foto de ${ave.nombre}`}
+                          onError={(e) => {
+                            e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                          }}
+                          style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
+                        />
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
+                          <div style={{ fontSize: 12, color: muted }}>
+                            {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
+                          </div>
+                        </div>
+                      </div>
                       <input
                         type="checkbox"
                         checked={checked}
@@ -784,9 +859,7 @@ export default function TrabaPro() {
                         }
                       />
                     </div>
-                    <div style={{ fontSize: 13, color: muted }}>
-                      {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
-                    </div>
+
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                       <span>Estado: <strong>{ave.estado}</strong></span>
                       <span>{ave.galpon}</span>
@@ -812,11 +885,21 @@ export default function TrabaPro() {
         {state.tab === "ficha" && activeAve && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <div>
-                  <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
-                  <div style={{ fontSize: 13, color: muted }}>
-                    {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <img
+                    src={getBirdImageSrc(activeAve)}
+                    alt={`Foto de ${activeAve.nombre}`}
+                    onError={(e) => {
+                      e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+                    }}
+                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+                  />
+                  <div>
+                    <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
+                    <div style={{ fontSize: 13, color: muted }}>
+                      {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
+                    </div>
                   </div>
                 </div>
                 <div style={{ fontWeight: 800, fontSize: 15 }}>
@@ -952,8 +1035,15 @@ export default function TrabaPro() {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {crucesRecomendados.map(({ hen, options }) => (
               <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 8 }}>
-                  Gallina #{hen.placa} — {hen.nombre} ({hen.plumaje})
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                  <img
+                    src={getBirdImageSrc(hen)}
+                    alt={hen.nombre}
+                    style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+                  />
+                  <div style={{ fontWeight: 800, fontSize: 16 }}>
+                    Gallina #{hen.placa} — {hen.nombre} ({hen.plumaje})
+                  </div>
                 </div>
                 {options.map((opt) => (
                   <div key={opt.macho.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, marginBottom: 8, fontSize: 13 }}>
@@ -984,12 +1074,12 @@ export default function TrabaPro() {
         )}
 
         {state.tab === "equipo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-            <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 8 }}>Acceso por código de 6 dígitos y roles</div>
-            <p style={{ fontSize: 13, color: muted, marginTop: 0 }}>
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ fontWeight: 800, fontSize: 17 }}>Acceso por código de 6 dígitos y roles</div>
+            <p style={{ fontSize: 13, color: muted, margin: 0 }}>
               Códigos de prueba: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro (Administrador).
             </p>
-            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8 }}>
               <input
                 value={state.accessCodeInput}
                 onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
@@ -1003,6 +1093,15 @@ export default function TrabaPro() {
             </form>
             <div style={{ fontSize: 13 }}>
               Respaldo en nube: <strong>{state.online ? "Activo y sincronizado" : "En espera de conexión (guardado local)"}</strong> · Permisos de edición: <strong>{canEdit ? "Habilitados" : "Solo lectura"}</strong>
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer", fontSize: 12 }}
+              >
+                Restaurar datos demo iniciales
+              </button>
             </div>
           </div>
         )}
@@ -1031,8 +1130,9 @@ export default function TrabaPro() {
                 <option value="Negro">Negro</option>
               </select>
             </div>
+            <input placeholder="Ruta o URL de foto (ej. /aves/641.png o https://...)" value={newAve.fotoUrl} onChange={(e) => setNewAve((p) => ({ ...p, fotoUrl: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
             <label style={{ fontSize: 12, color: muted }}>
-              Foto del ave (opcional):
+              O subir foto desde el dispositivo:
               <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "block", marginTop: 4 }} />
             </label>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
