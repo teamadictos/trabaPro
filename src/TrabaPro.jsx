@@ -1431,8 +1431,8 @@ export default function TrabaPro() {
 
       <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: cardBg, borderTop: `1px solid ${border}`, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", zIndex: 25 }}>
         {[
-          { id: "inventario", label: "Inventario" },
           { id: "ficha", label: "Ficha" },
+          { id: "inventario", label: "Inventario" },
           { id: "cruces", label: "Cruces" },
           { id: "coliseo", label: "Coliseo" },
           { id: "equipo", label: "Equipo" },
