@@ -1429,7 +1429,28 @@ export default function TrabaPro() {
         </div>
       )}
 
-      <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: cardBg, borderTop: `1px solid ${border}`, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", zIndex: 25 }}>
+<nav
+        style={{
+          position: "fixed",
+          bottom: 10,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "min(680px, calc(100% - 24px))",
+          background: isDark ? "rgba(30, 41, 59, 0.92)" : "rgba(255, 255, 255, 0.94)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: `1px solid ${border}`,
+          borderRadius: 18,
+          boxShadow: isDark
+            ? "0 10px 30px rgba(0, 0, 0, 0.45)"
+            : "0 10px 25px rgba(15, 23, 42, 0.12)",
+          padding: 5,
+          display: "grid",
+          gridTemplateColumns: "repeat(5, 1fr)",
+          gap: 4,
+          zIndex: 25,
+        }}
+      >
         {[
           { id: "ficha", label: "Ficha" },
           { id: "inventario", label: "Inventario" },
@@ -1444,16 +1465,37 @@ export default function TrabaPro() {
               type="button"
               onClick={() => setState((s) => ({ ...s, tab: item.id }))}
               style={{
-                padding: "12px 6px",
-                border: "none",
-                background: "transparent",
-                color: active ? "#2563eb" : muted,
+                padding: "9px 6px",
+                borderRadius: 13,
+                border: active ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid transparent",
+                background: active
+                  ? isDark
+                    ? "rgba(37, 99, 235, 0.22)"
+                    : "rgba(37, 99, 235, 0.12)"
+                  : "transparent",
+                color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
                 fontWeight: active ? 800 : 600,
                 fontSize: 12,
+                letterSpacing: "0.01em",
                 cursor: "pointer",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 4,
+                transition: "all 0.18s ease",
               }}
             >
-              {item.label}
+              <span>{item.label}</span>
+              <span
+                style={{
+                  width: active ? 18 : 5,
+                  height: 3,
+                  borderRadius: 999,
+                  background: active ? (isDark ? "#60a5fa" : "#2563eb") : "transparent",
+                  transition: "all 0.18s ease",
+                }}
+              />
             </button>
           );
         })}
