@@ -1,18 +1,6 @@
-# TrabaPro — Prototipo Web y Móvil
+# TrabaPro — Paquete Completo (v3)
 
-Prototipo interactivo de **TrabaPro** listo para compilar con Vite y publicar en un enlace web público (como Vercel o Netlify) sin requerir cuenta ni inicio de sesión.
-
-## Cómo usar local o en Vercel
-
-1. Instala dependencias:
-   ```bash
-   npm install
-   ```
-2. Ejecuta en desarrollo:
-   ```bash
-   npm run dev
-   ```
-3. Genera la versión de producción:
-   ```bash
-   npm run build
-   ```
+Incluye:
+- Logo en `public/logo.png` y `public/logo.svg` + manifiesto PWA en `public/manifest.json`.
+- Imágenes de ejemplo en `public/aves/` enlazadas en `src/TrabaPro.jsx`.
+- Botón para restaurar los datos de demo en la pestaña **Equipo**.
