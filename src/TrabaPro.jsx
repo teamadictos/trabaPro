@@ -314,6 +314,40 @@ function formatPeso(p) {
   return `${p.lb} lb ${p.oz} oz ${p.dec}`;
 }
 
+function parseMontoNumber(val) {
+  if (!val) return 0;
+  const cleaned = String(val).replace(/[^0-9.,-]/g, "").trim();
+  if (!cleaned) return 0;
+  // Handle comma/dot separators cleanly
+  if (cleaned.includes(",") && cleaned.includes(".")) {
+    const lastComma = cleaned.lastIndexOf(",");
+    const lastDot = cleaned.lastIndexOf(".");
+    const normalized = lastComma > lastDot
+      ? cleaned.replace(/\./g, "").replace(",", ".")
+      : cleaned.replace(/,/g, "");
+    const num = Number(normalized);
+    return Number.isFinite(num) ? num : 0;
+  }
+  if (cleaned.includes(",")) {
+    const parts = cleaned.split(",");
+    if (parts.length === 2 && parts[1].length <= 2) {
+      const num = Number(parts.join("."));
+      return Number.isFinite(num) ? num : 0;
+    }
+    const num = Number(cleaned.replace(/,/g, ""));
+    return Number.isFinite(num) ? num : 0;
+  }
+  const num = Number(cleaned);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function formatMoneyTotal(amount) {
+  return "$" + amount.toLocaleString("en-US", {
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 function getRecordSummary(peleas = []) {
   let v = 0, d = 0, t = 0, n = 0;
   for (const r of peleas) {
@@ -405,7 +439,8 @@ export default function TrabaPro() {
     coliseo: "Coliseo Central",
     torneo: "Copa Diciembre",
     tiempo: "4m 00s",
-    apuesta: "$1,000",
+    incluirMonto: false,
+    apuesta: "",
     fecha: "11 Dic 2026",
     video: "",
     notas: "",
@@ -424,21 +459,11 @@ export default function TrabaPro() {
   const [bulkGalpon, setBulkGalpon] = useState("Galpón B");
   const [bulkEstado, setBulkEstado] = useState("");
 
-  const [isEditingAve, setIsEditingAve] = useState(false);
-  const [editAveForm, setEditAveForm] = useState({
-    placa: "",
-    nombre: "",
-    plumaje: "Gallino",
-    sexo: "Gallo",
-    estado: "Cuido",
-    galpon: "Galpón A",
-    marcaje: 0,
-    anio: 2025,
-    castador: "Don Tomás",
-    padreId: "",
-    madreId: "",
-    fotoUrl: "",
-  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }, [state]);
 
   const avesMap = useMemo(() => {
     const m = new Map();
@@ -449,12 +474,6 @@ export default function TrabaPro() {
   const activeAve = useMemo(() => {
     return avesMap.get(state.activeAveId) || state.aves[0] || null;
   }, [avesMap, state.activeAveId, state.aves]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
-  }, [state]);
 
   useEffect(() => {
     if (activeAve) {
@@ -484,6 +503,22 @@ export default function TrabaPro() {
       }
     }
   }, [activeAve?.id]);
+
+  const [isEditingAve, setIsEditingAve] = useState(false);
+  const [editAveForm, setEditAveForm] = useState({
+    placa: "",
+    nombre: "",
+    plumaje: "Gallino",
+    sexo: "Gallo",
+    estado: "Cuido",
+    galpon: "Galpón A",
+    marcaje: 0,
+    anio: 2025,
+    castador: "Don Tomás",
+    padreId: "",
+    madreId: "",
+    fotoUrl: "",
+  });
 
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
@@ -681,7 +716,7 @@ export default function TrabaPro() {
       aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, peleas: [pelea, ...(a.peleas || [])] } : a)),
       showPeleaModal: false,
     }));
-    setNewPelea((prev) => ({ ...prev, oponente: "", notas: "", video: "" }));
+    setNewPelea((prev) => ({ ...prev, oponente: "", notas: "", video: "", apuesta: "", incluirMonto: false }));
   }
 
   function handleSavePeso(e) {
@@ -1252,13 +1287,129 @@ export default function TrabaPro() {
                   </button>
                 )}
               </div>
-              <div style={{ fontSize: 13, color: muted, marginBottom: 10 }}>
-                Victorias: {activeRecord.v} · Derrotas: {activeRecord.d} · Tablas: {activeRecord.t} · Nulas: {activeRecord.n}
+              <div style={{ fontSize: 13, color: muted, marginBottom: 10, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <span>
+                  Victorias: {activeRecord.v} · Derrotas: {activeRecord.d} · Tablas: {activeRecord.t} · Nulas: {activeRecord.n}
+                </span>
+                {(() => {
+                  const peleasConMonto = (activeAve.peleas || []).filter((item) => String(item.apuesta || "").trim().length > 0);
+                  if (!peleasConMonto.length) return null;
+                  const sumaTotal = peleasConMonto.reduce((acc, item) => acc + parseMontoNumber(item.apuesta), 0);
+                  return (
+                    <span style={{ fontWeight: 700, color: text }}>
+                      Total montos ({peleasConMonto.length}): {formatMoneyTotal(sumaTotal)}
+                    </span>
+                  );
+                })()}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {(activeAve.peleas || []).map((p) => (
-                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
-                    <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.tiempo} · {p.apuesta}
+                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <div>
+                      <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.tiempo}
+                    </div>
+                    {p.apuesta ? (
+                      canEdit ? (
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: muted }}>
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <span>Monto:</span>
+                            <input
+                              value={p.apuesta}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setState((s) => ({
+                                  ...s,
+                                  aves: s.aves.map((a) =>
+                                    a.id !== activeAve.id
+                                      ? a
+                                      : {
+                                          ...a,
+                                          peleas: (a.peleas || []).map((item) =>
+                                            item.id === p.id ? { ...item, apuesta: val } : item
+                                          ),
+                                        }
+                                  ),
+                                }));
+                              }}
+                              placeholder="Sin monto"
+                              style={{
+                                width: 96,
+                                padding: "5px 8px",
+                                borderRadius: 8,
+                                border: `1px solid ${border}`,
+                                background: cardBg,
+                                color: text,
+                                fontWeight: 700,
+                                fontSize: 12,
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setState((s) => ({
+                                ...s,
+                                aves: s.aves.map((a) =>
+                                  a.id !== activeAve.id
+                                    ? a
+                                    : {
+                                        ...a,
+                                        peleas: (a.peleas || []).map((item) =>
+                                          item.id === p.id ? { ...item, apuesta: "" } : item
+                                        ),
+                                      }
+                                ),
+                              }))
+                            }
+                            style={{
+                              padding: "4px 7px",
+                              borderRadius: 7,
+                              border: `1px solid ${border}`,
+                              background: cardBg,
+                              color: muted,
+                              fontSize: 11,
+                              fontWeight: 600,
+                              cursor: "pointer",
+                            }}
+                          >
+                            Quitar
+                          </button>
+                        </div>
+                      ) : (
+                        <strong>{p.apuesta}</strong>
+                      )
+                    ) : canEdit ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setState((s) => ({
+                            ...s,
+                            aves: s.aves.map((a) =>
+                              a.id !== activeAve.id
+                                ? a
+                                : {
+                                    ...a,
+                                    peleas: (a.peleas || []).map((item) =>
+                                      item.id === p.id ? { ...item, apuesta: " " } : item
+                                    ),
+                                  }
+                            ),
+                          }))
+                        }
+                        style={{
+                          padding: "4px 8px",
+                          borderRadius: 7,
+                          border: `1px solid ${border}`,
+                          background: cardBg,
+                          color: muted,
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        + Monto
+                      </button>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -1417,6 +1568,28 @@ export default function TrabaPro() {
             <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
             <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
             <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={Boolean(newPelea.incluirMonto)}
+                onChange={(e) =>
+                  setNewPelea((p) => ({
+                    ...p,
+                    incluirMonto: e.target.checked,
+                    apuesta: e.target.checked ? p.apuesta : "",
+                  }))
+                }
+              />
+              <span>Incluir monto / apuesta en esta pelea</span>
+            </label>
+            {newPelea.incluirMonto && (
+              <input
+                placeholder="Monto / Apuesta (ej. $1,000)"
+                value={newPelea.apuesta}
+                onChange={(e) => setNewPelea((p) => ({ ...p, apuesta: e.target.value }))}
+                style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+              />
+            )}
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
               <button type="button" onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
                 Cancelar
@@ -1429,7 +1602,7 @@ export default function TrabaPro() {
         </div>
       )}
 
-<nav
+      <nav
         style={{
           position: "fixed",
           bottom: 10,
