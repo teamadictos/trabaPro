@@ -403,14 +403,28 @@ function calculateConsanguinidad(ave, avesMap) {
 
 export default function TrabaPro() {
   const [state, setState] = useState(() => {
+    const cleanDefault = {
+      ...INITIAL_DATA,
+      tab: "inventario",
+      search: "",
+      keypadOpen: false,
+      sexoFilter: "TODOS",
+      estadoFilter: "TODOS",
+      galponFilter: "TODOS",
+      marcajeFilter: "TODOS",
+      yearFilter: "TODOS",
+      castadorFilter: "TODOS",
+      torneoFilter: "TODOS",
+      selectedIds: [],
+    };
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        return { ...INITIAL_DATA, ...parsed };
+        return { ...cleanDefault, ...parsed, ...cleanDefault };
       }
     } catch {}
-    return INITIAL_DATA;
+    return cleanDefault;
   });
 
   const [logoError, setLogoError] = useState(false);
@@ -754,7 +768,20 @@ export default function TrabaPro() {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
-    setState(INITIAL_DATA);
+    setState({
+      ...INITIAL_DATA,
+      tab: "inventario",
+      search: "",
+      keypadOpen: false,
+      sexoFilter: "TODOS",
+      estadoFilter: "TODOS",
+      galponFilter: "TODOS",
+      marcajeFilter: "TODOS",
+      yearFilter: "TODOS",
+      castadorFilter: "TODOS",
+      torneoFilter: "TODOS",
+      selectedIds: [],
+    });
   }
 
   const isDark = state.theme === "dark";
