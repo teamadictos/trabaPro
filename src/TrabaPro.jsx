@@ -424,11 +424,21 @@ export default function TrabaPro() {
   const [bulkGalpon, setBulkGalpon] = useState("Galpón B");
   const [bulkEstado, setBulkEstado] = useState("");
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
-  }, [state]);
+  const [isEditingAve, setIsEditingAve] = useState(false);
+  const [editAveForm, setEditAveForm] = useState({
+    placa: "",
+    nombre: "",
+    plumaje: "Gallino",
+    sexo: "Gallo",
+    estado: "Cuido",
+    galpon: "Galpón A",
+    marcaje: 0,
+    anio: 2025,
+    castador: "Don Tomás",
+    padreId: "",
+    madreId: "",
+    fotoUrl: "",
+  });
 
   const avesMap = useMemo(() => {
     const m = new Map();
@@ -439,6 +449,12 @@ export default function TrabaPro() {
   const activeAve = useMemo(() => {
     return avesMap.get(state.activeAveId) || state.aves[0] || null;
   }, [avesMap, state.activeAveId, state.aves]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }, [state]);
 
   useEffect(() => {
     if (activeAve) {
@@ -468,22 +484,6 @@ export default function TrabaPro() {
       }
     }
   }, [activeAve?.id]);
-
-  const [isEditingAve, setIsEditingAve] = useState(false);
-  const [editAveForm, setEditAveForm] = useState({
-    placa: "",
-    nombre: "",
-    plumaje: "Gallino",
-    sexo: "Gallo",
-    estado: "Cuido",
-    galpon: "Galpón A",
-    marcaje: 0,
-    anio: 2025,
-    castador: "Don Tomás",
-    padreId: "",
-    madreId: "",
-    fotoUrl: "",
-  });
 
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
@@ -1461,6 +1461,3 @@ export default function TrabaPro() {
     </div>
   );
 }
-```[cite: 20]
-
-Solo tienes que copiar este código, pegarlo en `src/TrabaPro.jsx` en GitHub y hacer **Commit changes** para que Vercel actualice el despliegue[cite: 20]. ¿Quieres que revisemos algún otro archivo o ajuste?
