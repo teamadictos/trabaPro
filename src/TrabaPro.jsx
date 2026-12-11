@@ -1,0 +1,1106 @@
+import React, { useEffect, useMemo, useState } from "react";
+
+const STORAGE_KEY = "trabapro_prototipo_v2";
+
+const INITIAL_DATA = {
+  online: true,
+  role: "administrador",
+  accessCodeInput: "",
+  activeRoleLabel: "Administrador (Dueño)",
+  tab: "inventario",
+  theme: "dark",
+  search: "",
+  keypadOpen: false,
+  sexoFilter: "TODOS",
+  estadoFilter: "TODOS",
+  galponFilter: "TODOS",
+  marcajeFilter: "TODOS",
+  yearFilter: "TODOS",
+  castadorFilter: "TODOS",
+  torneoFilter: "TODOS",
+  selectedIds: [],
+  activeAveId: "641",
+  showNewAveModal: false,
+  showPeleaModal: false,
+  showCuidoModal: false,
+  aves: [
+    {
+      id: "641",
+      placa: "641",
+      nombre: "Relámpago",
+      plumaje: "Gallino",
+      sexo: "Gallo",
+      estado: "Cuido",
+      galpon: "Galpón A",
+      marcaje: 8,
+      anio: 2025,
+      castador: "Don Tomás",
+      padreId: "109",
+      madreId: "204",
+      fotoUrl: "",
+      pesos: [
+        { fecha: "02 Dic", lb: 4, oz: 2, dec: 0, nota: "Entrada a cuido" },
+        { fecha: "05 Dic", lb: 4, oz: 1, dec: 5, nota: "Trabajo suave" },
+        { fecha: "08 Dic", lb: 4, oz: 1, dec: 0, nota: "Tope 1" },
+        { fecha: "10 Dic", lb: 4, oz: 0, dec: 8, nota: "Cuido estable" },
+      ],
+      trabajos: [
+        { fecha: "10 Dic", tipo: "Cuido", detalle: "Sol 20m + caminadora + vitamina B12" },
+        { fecha: "08 Dic", tipo: "Tope", detalle: "Tope de 3 min con sparring #690 · buena espuela" },
+      ],
+      peleas: [
+        {
+          id: "p1",
+          resultado: "Ganó",
+          oponente: "Traba El Roble #312",
+          coliseo: "Coliseo Central",
+          torneo: "Copa Diciembre",
+          tiempo: "4m 18s",
+          apuesta: "$1,500",
+          fecha: "15 Nov 2026",
+          video: "https://example.com/pelea-641",
+          notas: "Remate rápido arriba",
+        },
+      ],
+      chat: [
+        { autor: "Don Tomás", hora: "07:15 AM", texto: "Comió bien hoy, sin novedad en patas." },
+        { autor: "Joel", hora: "08:05 AM", texto: "Mantener en sol moderado y revisar peso mañana." },
+      ],
+    },
+    {
+      id: "712",
+      placa: "712",
+      nombre: "Sombra Negra",
+      plumaje: "Negro",
+      sexo: "Gallo",
+      estado: "Ganó",
+      galpon: "Galpón A",
+      marcaje: 8,
+      anio: 2025,
+      castador: "Don Tomás",
+      padreId: "109",
+      madreId: "219",
+      fotoUrl: "",
+      pesos: [
+        { fecha: "03 Dic", lb: 4, oz: 5, dec: 0, nota: "Peso inicial" },
+        { fecha: "07 Dic", lb: 4, oz: 4, dec: 2, nota: "Descanso" },
+        { fecha: "11 Dic", lb: 4, oz: 2, dec: 8, nota: "Bajó más de 1 oz" },
+      ],
+      trabajos: [
+        { fecha: "11 Dic", tipo: "Medicamento", detalle: "Electrolitos + complejo mineral" },
+      ],
+      peleas: [
+        {
+          id: "p2",
+          resultado: "Ganó",
+          oponente: "Traba La Loma #104",
+          coliseo: "Gallera Norte",
+          torneo: "Pool Apertura",
+          tiempo: "6m 05s",
+          apuesta: "$2,000",
+          fecha: "28 Nov 2026",
+          video: "",
+          notas: "Buen corte en el segundo minuto",
+        },
+        {
+          id: "p3",
+          resultado: "Tabla",
+          oponente: "Traba San José #88",
+          coliseo: "Coliseo Central",
+          torneo: "Copa Diciembre",
+          tiempo: "12m 00s",
+          apuesta: "$1,000",
+          fecha: "04 Dic 2026",
+          video: "",
+          notas: "Pelea pareja hasta el cierre",
+        },
+      ],
+      chat: [
+        { autor: "Carlos (Cuido)", hora: "06:40 AM", texto: "Hoy marcó 1.2 oz menos que en el primer control." },
+      ],
+    },
+    {
+      id: "528",
+      placa: "528",
+      nombre: "Giro Real",
+      plumaje: "Giro",
+      sexo: "Gallo",
+      estado: "Descanso",
+      galpon: "Galpón B",
+      marcaje: 4,
+      anio: 2024,
+      castador: "Reyes",
+      padreId: "109",
+      madreId: "204",
+      fotoUrl: "",
+      pesos: [
+        { fecha: "01 Dic", lb: 4, oz: 6, dec: 0, nota: "Post-combate" },
+        { fecha: "09 Dic", lb: 4, oz: 6, dec: 4, nota: "Recuperado" },
+      ],
+      trabajos: [
+        { fecha: "09 Dic", tipo: "Descanso", detalle: "Voladero libre + dieta ligera" },
+      ],
+      peleas: [
+        {
+          id: "p4",
+          resultado: "Perdió",
+          oponente: "Traba El Sur #55",
+          coliseo: "Gallera Norte",
+          torneo: "Pool Apertura",
+          tiempo: "7m 40s",
+          apuesta: "$1,200",
+          fecha: "10 Nov 2026",
+          video: "",
+          notas: "Cedió tras golpe en el cuello",
+        },
+      ],
+      chat: [],
+    },
+    {
+      id: "204",
+      placa: "204",
+      nombre: "Perla Blanca",
+      plumaje: "Cenizo",
+      sexo: "Gallina",
+      estado: "Cría",
+      galpon: "Galpón C",
+      marcaje: 8,
+      anio: 2024,
+      castador: "Reyes",
+      padreId: "109",
+      madreId: "",
+      fotoUrl: "",
+      pesos: [
+        { fecha: "04 Dic", lb: 3, oz: 8, dec: 0, nota: "Línea de cría" },
+      ],
+      trabajos: [],
+      peleas: [],
+      chat: [],
+    },
+    {
+      id: "219",
+      placa: "219",
+      nombre: "Canela Fina",
+      plumaje: "Jabao",
+      sexo: "Gallina",
+      estado: "Cría",
+      galpon: "Galpón C",
+      marcaje: 2,
+      anio: 2025,
+      castador: "Don Tomás",
+      padreId: "",
+      madreId: "204",
+      fotoUrl: "",
+      pesos: [
+        { fecha: "04 Dic", lb: 3, oz: 6, dec: 5, nota: "Línea de cría" },
+      ],
+      trabajos: [],
+      peleas: [],
+      chat: [],
+    },
+    {
+      id: "109",
+      placa: "109",
+      nombre: "El Padrino",
+      plumaje: "Indio",
+      sexo: "Gallo",
+      estado: "Reproductor",
+      galpon: "Galpón D",
+      marcaje: 8,
+      anio: 2023,
+      castador: "Don Tomás",
+      padreId: "",
+      madreId: "",
+      fotoUrl: "",
+      pesos: [
+        { fecha: "01 Dic", lb: 4, oz: 8, dec: 0, nota: "Padre base" },
+      ],
+      trabajos: [],
+      peleas: [
+        {
+          id: "p5",
+          resultado: "Ganó",
+          oponente: "Traba Real #19",
+          coliseo: "Coliseo Central",
+          torneo: "Copa Diciembre",
+          tiempo: "3m 50s",
+          apuesta: "$2,500",
+          fecha: "14 Ago 2025",
+          video: "",
+          notas: "Semental probado",
+        },
+        {
+          id: "p6",
+          resultado: "Nula",
+          oponente: "Traba Del Valle #77",
+          coliseo: "Coliseo Central",
+          torneo: "Pool Apertura",
+          tiempo: "2m 10s",
+          apuesta: "$1,000",
+          fecha: "20 Sep 2025",
+          video: "",
+          notas: "Suspendida por falla de valla",
+        },
+      ],
+      chat: [],
+    },
+  ],
+};
+
+function totalOz(p) {
+  return (Number(p.lb) || 0) * 16 + (Number(p.oz) || 0) + (Number(p.dec) || 0) / 10;
+}
+
+function formatPeso(p) {
+  if (!p) return "—";
+  return `${p.lb} lb ${p.oz} oz ${p.dec}`;
+}
+
+function getRecordSummary(peleas = []) {
+  let v = 0, d = 0, t = 0, n = 0;
+  for (const r of peleas) {
+    if (r.resultado === "Ganó") v += 1;
+    else if (r.resultado === "Perdió") d += 1;
+    else if (r.resultado === "Tabla") t += 1;
+    else if (r.resultado === "Nula") n += 1;
+  }
+  const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
+  return { v, d, t, n, promedio, textoCorto: `${v}V-${d}D-${t}T` };
+}
+
+function getAncestors(aveId, avesMap, depth = 1, acc = {}) {
+  const ave = avesMap.get(aveId);
+  if (!ave || depth > 4) return acc;
+  for (const parentId of [ave.padreId, ave.madreId]) {
+    if (parentId && avesMap.has(parentId)) {
+      if (!acc[parentId]) acc[parentId] = [];
+      acc[parentId].push(depth);
+      getAncestors(parentId, avesMap, depth + 1, acc);
+    }
+  }
+  return acc;
+}
+
+function calculateConsanguinidad(ave, avesMap) {
+  if (!ave || !ave.padreId || !ave.madreId) {
+    return { pct: 0, commonAncestors: [] };
+  }
+  const sireAnc = getAncestors(ave.padreId, avesMap, 1, {});
+  const damAnc = getAncestors(ave.madreId, avesMap, 1, {});
+  let total = 0;
+  const commonAncestors = [];
+  for (const ancId of Object.keys(sireAnc)) {
+    if (damAnc[ancId]) {
+      let contrib = 0;
+      for (const n1 of sireAnc[ancId]) {
+        for (const n2 of damAnc[ancId]) {
+          contrib += Math.pow(0.5, n1 + n2);
+        }
+      }
+      total += contrib * 100;
+      const ancObj = avesMap.get(ancId);
+      commonAncestors.push({
+        id: ancId,
+        nombre: ancObj ? ancObj.nombre : ancId,
+        contrib: Number((contrib * 100).toFixed(2)),
+      });
+    }
+  }
+  return { pct: Number(total.toFixed(2)), commonAncestors };
+}
+
+export default function TrabaPro() {
+  const [state, setState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return { ...INITIAL_DATA, ...parsed };
+      }
+    } catch {}
+    return INITIAL_DATA;
+  });
+
+  const [newAve, setNewAve] = useState({
+    placa: "",
+    nombre: "",
+    plumaje: "Gallino",
+    sexo: "Gallo",
+    estado: "Cuido",
+    galpon: "Galpón A",
+    marcaje: 8,
+    anio: 2025,
+    castador: "Don Tomás",
+    padreId: "109",
+    madreId: "204",
+    fotoUrl: "",
+    lb: 4,
+    oz: 0,
+    dec: 0,
+  });
+
+  const [newPelea, setNewPelea] = useState({
+    resultado: "Ganó",
+    oponente: "",
+    coliseo: "Coliseo Central",
+    torneo: "Copa Diciembre",
+    tiempo: "4m 00s",
+    apuesta: "$1,000",
+    fecha: "11 Dic 2026",
+    video: "",
+    notas: "",
+  });
+
+  const [cuidoForm, setCuidoForm] = useState({
+    lb: 4,
+    oz: 0,
+    dec: 0,
+    notaPeso: "Control diario",
+    tipoTrabajo: "Cuido",
+    detalleTrabajo: "Sol + ejercicio + agua fresca",
+    chatMsg: "",
+  });
+
+  const [bulkGalpon, setBulkGalpon] = useState("Galpón B");
+  const [bulkEstado, setBulkEstado] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }, [state]);
+
+  const avesMap = useMemo(() => {
+    const m = new Map();
+    for (const a of state.aves) m.set(a.id, a);
+    return m;
+  }, [state.aves]);
+
+  const activeAve = useMemo(() => {
+    return avesMap.get(state.activeAveId) || state.aves[0] || null;
+  }, [avesMap, state.activeAveId, state.aves]);
+
+  useEffect(() => {
+    if (activeAve && activeAve.pesos?.length) {
+      const last = activeAve.pesos[activeAve.pesos.length - 1];
+      setCuidoForm((prev) => ({
+        ...prev,
+        lb: last.lb,
+        oz: last.oz,
+        dec: last.dec,
+      }));
+    }
+  }, [activeAve?.id]);
+
+  const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
+  const canManageTeam = state.role === "administrador";
+
+  const filteredAves = useMemo(() => {
+    const q = state.search.trim().toLowerCase();
+    return state.aves.filter((ave) => {
+      if (state.sexoFilter !== "TODOS" && ave.sexo !== state.sexoFilter) return false;
+      if (state.estadoFilter !== "TODOS" && ave.estado.toLowerCase() !== state.estadoFilter.toLowerCase()) return false;
+      if (state.galponFilter !== "TODOS" && ave.galpon !== state.galponFilter) return false;
+      if (state.marcajeFilter !== "TODOS" && String(ave.marcaje) !== String(state.marcajeFilter)) return false;
+      if (state.yearFilter !== "TODOS" && String(ave.anio) !== String(state.yearFilter)) return false;
+      if (state.castadorFilter !== "TODOS" && ave.castador !== state.castadorFilter) return false;
+
+      if (!q) return true;
+      if (q === "cuido") return ave.estado.toLowerCase().includes("cuido");
+      if (q === "ganó" || q === "gano") return ave.peleas.some((p) => p.resultado === "Ganó");
+      const mMatch = q.match(/^marcados?\s+(\d+)$/);
+      if (mMatch) return String(ave.marcaje) === mMatch[1];
+
+      return (
+        ave.placa.toLowerCase().includes(q) ||
+        ave.nombre.toLowerCase().includes(q) ||
+        ave.plumaje.toLowerCase().includes(q) ||
+        ave.estado.toLowerCase().includes(q) ||
+        ave.galpon.toLowerCase().includes(q) ||
+        ave.castador.toLowerCase().includes(q) ||
+        String(ave.marcaje) === q
+      );
+    });
+  }, [state]);
+
+  const globalStats = useMemo(() => {
+    let v = 0, d = 0, t = 0, n = 0;
+    for (const ave of state.aves) {
+      for (const p of ave.peleas || []) {
+        if (state.torneoFilter !== "TODOS" && p.torneo !== state.torneoFilter) continue;
+        if (state.yearFilter !== "TODOS" && !String(p.fecha || "").includes(String(state.yearFilter))) continue;
+        if (state.castadorFilter !== "TODOS" && ave.castador !== state.castadorFilter) continue;
+        if (p.resultado === "Ganó") v += 1;
+        else if (p.resultado === "Perdió") d += 1;
+        else if (p.resultado === "Tabla") t += 1;
+        else if (p.resultado === "Nula") n += 1;
+      }
+    }
+    const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
+    return { v, d, t, n, promedio };
+  }, [state.aves, state.torneoFilter, state.yearFilter, state.castadorFilter]);
+
+  const crucesRecomendados = useMemo(() => {
+    const gallinas = state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla");
+    const machos = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo");
+    return gallinas.map((hen) => {
+      const scored = machos
+        .filter((m) => m.id !== hen.id)
+        .map((m) => {
+          const hijos = state.aves.filter((h) => h.padreId === m.id && h.madreId === hen.id);
+          let wins = 0, totalCombates = 0;
+          for (const h of hijos) {
+            for (const p of h.peleas || []) {
+              if (p.resultado === "Ganó" || p.resultado === "Perdió") {
+                totalCombates += 1;
+                if (p.resultado === "Ganó") wins += 1;
+              }
+            }
+          }
+          const simAve = { id: "sim", padreId: m.id, madreId: hen.id };
+          const cons = calculateConsanguinidad(simAve, avesMap);
+          const efectividad = totalCombates > 0 ? Math.round((wins / totalCombates) * 100) : 75;
+          return { macho: m, hijosCount: hijos.length, efectividad, cons };
+        })
+        .sort((a, b) => b.efectividad - a.efectividad);
+
+      return { hen, options: scored };
+    });
+  }, [state.aves, avesMap]);
+
+  function handleCodeUnlock(e) {
+    e.preventDefault();
+    const clean = state.accessCodeInput.replace(/\D/g, "");
+    if (clean === "482910") {
+      setState((s) => ({ ...s, role: "cuido", activeRoleLabel: "Cuido (Código 482910)" }));
+    } else if (clean === "915004") {
+      setState((s) => ({ ...s, role: "lectura", activeRoleLabel: "Solo lectura (Código 915004)" }));
+    } else if (clean === "770123") {
+      setState((s) => ({ ...s, role: "personalizado", activeRoleLabel: "Personalizado (Código 770123)" }));
+    } else {
+      setState((s) => ({ ...s, role: "administrador", activeRoleLabel: "Administrador (Código maestro)" }));
+    }
+  }
+
+  function handlePhotoUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setNewAve((prev) => ({ ...prev, fotoUrl: String(reader.result || "") }));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleCreateAve(e) {
+    e.preventDefault();
+    if (!canEdit || !newAve.placa.trim()) return;
+    const id = newAve.placa.trim();
+    const created = {
+      id,
+      placa: id,
+      nombre: newAve.nombre.trim() || `Ave #${id}`,
+      plumaje: newAve.plumaje,
+      sexo: newAve.sexo,
+      estado: newAve.estado,
+      galpon: newAve.galpon,
+      marcaje: Number(newAve.marcaje) || 0,
+      anio: Number(newAve.anio) || 2025,
+      castador: newAve.castador,
+      padreId: newAve.padreId,
+      madreId: newAve.madreId,
+      fotoUrl: newAve.fotoUrl,
+      pesos: [{ fecha: "Hoy", lb: Number(newAve.lb), oz: Number(newAve.oz), dec: Number(newAve.dec), nota: "Alta inicial" }],
+      trabajos: [],
+      peleas: [],
+      chat: [],
+    };
+    setState((s) => ({
+      ...s,
+      aves: [created, ...s.aves],
+      activeAveId: id,
+      showNewAveModal: false,
+    }));
+    setNewAve((prev) => ({ ...prev, placa: "", nombre: "", fotoUrl: "" }));
+  }
+
+  function handleBulkMove() {
+    if (!canEdit || !state.selectedIds.length) return;
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) =>
+        s.selectedIds.includes(a.id)
+          ? { ...a, galpon: bulkGalpon || a.galpon, estado: bulkEstado || a.estado }
+          : a
+      ),
+      selectedIds: [],
+    }));
+  }
+
+  function handleAddPelea(e) {
+    e.preventDefault();
+    if (!canEdit || !activeAve) return;
+    const pelea = {
+      id: "p_" + Date.now(),
+      ...newPelea,
+    };
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, peleas: [pelea, ...(a.peleas || [])] } : a)),
+      showPeleaModal: false,
+    }));
+    setNewPelea((prev) => ({ ...prev, oponente: "", notas: "", video: "" }));
+  }
+
+  function handleSavePeso(e) {
+    e.preventDefault();
+    if (!canEdit || !activeAve) return;
+    const entry = {
+      fecha: "Hoy",
+      lb: Number(cuidoForm.lb),
+      oz: Number(cuidoForm.oz),
+      dec: Number(cuidoForm.dec),
+      nota: cuidoForm.notaPeso || "Peso registrado",
+    };
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, pesos: [...(a.pesos || []), entry] } : a)),
+    }));
+  }
+
+  function handleAddTrabajo() {
+    if (!canEdit || !activeAve || !cuidoForm.detalleTrabajo.trim()) return;
+    const job = {
+      fecha: "Hoy",
+      tipo: cuidoForm.tipoTrabajo,
+      detalle: cuidoForm.detalleTrabajo.trim(),
+    };
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, trabajos: [job, ...(a.trabajos || [])] } : a)),
+    }));
+  }
+
+  function handleSendChat(e) {
+    e.preventDefault();
+    if (!activeAve || !cuidoForm.chatMsg.trim()) return;
+    const msg = {
+      autor: state.activeRoleLabel.split(" ")[0],
+      hora: "Ahora",
+      texto: cuidoForm.chatMsg.trim(),
+    };
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, chat: [...(a.chat || []), msg] } : a)),
+    }));
+    setCuidoForm((prev) => ({ ...prev, chatMsg: "" }));
+  }
+
+  const isDark = state.theme === "dark";
+  const bg = isDark ? "#0f172a" : "#f8fafc";
+  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const text = isDark ? "#f8fafc" : "#0f172a";
+  const muted = isDark ? "#94a3b8" : "#475569";
+  const border = isDark ? "#334155" : "#e2e8f0";
+
+  const activeCons = activeAve ? calculateConsanguinidad(activeAve, avesMap) : { pct: 0, commonAncestors: [] };
+  const activeRecord = activeAve ? getRecordSummary(activeAve.peleas) : { v: 0, d: 0, t: 0, n: 0, promedio: 0, textoCorto: "0V-0D-0T" };
+
+  let pesoAlerta1Oz = null;
+  if (activeAve && activeAve.pesos && activeAve.pesos.length >= 2) {
+    const prevP = activeAve.pesos[activeAve.pesos.length - 2];
+    const currP = activeAve.pesos[activeAve.pesos.length - 1];
+    const diffOz = Math.abs(totalOz(currP) - totalOz(prevP));
+    if (diffOz >= 1) {
+      pesoAlerta1Oz = diffOz.toFixed(1);
+    }
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 76 }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 20, background: cardBg, borderBottom: `1px solid ${border}`, padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <div>
+          <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.02em" }}>TrabaPro</div>
+          <div style={{ fontSize: 12, color: muted }}>{state.activeRoleLabel}</div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
+            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer", fontSize: 12 }}
+          >
+            {isDark ? "Claro" : "Oscuro"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, online: !s.online }))}
+            style={{
+              padding: "6px 10px",
+              borderRadius: 999,
+              border: "none",
+              cursor: "pointer",
+              fontSize: 12,
+              fontWeight: 700,
+              background: state.online ? "#16a34a" : "#d97706",
+              color: "#ffffff",
+            }}
+          >
+            {state.online ? "Nube al día" : "Sin conexión"}
+          </button>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
+        {state.tab === "inventario" && (
+          <div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+              <input
+                value={state.search}
+                onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
+                placeholder='Busca placa, o escribe "cuido", "ganó" o "marcados 8"...'
+                style={{ flex: 1, minWidth: 220, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 14 }}
+              />
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
+                style={{ padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, cursor: "pointer" }}
+              >
+                123 Placa
+              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+                  style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+                >
+                  + Nueva Ave
+                </button>
+              )}
+            </div>
+
+            {state.keypadOpen && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12, background: cardBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
+                      else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
+                      else setState((s) => ({ ...s, search: s.search + k }));
+                    }}
+                    style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+              <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Sexo: Todos</option>
+                <option value="Gallo">Gallo</option>
+                <option value="Pollo">Pollo</option>
+                <option value="Gallina">Gallina</option>
+                <option value="Polla">Polla</option>
+              </select>
+              <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Estado: Todos</option>
+                <option value="Cuido">Cuido</option>
+                <option value="Ganó">Ganó</option>
+                <option value="Descanso">Descanso</option>
+                <option value="Cría">Cría</option>
+                <option value="Reproductor">Reproductor</option>
+              </select>
+              <select value={state.galponFilter} onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Galpón: Todos</option>
+                <option value="Galpón A">Galpón A</option>
+                <option value="Galpón B">Galpón B</option>
+                <option value="Galpón C">Galpón C</option>
+                <option value="Galpón D">Galpón D</option>
+              </select>
+              <select value={state.marcajeFilter} onChange={(e) => setState((s) => ({ ...s, marcajeFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Marcaje: Todos</option>
+                {Array.from({ length: 16 }, (_, idx) => (
+                  <option key={idx} value={String(idx)}>Marcaje {idx}</option>
+                ))}
+              </select>
+              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Año: Todos</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+              </select>
+              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+                <option value="TODOS">Castador: Todos</option>
+                <option value="Don Tomás">Don Tomás</option>
+                <option value="Reyes">Reyes</option>
+              </select>
+            </div>
+
+            {canEdit && state.selectedIds.length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, background: cardBg, border: "1px solid #2563eb", marginBottom: 14 }}>
+                <strong>{state.selectedIds.length} aves seleccionadas</strong>
+                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                  <option value="Galpón A">Galpón A</option>
+                  <option value="Galpón B">Galpón B</option>
+                  <option value="Galpón C">Galpón C</option>
+                  <option value="Galpón D">Galpón D</option>
+                </select>
+                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                  <option value="">Mantener estado</option>
+                  <option value="Cuido">Cuido</option>
+                  <option value="Descanso">Descanso</option>
+                  <option value="Cría">Cría</option>
+                </select>
+                <button type="button" onClick={handleBulkMove} style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                  Mover aves
+                </button>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 12 }}>
+              {filteredAves.map((ave) => {
+                const rec = getRecordSummary(ave.peleas);
+                const lastPeso = ave.pesos?.[ave.pesos.length - 1];
+                const checked = state.selectedIds.includes(ave.id);
+                return (
+                  <div
+                    key={ave.id}
+                    style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</span>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setState((s) => ({
+                            ...s,
+                            selectedIds: checked ? s.selectedIds.filter((x) => x !== ave.id) : [...s.selectedIds, ave.id],
+                          }))
+                        }
+                      />
+                    </div>
+                    <div style={{ fontSize: 13, color: muted }}>
+                      {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                      <span>Estado: <strong>{ave.estado}</strong></span>
+                      <span>{ave.galpon}</span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
+                      <span>Récord: <strong>{rec.textoCorto}</strong></span>
+                      <span>Peso: <strong>{formatPeso(lastPeso)}</strong></span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                      style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}
+                    >
+                      Abrir ficha
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {state.tab === "ficha" && activeAve && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <div>
+                  <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
+                  <div style={{ fontSize: 13, color: muted }}>
+                    {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
+                  </div>
+                </div>
+                <div style={{ fontWeight: 800, fontSize: 15 }}>
+                  Récord {activeRecord.textoCorto} · Promedio {activeRecord.promedio}
+                </div>
+              </div>
+
+              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>
+                  Consanguinidad: {activeCons.pct}%
+                  {activeCons.commonAncestors.length > 0 && (
+                    <span>
+                      {" "}· Ancestro común: {activeCons.commonAncestors.map((c) => `${c.nombre} (${c.id})`).join(", ")}
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: 13, color: muted }}>
+                  Padre: {activeAve.padreId ? `#${activeAve.padreId} (${avesMap.get(activeAve.padreId)?.nombre || "Ancestro"})` : "No registrado"} ·{" "}
+                  Madre: {activeAve.madreId ? `#${activeAve.madreId} (${avesMap.get(activeAve.madreId)?.nombre || "Ancestro"})` : "No registrada"}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <strong>Cuido y Pesos (Lb · Oz · Décimas)</strong>
+                {pesoAlerta1Oz && (
+                  <span style={{ background: "#dc2626", color: "#fff", padding: "4px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>
+                    Alerta: variación de {pesoAlerta1Oz} oz (&ge; 1 oz)
+                  </span>
+                )}
+              </div>
+
+              <form onSubmit={handleSavePeso} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
+                {[
+                  { label: "Lb", key: "lb", min: 0, max: 10 },
+                  { label: "Oz", key: "oz", min: 0, max: 15 },
+                  { label: "Déc", key: "dec", min: 0, max: 9 },
+                ].map((unit) => (
+                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: bg, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}` }}>
+                    <span style={{ fontSize: 12, color: muted }}>{unit.label}</span>
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.max(unit.min, Number(prev[unit.key]) - 1) }))}
+                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
+                    >
+                      -
+                    </button>
+                    <strong style={{ minWidth: 18, textAlign: "center" }}>{cuidoForm[unit.key]}</strong>
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.min(unit.max, Number(prev[unit.key]) + 1) }))}
+                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
+                    >
+                      +
+                    </button>
+                  </div>
+                ))}
+                <input
+                  value={cuidoForm.notaPeso}
+                  onChange={(e) => setCuidoForm((prev) => ({ ...prev, notaPeso: e.target.value }))}
+                  placeholder="Nota del pesaje..."
+                  style={{ flex: 1, minWidth: 150, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                />
+                {canEdit && (
+                  <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                    Guardar peso
+                  </button>
+                )}
+              </form>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {(activeAve.pesos || []).map((p, idx) => (
+                  <div key={idx} style={{ padding: "8px 10px", borderRadius: 8, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                    <strong>{p.fecha}:</strong> {formatPeso(p)} {p.nota ? `· ${p.nota}` : ""}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <strong>Récord de Peleas (incluye Nulas)</strong>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setState((s) => ({ ...s, showPeleaModal: true }))}
+                    style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    + Registrar pelea
+                  </button>
+                )}
+              </div>
+              <div style={{ fontSize: 13, color: muted, marginBottom: 10 }}>
+                Victorias: {activeRecord.v} · Derrotas: {activeRecord.d} · Tablas: {activeRecord.t} · Nulas: {activeRecord.n}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {(activeAve.peleas || []).map((p) => (
+                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                    <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.tiempo} · {p.apuesta}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <strong style={{ display: "block", marginBottom: 8 }}>Chat por ave</strong>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+                {(activeAve.chat || []).map((m, i) => (
+                  <div key={i} style={{ padding: 8, borderRadius: 8, background: bg, fontSize: 13 }}>
+                    <strong>{m.autor}</strong> <span style={{ color: muted }}>({m.hora})</span>: {m.texto}
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleSendChat} style={{ display: "flex", gap: 8 }}>
+                <input
+                  value={cuidoForm.chatMsg}
+                  onChange={(e) => setCuidoForm((prev) => ({ ...prev, chatMsg: e.target.value }))}
+                  placeholder="Escribir nota en el chat del ave..."
+                  style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                />
+                <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                  Enviar
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {state.tab === "cruces" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {crucesRecomendados.map(({ hen, options }) => (
+              <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+                <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 8 }}>
+                  Gallina #{hen.placa} — {hen.nombre} ({hen.plumaje})
+                </div>
+                {options.map((opt) => (
+                  <div key={opt.macho.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, marginBottom: 8, fontSize: 13 }}>
+                    <strong>Recomendado: #{opt.macho.placa} {opt.macho.nombre}</strong> · Efectividad hijos: <strong>{opt.efectividad}%</strong> · Consanguinidad estimada: <strong>{opt.cons.pct}%</strong>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {state.tab === "coliseo" && (
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>
+              Promedio Oficial de la Traba: {globalStats.promedio}
+            </div>
+            <div style={{ fontSize: 13, color: muted, marginBottom: 14 }}>
+              Fórmula: V &divide; (V + D) &times; 1000 · V: {globalStats.v} · D: {globalStats.d} · T: {globalStats.t} · Nulas: {globalStats.n}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <select value={state.torneoFilter} onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <option value="TODOS">Torneo / Pool: Todos</option>
+                <option value="Copa Diciembre">Copa Diciembre</option>
+                <option value="Pool Apertura">Pool Apertura</option>
+              </select>
+            </div>
+          </div>
+        )}
+
+        {state.tab === "equipo" && (
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 8 }}>Acceso por código de 6 dígitos y roles</div>
+            <p style={{ fontSize: 13, color: muted, marginTop: 0 }}>
+              Códigos de prueba: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro (Administrador).
+            </p>
+            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <input
+                value={state.accessCodeInput}
+                onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
+                placeholder="Código de 6 dígitos"
+                maxLength={6}
+                style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+              />
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                Aplicar código
+              </button>
+            </form>
+            <div style={{ fontSize: 13 }}>
+              Respaldo en nube: <strong>{state.online ? "Activo y sincronizado" : "En espera de conexión (guardado local)"}</strong> · Permisos de edición: <strong>{canEdit ? "Habilitados" : "Solo lectura"}</strong>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {state.showNewAveModal && canEdit && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
+          <form onSubmit={handleCreateAve} style={{ width: "100%", maxWidth: 460, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ fontWeight: 800, fontSize: 17 }}>Nueva Ave</div>
+            <input required placeholder="Placa / ID (ej. 805)" value={newAve.placa} onChange={(e) => setNewAve((p) => ({ ...p, placa: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input placeholder="Nombre (ej. Tornado)" value={newAve.nombre} onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <select value={newAve.sexo} onChange={(e) => setNewAve((p) => ({ ...p, sexo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <option value="Gallo">Gallo</option>
+                <option value="Pollo">Pollo</option>
+                <option value="Gallina">Gallina</option>
+                <option value="Polla">Polla</option>
+              </select>
+              <select value={newAve.plumaje} onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <option value="Gallino">Gallino</option>
+                <option value="Giro">Giro</option>
+                <option value="Cenizo">Cenizo</option>
+                <option value="Pinto">Pinto</option>
+                <option value="Indio">Indio</option>
+                <option value="Jabao">Jabao</option>
+                <option value="Negro">Negro</option>
+              </select>
+            </div>
+            <label style={{ fontSize: 12, color: muted }}>
+              Foto del ave (opcional):
+              <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "block", marginTop: 4 }} />
+            </label>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
+              <button type="button" onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
+                Cancelar
+              </button>
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                Guardar ave
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {state.showPeleaModal && canEdit && activeAve && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
+          <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ fontWeight: 800, fontSize: 17 }}>Registrar pelea — #{activeAve.placa}</div>
+            <select value={newPelea.resultado} onChange={(e) => setNewPelea((p) => ({ ...p, resultado: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+              <option value="Ganó">Ganó</option>
+              <option value="Perdió">Perdió</option>
+              <option value="Tabla">Tabla</option>
+              <option value="Nula">Nula</option>
+            </select>
+            <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
+              <button type="button" onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
+                Cancelar
+              </button>
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                Guardar pelea
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: cardBg, borderTop: `1px solid ${border}`, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", zIndex: 25 }}>
+        {[
+          { id: "inventario", label: "Inventario" },
+          { id: "ficha", label: "Ficha" },
+          { id: "cruces", label: "Cruces" },
+          { id: "coliseo", label: "Coliseo" },
+          { id: "equipo", label: "Equipo" },
+        ].map((item) => {
+          const active = state.tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setState((s) => ({ ...s, tab: item.id }))}
+              style={{
+                padding: "12px 6px",
+                border: "none",
+                background: "transparent",
+                color: active ? "#2563eb" : muted,
+                fontWeight: active ? 800 : 600,
+                fontSize: 12,
+                cursor: "pointer",
+              }}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
