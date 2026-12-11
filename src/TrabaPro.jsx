@@ -431,20 +431,32 @@ export default function TrabaPro() {
 
   const [newAve, setNewAve] = useState({
     placa: "",
+    colorPlaca: "",
     nombre: "",
+    sexo: "Macho",
+    categoriaSexo: "Gallo",
+    fechaNac: "",
+    sinMarca: false,
+    marcaFisica: "",
     plumaje: "Gallino",
-    sexo: "Gallo",
-    estado: "Cuido",
-    galpon: "Galpón A",
+    cresta: "Tusa",
+    castador: "PROPIO",
+    padreId: "",
+    madreId: "",
+    estado: "Activo",
+    ubicacion: "Galpón A",
+    coliseoMarcaje: "",
+    tipoMarcaje: "",
+    noPlacaMarcaje: "",
     marcaje: 8,
-    anio: 2025,
-    castador: "Don Tomás",
-    padreId: "109",
-    madreId: "204",
+    anio: 2026,
     fotoUrl: "",
-    lb: 4,
+    incluirPeso: false,
+    pesoManual: false,
+    lb: 0,
     oz: 0,
     dec: 0,
+    notas: "",
   });
 
   const [newPelea, setNewPelea] = useState({
@@ -677,24 +689,59 @@ export default function TrabaPro() {
     e.preventDefault();
     if (!canEdit || !newAve.placa.trim()) return;
     const id = newAve.placa.trim();
+    const normalizedSexo =
+      newAve.sexo === "Hembra"
+        ? (newAve.categoriaSexo === "Polla" ? "Polla" : "Gallina")
+        : (newAve.categoriaSexo === "Pollo" ? "Pollo" : "Gallo");
+    const parsedYear = newAve.fechaNac
+      ? Number(String(newAve.fechaNac).slice(0, 4)) || Number(newAve.anio) || 2026
+      : Number(newAve.anio) || 2026;
+
+    const hasPeso =
+      newAve.incluirPeso &&
+      (Number(newAve.lb) > 0 || Number(newAve.oz) > 0 || Number(newAve.dec) > 0);
+
+    const initialPesos = hasPeso
+      ? [
+          {
+            fecha: "Hoy",
+            lb: Number(newAve.lb) || 0,
+            oz: Number(newAve.oz) || 0,
+            dec: Number(newAve.dec) || 0,
+            nota: newAve.notas.trim() || "Peso inicial",
+          },
+        ]
+      : [];
+
     const created = {
       id,
       placa: id,
+      colorPlaca: newAve.colorPlaca,
       nombre: newAve.nombre.trim() || `Ave #${id}`,
-      plumaje: newAve.plumaje,
-      sexo: newAve.sexo,
-      estado: newAve.estado,
-      galpon: newAve.galpon,
+      plumaje: newAve.plumaje || "Gallino",
+      cresta: newAve.cresta || "",
+      sexo: normalizedSexo,
+      fechaNac: newAve.fechaNac || "",
+      sinMarca: Boolean(newAve.sinMarca),
+      marcaFisica: newAve.sinMarca ? "" : newAve.marcaFisica.trim(),
+      estado: newAve.estado || "Activo",
+      galpon: newAve.ubicacion || "Galpón A",
+      coliseoMarcaje: newAve.coliseoMarcaje || "",
+      tipoMarcaje: newAve.tipoMarcaje || "",
+      noPlacaMarcaje: newAve.noPlacaMarcaje.trim(),
       marcaje: Number(newAve.marcaje) || 0,
-      anio: Number(newAve.anio) || 2025,
-      castador: newAve.castador,
-      padreId: newAve.padreId,
-      madreId: newAve.madreId,
-      fotoUrl: newAve.fotoUrl,
-      pesos: [{ fecha: "Hoy", lb: Number(newAve.lb), oz: Number(newAve.oz), dec: Number(newAve.dec), nota: "Alta inicial" }],
+      anio: parsedYear,
+      castador: newAve.castador || "PROPIO",
+      padreId: newAve.padreId || "",
+      madreId: newAve.madreId || "",
+      fotoUrl: newAve.fotoUrl || "",
+      notas: newAve.notas.trim(),
+      pesos: initialPesos,
       trabajos: [],
       peleas: [],
-      chat: [],
+      chat: newAve.notas.trim()
+        ? [{ autor: state.activeRoleLabel.split(" ")[0], hora: "Hoy", texto: newAve.notas.trim() }]
+        : [],
     };
     setState((s) => ({
       ...s,
@@ -702,7 +749,35 @@ export default function TrabaPro() {
       activeAveId: id,
       showNewAveModal: false,
     }));
-    setNewAve((prev) => ({ ...prev, placa: "", nombre: "", fotoUrl: "" }));
+    setNewAve({
+      placa: "",
+      colorPlaca: "",
+      nombre: "",
+      sexo: "Macho",
+      categoriaSexo: "Gallo",
+      fechaNac: "",
+      sinMarca: false,
+      marcaFisica: "",
+      plumaje: "Gallino",
+      cresta: "Tusa",
+      castador: "PROPIO",
+      padreId: "",
+      madreId: "",
+      estado: "Activo",
+      ubicacion: "Galpón A",
+      coliseoMarcaje: "",
+      tipoMarcaje: "",
+      noPlacaMarcaje: "",
+      marcaje: 8,
+      anio: 2026,
+      fotoUrl: "",
+      incluirPeso: false,
+      pesoManual: false,
+      lb: 0,
+      oz: 0,
+      dec: 0,
+      notas: "",
+    });
   }
 
   function handleBulkMove() {
@@ -1504,53 +1579,678 @@ export default function TrabaPro() {
                 <option value="Copa Diciembre">Copa Diciembre</option>
                 <option value="Pool Apertura">Pool Apertura</option>
               </select>
-            </div>
-          </div>
-        )}
-
-        {state.tab === "equipo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>Acceso por código de 6 dígitos y roles</div>
-            <p style={{ fontSize: 13, color: muted, margin: 0 }}>
-              Códigos de prueba: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro (Administrador).
-            </p>
-            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8 }}>
-              <input
-                value={state.accessCodeInput}
-                onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
-                placeholder="Código de 6 dígitos"
-                maxLength={6}
-                style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
-              />
-              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                Aplicar código
-              </button>
-            </form>
-            <div style={{ fontSize: 13 }}>
-              Respaldo en nube: <strong>{state.online ? "Activo y sincronizado" : "En espera de conexión (guardado local)"}</strong> · Permisos de edición: <strong>{canEdit ? "Habilitados" : "Solo lectura"}</strong>
-            </div>
-            <div>
+  {state.showNewAveModal && canEdit && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(2, 6, 23, 0.72)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 14,
+            zIndex: 50,
+          }}
+        >
+          <form
+            onSubmit={handleCreateAve}
+            style={{
+              width: "100%",
+              maxWidth: 680,
+              maxHeight: "90vh",
+              background: isDark ? "#0b1220" : "#f8fafc",
+              color: text,
+              borderRadius: 18,
+              border: `1px solid ${border}`,
+              boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
+            {/* Header fijo */}
+            <div
+              style={{
+                padding: "14px 18px",
+                background: cardBg,
+                borderBottom: `1px solid ${border}`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 18 }}>Registrar Nueva Ave</div>
+                <div style={{ fontSize: 12, color: muted }}>Solo ID / Placa es obligatorio; completa lo demás a tu ritmo</div>
+              </div>
               <button
                 type="button"
-                onClick={handleResetDemo}
-                style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer", fontSize: 12 }}
+                onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))}
+                style={{
+                  padding: "6px 10px",
+                  borderRadius: 8,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: text,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontSize: 12,
+                }}
               >
-                Restaurar datos demo iniciales
+                Cerrar
               </button>
             </div>
-          </div>
-        )}
-      </main>
 
-      {state.showNewAveModal && canEdit && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
-          <form onSubmit={handleCreateAve} style={{ width: "100%", maxWidth: 460, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>Nueva Ave</div>
-            <input required placeholder="Placa / ID (ej. 805)" value={newAve.placa} onChange={(e) => setNewAve((p) => ({ ...p, placa: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <input placeholder="Nombre (ej. Tornado)" value={newAve.nombre} onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              <select value={newAve.sexo} onChange={(e) => setNewAve((p) => ({ ...p, sexo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                <option value="Gallo">Gallo</option>
+            {/* Cuerpo desplazable por bloques */}
+            <div
+              style={{
+                padding: 16,
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+              }}
+            >
+              {/* Bloque 1: Fotos + Identidad */}
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.03em", textTransform: "uppercase", color: muted }}>
+                    Identidad y Foto
+                  </span>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <label
+                      style={{
+                        padding: "6px 10px",
+                        borderRadius: 8,
+                        border: `1px solid ${border}`,
+                        background: bg,
+                        color: text,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Subir foto
+                      <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "none" }} />
+                    </label>
+                    {newAve.fotoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setNewAve((p) => ({ ...p, fotoUrl: "" }))}
+                        style={{
+                          padding: "6px 10px",
+                          borderRadius: 8,
+                          border: `1px solid ${border}`,
+                          background: "transparent",
+                          color: muted,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Quitar foto
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Dropzone / Vista previa de foto */}
+                <div
+                  style={{
+                    border: `1.5px dashed ${border}`,
+                    borderRadius: 12,
+                    padding: 12,
+                    background: bg,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 12,
+                  }}
+                >
+                  <img
+                    src={getBirdImageSrc({
+                      fotoUrl: newAve.fotoUrl,
+                      plumaje: newAve.plumaje,
+                      sexo: newAve.sexo === "Hembra" ? newAve.categoriaSexo : newAve.categoriaSexo,
+                    })}
+                    alt="Vista previa de ave"
+                    onError={(e) => {
+                      e.currentTarget.src = makeBirdSvgDataUrl(newAve.plumaje, newAve.categoriaSexo);
+                    }}
+                    style={{
+                      width: 60,
+                      height: 60,
+                      borderRadius: 12,
+                      objectFit: "cover",
+                      border: `1px solid ${border}`,
+                      background: cardBg,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: newAve.fotoUrl ? text : muted }}>
+                      {newAve.fotoUrl ? "Foto cargada lista para guardar" : "Sin fotos cargadas (usa ícono automático o sube/pega URL)"}
+                    </div>
+                    <input
+                      placeholder="Ruta o URL de foto (ej. /aves/641.png o https://...)"
+                      value={newAve.fotoUrl}
+                      onChange={(e) => setNewAve((p) => ({ ...p, fotoUrl: e.target.value }))}
+                      style={{
+                        padding: "8px 10px",
+                        borderRadius: 8,
+                        border: `1px solid ${border}`,
+                        background: cardBg,
+                        color: text,
+                        fontSize: 12,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Color de Placa + ID / Placa */}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    COLOR DE PLACA
+                    <select
+                      value={newAve.colorPlaca}
+                      onChange={(e) => setNewAve((p) => ({ ...p, colorPlaca: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="">- Sin Color -</option>
+                      <option value="Azul">Azul</option>
+                      <option value="Rojo">Rojo</option>
+                      <option value="Amarillo">Amarillo</option>
+                      <option value="Verde">Verde</option>
+                      <option value="Blanco">Blanco</option>
+                      <option value="Negro">Negro</option>
+                    </select>
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    ID / PLACA <span style={{ color: "#ef4444" }}>*</span>
+                    <input
+                      required
+                      placeholder="Ej. 805"
+                      value={newAve.placa}
+                      onChange={(e) => setNewAve((p) => ({ ...p, placa: e.target.value }))}
+                      style={{
+                        width: "100%",
+                        marginTop: 5,
+                        padding: "10px 12px",
+                        borderRadius: 10,
+                        border: newAve.placa.trim() ? `1px solid ${border}` : "1px solid rgba(239, 68, 68, 0.65)",
+                        background: bg,
+                        color: text,
+                        fontSize: 13,
+                        fontWeight: 700,
+                      }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    NOMBRE (OPCIONAL)
+                    <input
+                      placeholder="Ej. Tornado"
+                      value={newAve.nombre}
+                      onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    />
+                  </label>
+                </div>
+
+                {/* Sexo segmentado + Fecha Nac. */}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, alignItems: "end" }}>
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: muted, marginBottom: 6 }}>SEXO</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                      {[
+                        { label: "Macho", defaultCat: "Gallo" },
+                        { label: "Hembra", defaultCat: "Gallina" },
+                      ].map((opt) => {
+                        const selected = newAve.sexo === opt.label;
+                        return (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            onClick={() =>
+                              setNewAve((p) => ({
+                                ...p,
+                                sexo: opt.label,
+                                categoriaSexo: opt.defaultCat,
+                              }))
+                            }
+                            style={{
+                              padding: "10px 12px",
+                              borderRadius: 10,
+                              border: selected ? "1.5px solid #2563eb" : `1px solid ${border}`,
+                              background: selected ? "#2563eb" : bg,
+                              color: selected ? "#ffffff" : text,
+                              fontWeight: 800,
+                              fontSize: 13,
+                              cursor: "pointer",
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    FECHA NAC. (OPCIONAL)
+                    <input
+                      type="date"
+                      value={newAve.fechaNac}
+                      onChange={(e) => setNewAve((p) => ({ ...p, fechaNac: e.target.value }))}
+                      style={{
+                        width: "100%",
+                        marginTop: 5,
+                        padding: "9px 12px",
+                        borderRadius: 10,
+                        border: `1px solid ${border}`,
+                        background: bg,
+                        color: newAve.fechaNac ? text : muted,
+                        fontSize: 13,
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Bloque 2: Marca Física, Plumaje, Cresta y Castador */}
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontWeight: 800, fontSize: 12, color: muted }}>MARCA FÍSICA</span>
+                  <button
+                    type="button"
+                    onClick={() => setNewAve((p) => ({ ...p, sinMarca: !p.sinMarca, marcaFisica: !p.sinMarca ? "" : p.marcaFisica }))}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "4px 10px",
+                      borderRadius: 999,
+                      border: `1px solid ${border}`,
+                      background: newAve.sinMarca ? "#2563eb" : bg,
+                      color: newAve.sinMarca ? "#fff" : muted,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span>Sin Marca</span>
+                    <span
+                      style={{
+                        width: 14,
+                        height: 14,
+                        borderRadius: "50%",
+                        background: "#fff",
+                        display: "inline-block",
+                      }}
+                    />
+                  </button>
+                </div>
+
+                {!newAve.sinMarca && (
+                  <input
+                    placeholder="Ej. 1-2-5"
+                    value={newAve.marcaFisica}
+                    onChange={(e) => setNewAve((p) => ({ ...p, marcaFisica: e.target.value }))}
+                    style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                  />
+                )}
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    COLOR DE PLUMAJE
+                    <select
+                      value={newAve.plumaje}
+                      onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="Gallino">Gallino</option>
+                      <option value="Giro">Giro</option>
+                      <option value="Cenizo">Cenizo</option>
+                      <option value="Pinto">Pinto</option>
+                      <option value="Indio">Indio</option>
+                      <option value="Jabao">Jabao</option>
+                      <option value="Negro">Negro</option>
+                    </select>
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    CRESTA
+                    <select
+                      value={newAve.cresta}
+                      onChange={(e) => setNewAve((p) => ({ ...p, cresta: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="Tusa">Tusa</option>
+                      <option value="Pava">Pava</option>
+                      <option value="Rosa">Rosa</option>
+                      <option value="Sencilla">Sencilla</option>
+                    </select>
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    CASTADOR (ORIGEN)
+                    <select
+                      value={newAve.castador}
+                      onChange={(e) => setNewAve((p) => ({ ...p, castador: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="PROPIO">PROPIO</option>
+                      <option value="Don Tomás">Don Tomás</option>
+                      <option value="Reyes">Reyes</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              {/* Bloque 3: Genealogía */}
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ fontWeight: 800, fontSize: 14 }}>Genealogía</div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    PADRE
+                    <select
+                      value={newAve.padreId}
+                      onChange={(e) => setNewAve((p) => ({ ...p, padreId: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="">Seleccionar Padre</option>
+                      {state.aves
+                        .filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo")
+                        .map((m) => (
+                          <option key={m.id} value={m.id}>
+                            #{m.placa} · {m.nombre} ({m.plumaje})
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    MADRE
+                    <select
+                      value={newAve.madreId}
+                      onChange={(e) => setNewAve((p) => ({ ...p, madreId: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="">Seleccionar Madre</option>
+                      {state.aves
+                        .filter((a) => a.sexo === "Gallina" || a.sexo === "Polla")
+                        .map((h) => (
+                          <option key={h.id} value={h.id}>
+                            #{h.placa} · {h.nombre} ({h.plumaje})
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              {/* Bloque 4: Estado y Ubicación */}
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                  ESTADO
+                  <select
+                    value={newAve.estado}
+                    onChange={(e) => setNewAve((p) => ({ ...p, estado: e.target.value }))}
+                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                  >
+                    <option value="Activo">Activo</option>
+                    <option value="Cuido">Cuido</option>
+                    <option value="Descanso">Descanso</option>
+                    <option value="Cría">Cría</option>
+                    <option value="Reproductor">Reproductor</option>
+                  </select>
+                </label>
+
+                <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                  UBICACIÓN / GALPÓN
+                  <select
+                    value={newAve.ubicacion}
+                    onChange={(e) => setNewAve((p) => ({ ...p, ubicacion: e.target.value }))}
+                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                  >
+                    <option value="Galpón A">Galpón A</option>
+                    <option value="Galpón B">Galpón B</option>
+                    <option value="Galpón C">Galpón C</option>
+                    <option value="Galpón D">Galpón D</option>
+                  </select>
+                </label>
+              </div>
+
+              {/* Bloque 5: Marcaje de Coliseo / Anillado */}
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: "0.03em", textTransform: "uppercase", color: muted }}>
+                  Marcaje de Coliseo / Anillado
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    ORIGEN / COLISEO DE MARCAJE
+                    <input
+                      placeholder="Seleccionar Origen / Coliseo"
+                      value={newAve.coliseoMarcaje}
+                      onChange={(e) => setNewAve((p) => ({ ...p, coliseoMarcaje: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    TIPO DE MARCAJE
+                    <select
+                      value={newAve.tipoMarcaje}
+                      onChange={(e) => setNewAve((p) => ({ ...p, tipoMarcaje: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    >
+                      <option value="">- Seleccionar Marcaje -</option>
+                      <option value="Anillo">Anillo</option>
+                      <option value="Placa">Placa</option>
+                      <option value="Tatuaje">Tatuaje</option>
+                    </select>
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    NO. PLACA MARCAJE
+                    <input
+                      placeholder="Ej. 042"
+                      value={newAve.noPlacaMarcaje}
+                      onChange={(e) => setNewAve((p) => ({ ...p, noPlacaMarcaje: e.target.value }))}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Bloque 6: Peso Actual (Opcional) + Notas */}
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, color: muted, cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(newAve.incluirPeso)}
+                      onChange={(e) =>
+                        setNewAve((p) => ({
+                          ...p,
+                          incluirPeso: e.target.checked,
+                          lb: e.target.checked ? p.lb : 0,
+                          oz: e.target.checked ? p.oz : 0,
+                          dec: e.target.checked ? p.dec : 0,
+                        }))
+                      }
+                    />
+                    <span>PESO ACTUAL (OPCIONAL)</span>
+                  </label>
+
+                  {newAve.incluirPeso && (
+                    <button
+                      type="button"
+                      onClick={() => setNewAve((p) => ({ ...p, pesoManual: !p.pesoManual }))}
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        border: "none",
+                        background: "transparent",
+                        color: "#2563eb",
+                        fontWeight: 700,
+                        fontSize: 12,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {newAve.pesoManual ? "Usar botones +/-" : "Escribir manual"}
+                    </button>
+                  )}
+                </div>
+
+                {newAve.incluirPeso ? (
+                  newAve.pesoManual ? (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
+                        LIBRAS
+                        <input
+                          type="number"
+                          min={0}
+                          max={12}
+                          value={newAve.lb}
+                          onChange={(e) => setNewAve((p) => ({ ...p, lb: Math.max(0, Number(e.target.value) || 0) }))}
+                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
+                        />
+                      </label>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
+                        ONZAS
+                        <input
+                          type="number"
+                          min={0}
+                          max={15}
+                          value={newAve.oz}
+                          onChange={(e) => setNewAve((p) => ({ ...p, oz: Math.max(0, Number(e.target.value) || 0) }))}
+                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
+                        />
+                      </label>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
+                        DÉCIMAS
+                        <input
+                          type="number"
+                          min={0}
+                          max={9}
+                          value={newAve.dec}
+                          onChange={(e) => setNewAve((p) => ({ ...p, dec: Math.max(0, Number(e.target.value) || 0) }))}
+                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
+                        />
+                      </label>
+                    </div>
+                  ) : (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+                      {[
+                        { label: "LIBRAS", key: "lb", min: 0, max: 12 },
+                        { label: "ONZAS", key: "oz", min: 0, max: 15 },
+                        { label: "DÉCIMAS", key: "dec", min: 0, max: 9 },
+                      ].map((unit) => (
+                        <div key={unit.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: muted }}>{unit.label}</span>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", justifyContent: "center" }}>
+                            <button
+                              type="button"
+                              onClick={() => setNewAve((p) => ({ ...p, [unit.key]: Math.max(unit.min, Number(p[unit.key]) - 1) }))}
+                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid rgba(37,99,235,0.4)", background: isDark ? "rgba(37,99,235,0.16)" : "#eff6ff", color: "#2563eb", fontWeight: 800, fontSize: 16, cursor: "pointer" }}
+                            >
+                              -
+                            </button>
+                            <span style={{ minWidth: 24, textAlign: "center", fontWeight: 800, fontSize: 15 }}>{newAve[unit.key]}</span>
+                            <button
+                              type="button"
+                              onClick={() => setNewAve((p) => ({ ...p, [unit.key]: Math.min(unit.max, Number(p[unit.key]) + 1) }))}
+                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid rgba(37,99,235,0.4)", background: isDark ? "rgba(37,99,235,0.16)" : "#eff6ff", color: "#2563eb", fontWeight: 800, fontSize: 16, cursor: "pointer" }}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ) : (
+                  <div style={{ textAlign: "center", padding: "8px 0", color: muted, fontSize: 12 }}>
+                    <div style={{ fontWeight: 700, letterSpacing: "0.18em", fontSize: 14, marginBottom: 2 }}>- . - . -</div>
+                    <div>Sin peso</div>
+                  </div>
+                )}
+
+                <label style={{ fontSize: 13, fontWeight: 700 }}>
+                  Notas
+                  <textarea
+                    rows={3}
+                    placeholder="Observaciones iniciales, temperamento, línea..."
+                    value={newAve.notas}
+                    onChange={(e) => setNewAve((p) => ({ ...p, notas: e.target.value }))}
+                    style={{
+                      width: "100%",
+                      marginTop: 6,
+                      padding: "10px 12px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      background: bg,
+                      color: text,
+                      fontSize: 13,
+                      resize: "vertical",
+                      fontFamily: "inherit",
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Footer fijo */}
+            <div
+              style={{
+                padding: "12px 18px",
+                background: cardBg,
+                borderTop: `1px solid ${border}`,
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 10,
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))}
+                style={{
+                  padding: "9px 14px",
+                  borderRadius: 10,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: text,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontSize: 13,
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                style={{
+                  padding: "9px 16px",
+                  borderRadius: 10,
+                  border: "none",
+                  background: "#2563eb",
+                  color: "#ffffff",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  fontSize: 13,
+                }}
+              >
+                Guardar ave
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      on>
                 <option value="Pollo">Pollo</option>
                 <option value="Gallina">Gallina</option>
                 <option value="Polla">Polla</option>
@@ -1703,3 +2403,4 @@ export default function TrabaPro() {
     </div>
   );
 }
+Analizando
