@@ -2403,4 +2403,3 @@ export default function TrabaPro() {
     </div>
   );
 }
-Analizando
