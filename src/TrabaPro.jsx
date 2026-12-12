@@ -1579,7 +1579,63 @@ export default function TrabaPro() {
                 <option value="Copa Diciembre">Copa Diciembre</option>
                 <option value="Pool Apertura">Pool Apertura</option>
               </select>
-  {state.showNewAveModal && canEdit && (
+              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <option value="TODOS">Año: Todos</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+              </select>
+              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <option value="TODOS">Castador: Todos</option>
+                <option value="Don Tomás">Don Tomás</option>
+                <option value="Reyes">Reyes</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {state.aves.flatMap((a) =>
+                (a.peleas || [])
+                  .filter((p) => {
+                    if (state.torneoFilter !== "TODOS" && p.torneo !== state.torneoFilter) return false;
+                    if (state.yearFilter !== "TODOS" && !String(p.fecha || "").includes(String(state.yearFilter))) return false;
+                    if (state.castadorFilter !== "TODOS" && a.castador !== state.castadorFilter) return false;
+                    return true;
+                  })
+                  .map((p) => (
+                    <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                      <strong>#{a.placa} {a.nombre}</strong> · <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.fecha}
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {state.tab === "equipo" && (
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ fontWeight: 800, fontSize: 18 }}>Equipo, Permisos y Respaldo</div>
+            <div style={{ fontSize: 13, color: muted }}>
+              Códigos de acceso rápido: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro código (Administrador)
+            </div>
+            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                value={state.accessCodeInput}
+                onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
+                placeholder="Código de 6 dígitos..."
+                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+              />
+              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                Cambiar rol
+              </button>
+              <button type="button" onClick={handleResetDemo} style={{ padding: "8px 14px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}>
+                Restaurar datos demo
+              </button>
+            </form>
+          </div>
+        )}
+      </main>
+
+      {state.showNewAveModal && canEdit && (
         <div
           style={{
             position: "fixed",
@@ -2249,39 +2305,6 @@ export default function TrabaPro() {
           </form>
         </div>
       )}
-
-      on>
-                <option value="Pollo">Pollo</option>
-                <option value="Gallina">Gallina</option>
-                <option value="Polla">Polla</option>
-              </select>
-              <select value={newAve.plumaje} onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                <option value="Gallino">Gallino</option>
-                <option value="Giro">Giro</option>
-                <option value="Cenizo">Cenizo</option>
-                <option value="Pinto">Pinto</option>
-                <option value="Indio">Indio</option>
-                <option value="Jabao">Jabao</option>
-                <option value="Negro">Negro</option>
-              </select>
-            </div>
-            <input placeholder="Ruta o URL de foto (ej. /aves/641.png o https://...)" value={newAve.fotoUrl} onChange={(e) => setNewAve((p) => ({ ...p, fotoUrl: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <label style={{ fontSize: 12, color: muted }}>
-              O subir foto desde el dispositivo:
-              <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "block", marginTop: 4 }} />
-            </label>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
-              <button type="button" onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
-                Cancelar
-              </button>
-              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                Guardar ave
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
       {state.showPeleaModal && canEdit && activeAve && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
           <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
