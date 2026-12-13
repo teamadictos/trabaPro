@@ -3,30 +3,51 @@ import React, { useEffect, useMemo, useState } from "react";
 const STORAGE_KEY = "trabapro_prototipo_v8";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 
+// Paleta oficial UI/UX (Dark Mode por defecto)
+const UI_THEME = {
+  bgCanvas: "#121212",
+  bgSurface: "#2A2A32",
+  borderSubtle: "rgba(255, 255, 255, 0.08)",
+  brandPrimary: "#B71C1C",
+  brandPrimaryHover: "#9A1515",
+  accentGold: "#D4AF37",
+  textPrimary: "#F5F5F5",
+  textSecondary: "#B0B0B0",
+  statusWin: "#2E7D32",
+  statusLoss: "#EF5350",
+  statusDraw: "#9E9E9E",
+};
+
+const TABULAR_STYLE = {
+  fontVariantNumeric: "tabular-nums",
+  fontFeatureSettings: '"tnum" 1, "lnum" 1',
+};
+
 function makeBirdSvgDataUrl(plumaje = "Gallino", sexo = "Gallo") {
   const palette = {
-    Gallino: { body: "#b91c1c", accent: "#f59e0b", wing: "#7f1d1d" },
-    Giro: { body: "#d97706", accent: "#fef3c7", wing: "#92400e" },
-    Cenizo: { body: "#64748b", accent: "#e2e8f0", wing: "#334155" },
-    Pinto: { body: "#ea580c", accent: "#f8fafc", wing: "#1e293b" },
-    Indio: { body: "#991b1b", accent: "#eab308", wing: "#450a0a" },
-    Jabao: { body: "#c2410c", accent: "#fde68a", wing: "#7c2d12" },
-    Negro: { body: "#1e293b", accent: "#38bdf8", wing: "#0f172a" },
+    Gallino: { body: "#B71C1C", accent: "#D4AF37", wing: "#7f1d1d" },
+    Giro: { body: "#d97706", accent: "#D4AF37", wing: "#92400e" },
+    Cenizo: { body: "#64748b", accent: "#D4AF37", wing: "#334155" },
+    Pinto: { body: "#ea580c", accent: "#D4AF37", wing: "#1e293b" },
+    Indio: { body: "#991b1b", accent: "#D4AF37", wing: "#450a0a" },
+    Jabao: { body: "#c2410c", accent: "#D4AF37", wing: "#7c2d12" },
+    Negro: { body: "#1e293b", accent: "#D4AF37", wing: "#0f172a" },
   };
   const colors = palette[plumaje] || palette.Gallino;
-  const combColor = sexo === "Gallina" || sexo === "Polla" ? "#f43f5e" : "#ef4444";
+  const combColor =
+    sexo === "Gallina" || sexo === "Polla" ? "#f43f5e" : UI_THEME.statusLoss;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-    <rect width="120" height="120" rx="20" fill="#0f172a"/>
+    <rect width="120" height="120" rx="12" fill="#121212"/>
     <circle cx="60" cy="60" r="44" fill="${colors.wing}" opacity="0.55"/>
     <path d="M26 74 C24 52, 42 36, 62 40 C76 43, 86 52, 92 64 C80 76, 56 86, 26 74 Z" fill="${colors.body}"/>
     <path d="M40 62 C52 54, 70 56, 82 66 C70 74, 52 74, 40 62 Z" fill="${colors.wing}"/>
     <circle cx="72" cy="36" r="13" fill="${colors.body}"/>
     <path d="M67 22 C69 15, 75 15, 76 22 C79 16, 84 18, 81 24 Z" fill="${combColor}"/>
     <polygon points="84,35 94,38 84,42" fill="${colors.accent}"/>
-    <circle cx="76" cy="34" r="2.2" fill="#f8fafc"/>
-    <line x1="54" y1="78" x2="52" y2="96" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
-    <line x1="66" y1="78" x2="68" y2="96" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="76" cy="34" r="2.2" fill="#F5F5F5"/>
+    <line x1="54" y1="78" x2="52" y2="96" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+    <line x1="66" y1="78" x2="68" y2="96" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
@@ -323,9 +344,10 @@ function parseMontoNumber(val) {
   if (cleaned.includes(",") && cleaned.includes(".")) {
     const lastComma = cleaned.lastIndexOf(",");
     const lastDot = cleaned.lastIndexOf(".");
-    const normalized = lastComma > lastDot
-      ? cleaned.replace(/\./g, "").replace(",", ".")
-      : cleaned.replace(/,/g, "");
+    const normalized =
+      lastComma > lastDot
+        ? cleaned.replace(/\./g, "").replace(",", ".")
+        : cleaned.replace(/,/g, "");
     const num = Number(normalized);
     return Number.isFinite(num) ? num : 0;
   }
@@ -343,14 +365,20 @@ function parseMontoNumber(val) {
 }
 
 function formatMoneyTotal(amount) {
-  return "$" + amount.toLocaleString("en-US", {
-    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
+  return (
+    "$" +
+    amount.toLocaleString("en-US", {
+      minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+      maximumFractionDigits: 2,
+    })
+  );
 }
 
 function getRecordSummary(peleas = []) {
-  let v = 0, d = 0, t = 0, n = 0;
+  let v = 0,
+    d = 0,
+    t = 0,
+    n = 0;
   for (const r of peleas) {
     if (r.resultado === "Ganó") v += 1;
     else if (r.resultado === "Perdió") d += 1;
@@ -415,8 +443,12 @@ function getSiblingsAndChildren(targetAve, allAves = []) {
       children.push(candidate);
     }
 
-    const sameSire = Boolean(targetAve.padreId && candidate.padreId && candidate.padreId === targetAve.padreId);
-    const sameDam = Boolean(targetAve.madreId && candidate.madreId && candidate.madreId === targetAve.madreId);
+    const sameSire = Boolean(
+      targetAve.padreId && candidate.padreId && candidate.padreId === targetAve.padreId
+    );
+    const sameDam = Boolean(
+      targetAve.madreId && candidate.madreId && candidate.madreId === targetAve.madreId
+    );
 
     if (sameSire && sameDam) {
       fullSiblings.push(candidate);
@@ -453,11 +485,14 @@ function PedigreeNodeCard({
 
   const imgSrc = resolvedAve
     ? getBirdImageSrc(resolvedAve)
-    : makeBirdSvgDataUrl(resolvedAve?.plumaje || "Gallino", isFemaleBird ? "Gallina" : "Gallo");
+    : makeBirdSvgDataUrl(
+        resolvedAve?.plumaje || "Gallino",
+        isFemaleBird ? "Gallina" : "Gallo"
+      );
 
   const accentColor =
     branch === "center"
-      ? "#3b82f6"
+      ? UI_THEME.accentGold
       : branch === "paternal"
       ? "#6366f1"
       : branch === "maternal"
@@ -466,12 +501,14 @@ function PedigreeNodeCard({
 
   const cardSurface =
     branch === "center"
-      ? "linear-gradient(145deg, rgba(37, 99, 235, 0.16), rgba(99, 102, 241, 0.08))"
+      ? "linear-gradient(145deg, rgba(212, 175, 55, 0.14), rgba(183, 28, 28, 0.10))"
       : branch === "paternal"
-      ? "linear-gradient(180deg, rgba(99, 102, 241, 0.07), transparent)"
+      ? "linear-gradient(180deg, rgba(99, 102, 241, 0.08), transparent)"
       : branch === "maternal"
-      ? "linear-gradient(180deg, rgba(236, 72, 153, 0.07), transparent)"
+      ? "linear-gradient(180deg, rgba(236, 72, 153, 0.08), transparent)"
       : cardBg;
+
+  const isCenter = branch === "center";
 
   return (
     <div
@@ -480,13 +517,13 @@ function PedigreeNodeCard({
         position: "relative",
         background: `${cardSurface}, ${cardBg}`,
         border: isCommonAncestor
-          ? "1.5px solid #f59e0b"
+          ? `1.5px solid ${UI_THEME.accentGold}`
           : branch === "center"
-          ? "1.5px solid #3b82f6"
+          ? `1.5px solid ${UI_THEME.accentGold}`
           : `1px solid ${border}`,
-        borderTop: `3px solid ${isCommonAncestor ? "#f59e0b" : accentColor}`,
-        borderRadius: 14,
-        padding: 11,
+        borderTop: `3px solid ${isCommonAncestor ? UI_THEME.accentGold : accentColor}`,
+        borderRadius: 12,
+        padding: 12,
         display: "flex",
         flexDirection: "column",
         gap: 8,
@@ -494,21 +531,19 @@ function PedigreeNodeCard({
         minWidth: 0,
         boxShadow:
           branch === "center"
-            ? "0 10px 24px rgba(37, 99, 235, 0.16)"
-            : "0 4px 12px rgba(2, 6, 23, 0.08)",
+            ? "0 10px 24px rgba(212, 175, 55, 0.14)"
+            : "0 4px 12px rgba(0, 0, 0, 0.25)",
         transition: "transform 0.15s ease, border-color 0.15s ease",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
         <span
           style={{
-            fontSize: 10,
-            fontWeight: 800,
-            letterSpacing: "0.05em",
-            textTransform: "uppercase",
+            fontSize: 15,
+            fontWeight: 700,
             color:
               branch === "center"
-                ? "#60a5fa"
+                ? UI_THEME.accentGold
                 : branch === "paternal"
                 ? "#818cf8"
                 : branch === "maternal"
@@ -522,12 +557,12 @@ function PedigreeNodeCard({
         {isCommonAncestor ? (
           <span
             style={{
-              fontSize: 10,
-              fontWeight: 800,
-              padding: "2px 7px",
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "2px 8px",
               borderRadius: 999,
-              background: "#f59e0b",
-              color: "#0f172a",
+              background: UI_THEME.accentGold,
+              color: UI_THEME.bgCanvas,
             }}
           >
             Linaje común
@@ -535,9 +570,10 @@ function PedigreeNodeCard({
         ) : (
           <span
             style={{
-              fontSize: 11,
-              fontWeight: 800,
-              padding: "1px 6px",
+              ...TABULAR_STYLE,
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "1px 8px",
               borderRadius: 999,
               background: bg,
               border: `1px solid ${border}`,
@@ -551,7 +587,7 @@ function PedigreeNodeCard({
 
       {resolvedAve ? (
         <>
-          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <img
               src={imgSrc}
               alt={resolvedAve.nombre}
@@ -559,11 +595,11 @@ function PedigreeNodeCard({
                 e.currentTarget.src = makeBirdSvgDataUrl(resolvedAve.plumaje, resolvedAve.sexo);
               }}
               style={{
-                width: branch === "center" ? 48 : 40,
-                height: branch === "center" ? 48 : 40,
-                borderRadius: 11,
+                width: branch === "center" ? 52 : 44,
+                height: branch === "center" ? 52 : 44,
+                borderRadius: 12,
                 objectFit: "cover",
-                border: `1.5px solid ${isCommonAncestor ? "#f59e0b" : accentColor}`,
+                border: `1.5px solid ${isCommonAncestor ? UI_THEME.accentGold : accentColor}`,
                 background: bg,
                 flexShrink: 0,
               }}
@@ -571,31 +607,39 @@ function PedigreeNodeCard({
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 style={{
-                  fontWeight: 800,
-                  fontSize: branch === "center" ? 15 : 13,
+                  ...TABULAR_STYLE,
+                  fontWeight: 700,
+                  fontSize: 15,
+                  color: UI_THEME.accentGold,
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                 }}
               >
-                #{resolvedAve.placa} · {resolvedAve.nombre}
+                Placa #{resolvedAve.placa} · {resolvedAve.nombre}
               </div>
-              <div style={{ fontSize: 11, color: muted, display: "flex", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
+              <div
+                style={{
+                  ...TABULAR_STYLE,
+                  fontSize: 15,
+                  color: muted,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 6,
+                  marginTop: 2,
+                }}
+              >
                 <span>{resolvedAve.plumaje}</span>
                 <span>·</span>
-                <strong style={{ color: text }}>{rec ? rec.textoCorto : "0V-0D-0T"}</strong>
-                {resolvedAve.estado && (
-                  <>
-                    <span>·</span>
-                    <span>{resolvedAve.estado}</span>
-                  </>
-                )}
+                <strong style={{ color: text }}>
+                  {rec ? rec.textoCorto : "0V-0D-0T"}
+                </strong>
               </div>
             </div>
           </div>
 
           {!isCenter && (
-            <div style={{ display: "flex", gap: 6, marginTop: 2 }}>
+            <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
               <button
                 type="button"
                 onClick={(e) => {
@@ -604,13 +648,13 @@ function PedigreeNodeCard({
                 }}
                 style={{
                   flex: 1,
-                  padding: "5px 8px",
-                  borderRadius: 8,
+                  padding: "7px 8px",
+                  borderRadius: 10,
                   border: `1px solid ${border}`,
                   background: bg,
                   color: muted,
-                  fontSize: 11,
-                  fontWeight: 700,
+                  fontSize: 15,
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -624,13 +668,13 @@ function PedigreeNodeCard({
                 }}
                 style={{
                   flex: 1,
-                  padding: "5px 8px",
-                  borderRadius: 8,
+                  padding: "7px 8px",
+                  borderRadius: 10,
                   border: `1px solid ${border}`,
                   background: bg,
                   color: text,
-                  fontSize: 11,
-                  fontWeight: 700,
+                  fontSize: 15,
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -642,8 +686,9 @@ function PedigreeNodeCard({
       ) : (
         <div
           style={{
-            padding: "12px 6px",
-            fontSize: 12,
+            ...TABULAR_STYLE,
+            padding: "12px 8px",
+            fontSize: 15,
             color: muted,
             textAlign: "center",
             border: `1px dashed ${border}`,
@@ -651,19 +696,15 @@ function PedigreeNodeCard({
             background: bg,
           }}
         >
-          {aveIdFallback ? `Ancestro #${aveIdFallback} (externo)` : "Sin ancestro registrado"}
+          {aveIdFallback ? `Ancestro #${aveIdFallback}` : "Sin ancestro"}
         </div>
       )}
     </div>
   );
 }
 
-function TreeConnector({
-  columns = 2,
-  color = "#475569",
-  highlight = false,
-}) {
-  const stroke = highlight ? "#f59e0b" : color;
+function TreeConnector({ columns = 2, color = "#475569", highlight = false }) {
+  const stroke = highlight ? UI_THEME.accentGold : color;
   return (
     <div style={{ height: 22, width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <svg viewBox="0 0 100 24" preserveAspectRatio="none" style={{ width: "100%", height: 24, overflow: "visible" }}>
@@ -731,13 +772,21 @@ function ArbolGenealogicoInteractivo({
       : calculateConsanguinidad(currentAve, avesMap);
 
   const consPct = currentCons?.pct ?? 0;
-  const consColor = consPct >= 25 ? "#ef4444" : consPct > 0 ? "#f59e0b" : "#22c55e";
+  const consColor =
+    consPct >= 25
+      ? UI_THEME.statusLoss
+      : consPct > 0
+      ? UI_THEME.accentGold
+      : UI_THEME.statusWin;
   const commonIds = new Set((currentCons?.commonAncestors || []).map((a) => a.id));
   const { fullSiblings, halfSiblings, children } = getSiblingsAndChildren(currentAve, aves);
 
   const compareAve = compareTargetId ? avesMap.get(compareTargetId) : null;
   const compareCons = compareAve
-    ? calculateConsanguinidad({ id: "cmp", padreId: currentAve.id, madreId: compareAve.id }, avesMap)
+    ? calculateConsanguinidad(
+        { id: "cmp", padreId: currentAve.id, madreId: compareAve.id },
+        avesMap
+      )
     : null;
 
   const machosDisponibles = aves.filter(
@@ -752,12 +801,12 @@ function ArbolGenealogicoInteractivo({
       style={{
         background: cardBg,
         border: `1px solid ${border}`,
-        borderRadius: 16,
+        borderRadius: 12,
         padding: 16,
         display: "flex",
         flexDirection: "column",
         gap: 12,
-        boxShadow: "0 10px 26px rgba(2, 6, 23, 0.12)",
+        boxShadow: "0 10px 26px rgba(0, 0, 0, 0.3)",
       }}
     >
       <div
@@ -773,14 +822,15 @@ function ArbolGenealogicoInteractivo({
       >
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontWeight: 900, fontSize: 17, letterSpacing: "-0.01em" }}>
+            <span style={{ fontWeight: 700, fontSize: 17 }}>
               Árbol Genealógico y Parentesco
             </span>
             <span
               style={{
-                fontSize: 11,
-                fontWeight: 800,
-                padding: "3px 9px",
+                ...TABULAR_STYLE,
+                fontSize: 15,
+                fontWeight: 700,
+                padding: "3px 10px",
                 borderRadius: 999,
                 background: bg,
                 border: `1px solid ${consColor}`,
@@ -790,8 +840,8 @@ function ArbolGenealogicoInteractivo({
               Consanguinidad {consPct}%
             </span>
           </div>
-          <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>
-            Toca cualquier ancestro para centrar el árbol · Azul: rama paterna · Rosa: rama materna
+          <div style={{ fontSize: 15, color: muted, marginTop: 4 }}>
+            Toca un ancestro para centrar · Azul: paterno · Rosa: materno
           </div>
         </div>
 
@@ -801,13 +851,14 @@ function ArbolGenealogicoInteractivo({
               type="button"
               onClick={() => setFocusedId(rootAve.id)}
               style={{
-                padding: "6px 12px",
-                borderRadius: 8,
+                ...TABULAR_STYLE,
+                padding: "8px 12px",
+                borderRadius: 10,
                 border: "none",
-                background: "#2563eb",
-                color: "#fff",
+                background: UI_THEME.brandPrimary,
+                color: UI_THEME.textPrimary,
                 fontWeight: 700,
-                fontSize: 12,
+                fontSize: 15,
                 cursor: "pointer",
               }}
             >
@@ -819,13 +870,13 @@ function ArbolGenealogicoInteractivo({
               type="button"
               onClick={() => setEditingLineage((v) => !v)}
               style={{
-                padding: "6px 12px",
-                borderRadius: 8,
-                border: `1px solid ${editingLineage ? "#2563eb" : border}`,
-                background: editingLineage ? "rgba(37, 99, 235, 0.15)" : bg,
+                padding: "8px 12px",
+                borderRadius: 10,
+                border: `1px solid ${editingLineage ? UI_THEME.accentGold : border}`,
+                background: editingLineage ? "rgba(212, 175, 55, 0.14)" : bg,
                 color: text,
-                fontWeight: 700,
-                fontSize: 12,
+                fontWeight: 600,
+                fontSize: 15,
                 cursor: "pointer",
               }}
             >
@@ -841,26 +892,26 @@ function ArbolGenealogicoInteractivo({
             padding: 12,
             borderRadius: 12,
             background: bg,
-            border: "1px solid rgba(59, 130, 246, 0.45)",
+            border: `1px solid ${UI_THEME.accentGold}`,
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
             gap: 10,
           }}
         >
-          <label style={{ fontSize: 11, fontWeight: 800, color: "#818cf8" }}>
-            PADRE DE #{currentAve.placa}
+          <label style={{ fontSize: 15, fontWeight: 600, color: "#818cf8" }}>
+            Padre de #{currentAve.placa}
             <select
               value={currentAve.padreId || ""}
               onChange={(e) => onUpdateParents(currentAve.id, { padreId: e.target.value })}
               style={{
                 width: "100%",
-                marginTop: 5,
-                padding: "8px 10px",
-                borderRadius: 8,
+                marginTop: 6,
+                padding: "9px 10px",
+                borderRadius: 10,
                 border: `1px solid ${border}`,
                 background: cardBg,
                 color: text,
-                fontSize: 12,
+                fontSize: 15,
               }}
             >
               <option value="">— Sin padre asignado —</option>
@@ -872,20 +923,20 @@ function ArbolGenealogicoInteractivo({
             </select>
           </label>
 
-          <label style={{ fontSize: 11, fontWeight: 800, color: "#f472b6" }}>
-            MADRE DE #{currentAve.placa}
+          <label style={{ fontSize: 15, fontWeight: 600, color: "#f472b6" }}>
+            Madre de #{currentAve.placa}
             <select
               value={currentAve.madreId || ""}
               onChange={(e) => onUpdateParents(currentAve.id, { madreId: e.target.value })}
               style={{
                 width: "100%",
-                marginTop: 5,
-                padding: "8px 10px",
-                borderRadius: 8,
+                marginTop: 6,
+                padding: "9px 10px",
+                borderRadius: 10,
                 border: `1px solid ${border}`,
                 background: cardBg,
                 color: text,
-                fontSize: 12,
+                fontSize: 15,
               }}
             >
               <option value="">— Sin madre asignada —</option>
@@ -899,41 +950,166 @@ function ArbolGenealogicoInteractivo({
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
-        <PedigreeNodeCard roleLabel="Abuelo Paterno" ave={abueloPaterno} aveIdFallback={padre?.padreId} avesMap={avesMap} branch="paternal" isCommonAncestor={commonIds.has(padre?.padreId)} border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Abuela Paterna" ave={abuelaPaterna} aveIdFallback={padre?.madreId} avesMap={avesMap} branch="paternal" isCommonAncestor={commonIds.has(padre?.madreId)} border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Abuelo Materno" ave={abueloMaterno} aveIdFallback={madre?.padreId} avesMap={avesMap} branch="maternal" isCommonAncestor={commonIds.has(madre?.padreId)} border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Abuela Materna" ave={abuelaMaterna} aveIdFallback={madre?.madreId} avesMap={avesMap} branch="maternal" isCommonAncestor={commonIds.has(madre?.madreId)} border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
+        <PedigreeNodeCard
+          roleLabel="Abuelo Paterno"
+          ave={abueloPaterno}
+          aveIdFallback={padre?.padreId}
+          avesMap={avesMap}
+          branch="paternal"
+          isCommonAncestor={commonIds.has(padre?.padreId)}
+          border={border}
+          cardBg={cardBg}
+          bg={bg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Abuela Paterna"
+          ave={abuelaPaterna}
+          aveIdFallback={padre?.madreId}
+          avesMap={avesMap}
+          branch="paternal"
+          isCommonAncestor={commonIds.has(padre?.madreId)}
+          border={border}
+          cardBg={cardBg}
+          bg={bg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Abuelo Materno"
+          ave={abueloMaterno}
+          aveIdFallback={madre?.padreId}
+          avesMap={avesMap}
+          branch="maternal"
+          isCommonAncestor={commonIds.has(madre?.padreId)}
+          border={border}
+          cardBg={cardBg}
+          bg={bg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Abuela Materna"
+          ave={abuelaMaterna}
+          aveIdFallback={madre?.madreId}
+          avesMap={avesMap}
+          branch="maternal"
+          isCommonAncestor={commonIds.has(madre?.madreId)}
+          border={border}
+          cardBg={cardBg}
+          bg={bg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
       </div>
 
       <TreeConnector columns={4} highlight={consPct > 0} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
-        <PedigreeNodeCard roleLabel="Padre" ave={padre} aveIdFallback={currentAve.padreId} avesMap={avesMap} branch="paternal" isCommonAncestor={commonIds.has(currentAve.padreId)} border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Madre" ave={madre} aveIdFallback={currentAve.madreId} avesMap={avesMap} branch="maternal" isCommonAncestor={commonIds.has(currentAve.madreId)} border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+        <PedigreeNodeCard
+          roleLabel="Padre"
+          ave={padre}
+          aveIdFallback={currentAve.padreId}
+          avesMap={avesMap}
+          branch="paternal"
+          isCommonAncestor={commonIds.has(currentAve.padreId)}
+          border={border}
+          cardBg={cardBg}
+          bg={bg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Madre"
+          ave={madre}
+          aveIdFallback={currentAve.madreId}
+          avesMap={avesMap}
+          branch="maternal"
+          isCommonAncestor={commonIds.has(currentAve.madreId)}
+          border={border}
+          cardBg={cardBg}
+          bg={bg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
       </div>
 
       <TreeConnector columns={2} highlight={consPct > 0} />
 
-      <PedigreeNodeCard roleLabel="Ave Seleccionada" ave={currentAve} avesMap={avesMap} branch="center" border={border} cardBg={cardBg} bg={bg} text={text} muted={muted} onOpenFicha={onSelectFicha} />
+      <PedigreeNodeCard
+        roleLabel="Ave Seleccionada"
+        ave={currentAve}
+        avesMap={avesMap}
+        branch="center"
+        border={border}
+        cardBg={cardBg}
+        bg={bg}
+        text={text}
+        muted={muted}
+        onOpenFicha={onSelectFicha}
+      />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, marginTop: 4 }}>
         <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
-          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>
+          <div style={{ ...TABULAR_STYLE, fontWeight: 700, fontSize: 15, marginBottom: 8 }}>
             Hermanos ({fullSiblings.length + halfSiblings.length})
           </div>
           {fullSiblings.length === 0 && halfSiblings.length === 0 ? (
-            <div style={{ fontSize: 12, color: muted }}>Sin hermanos registrados en el plantel.</div>
+            <div style={{ fontSize: 15, color: muted }}>Sin hermanos registrados en el plantel.</div>
           ) : (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {fullSiblings.map((h) => (
-                <button key={h.id} type="button" onClick={() => onSelectFicha(h.id)} style={{ padding: "5px 9px", borderRadius: 8, border: "1px solid #3b82f6", background: cardBg, color: text, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
-                  #{h.placa} {h.nombre} · Entero
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => onSelectFicha(h.id)}
+                  style={{
+                    ...TABULAR_STYLE,
+                    padding: "6px 10px",
+                    borderRadius: 10,
+                    border: `1px solid ${UI_THEME.accentGold}`,
+                    background: cardBg,
+                    color: text,
+                    fontSize: 15,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  #{h.placa} {h.nombre} (Entero)
                 </button>
               ))}
               {halfSiblings.map((h) => (
-                <button key={h.id} type="button" onClick={() => onSelectFicha(h.id)} style={{ padding: "5px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-                  #{h.placa} {h.nombre} · Medio
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => onSelectFicha(h.id)}
+                  style={{
+                    ...TABULAR_STYLE,
+                    padding: "6px 10px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: cardBg,
+                    color: muted,
+                    fontSize: 15,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  #{h.placa} {h.nombre} (Medio)
                 </button>
               ))}
             </div>
@@ -941,15 +1117,30 @@ function ArbolGenealogicoInteractivo({
         </div>
 
         <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
-          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>
-            Descendencia / Hijos ({children.length})
+          <div style={{ ...TABULAR_STYLE, fontWeight: 700, fontSize: 15, marginBottom: 8 }}>
+            Crías / Hijos ({children.length})
           </div>
           {children.length === 0 ? (
-            <div style={{ fontSize: 12, color: muted }}>Sin crías registradas aún.</div>
+            <div style={{ fontSize: 15, color: muted }}>Sin crías registradas aún.</div>
           ) : (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {children.map((c) => (
-                <button key={c.id} type="button" onClick={() => onSelectFicha(c.id)} style={{ padding: "5px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onSelectFicha(c.id)}
+                  style={{
+                    ...TABULAR_STYLE,
+                    padding: "6px 10px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: cardBg,
+                    color: text,
+                    fontSize: 15,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
                   #{c.placa} {c.nombre}
                 </button>
               ))}
@@ -958,30 +1149,56 @@ function ArbolGenealogicoInteractivo({
         </div>
       </div>
 
-      <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}`, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span>Comparar parentesco con:</span>
-          <select
-            value={compareTargetId}
-            onChange={(e) => setCompareTargetId(e.target.value)}
-            style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12 }}
-          >
-            <option value="">Seleccionar ave...</option>
-            {aves
-              .filter((a) => a.id !== currentAve.id)
-              .map((a) => (
-                <option key={a.id} value={a.id}>
-                  #{a.placa} · {a.nombre} ({a.sexo})
-                </option>
-              ))}
-          </select>
-        </label>
+      <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
+        <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 8 }}>
+          Simulador de Cruce con #{currentAve.placa}
+        </div>
+        <select
+          value={compareTargetId}
+          onChange={(e) => setCompareTargetId(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "9px 10px",
+            borderRadius: 10,
+            border: `1px solid ${border}`,
+            background: cardBg,
+            color: text,
+            fontSize: 15,
+          }}
+        >
+          <option value="">Selecciona otra ave para estimar consanguinidad...</option>
+          {aves
+            .filter((a) => a.id !== currentAve.id)
+            .map((a) => (
+              <option key={a.id} value={a.id}>
+                #{a.placa} · {a.nombre} ({a.sexo} · {a.plumaje})
+              </option>
+            ))}
+        </select>
 
         {compareAve && compareCons && (
-          <div style={{ fontSize: 12 }}>
-            Cruce hipotético con <strong>#{compareAve.placa}</strong>: consanguinidad <strong>{compareCons.pct}%</strong>
+          <div style={{ ...TABULAR_STYLE, marginTop: 10, fontSize: 15, color: text }}>
+            Cruce estimado #{currentAve.placa} × #{compareAve.placa}:{" "}
+            <strong
+              style={{
+                color:
+                  compareCons.pct >= 25
+                    ? UI_THEME.statusLoss
+                    : compareCons.pct > 0
+                    ? UI_THEME.accentGold
+                    : UI_THEME.statusWin,
+              }}
+            >
+              {compareCons.pct}% consanguinidad
+            </strong>
             {compareCons.commonAncestors.length > 0 && (
-              <span> · Ancestros en común: <strong>{compareCons.commonAncestors.map((x) => `#${x.id}`).join(", ")}</strong></span>
+              <span style={{ color: muted }}>
+                {" "}
+                · Ancestros comunes:{" "}
+                {compareCons.commonAncestors
+                  .map((x) => `#${x.id} ${x.nombre} (${x.contrib}%)`)
+                  .join(", ")}
+              </span>
             )}
           </div>
         )}
@@ -990,74 +1207,39 @@ function ArbolGenealogicoInteractivo({
   );
 }
 
-export default function TrabaPro() {
+export default function App() {
   const [state, setState] = useState(() => {
-    const cleanDefault = {
-      ...INITIAL_DATA,
-      tab: "inicio",
-      search: "",
-      keypadOpen: false,
-      sexoFilter: "TODOS",
-      estadoFilter: "TODOS",
-      galponFilter: "TODOS",
-      marcajeFilter: "TODOS",
-      yearFilter: "TODOS",
-      castadorFilter: "TODOS",
-      torneoFilter: "TODOS",
-      selectedIds: [],
-    };
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
-          ...cleanDefault,
+          ...INITIAL_DATA,
           ...parsed,
-          trabaNombre: parsed.trabaNombre || cleanDefault.trabaNombre,
-          usuarioNombre: parsed.usuarioNombre || cleanDefault.usuarioNombre,
-          tab: "inicio",
+          theme: "dark",
+          aves: Array.isArray(parsed.aves) && parsed.aves.length > 0 ? parsed.aves : INITIAL_DATA.aves,
         };
       }
     } catch {}
-    return cleanDefault;
+    return INITIAL_DATA;
   });
-
-  const [logoError, setLogoError] = useState(false);
-  const [editingIdentity, setEditingIdentity] = useState(false);
-  const [identityDraft, setIdentityDraft] = useState({
-    trabaNombre: "",
-    usuarioNombre: "",
-  });
-  const [showMontosDashboard, setShowMontosDashboard] = useState(true);
 
   const [newAve, setNewAve] = useState({
     placa: "",
-    colorPlaca: "",
     nombre: "",
-    sexo: "Macho",
-    categoriaSexo: "Gallo",
-    fechaNac: "",
-    sinMarca: false,
-    marcaFisica: "",
     plumaje: "Gallino",
-    cresta: "Tusa",
-    castador: "PROPIO",
-    padreId: "",
-    madreId: "",
-    estado: "Activo",
-    ubicacion: "Galpón A",
-    coliseoMarcaje: "",
-    tipoMarcaje: "",
-    noPlacaMarcaje: "",
+    sexo: "Gallo",
+    estado: "Cuido",
+    galpon: "Galpón A",
     marcaje: 8,
     anio: 2026,
+    castador: "Don Tomás",
+    padreId: "",
+    madreId: "",
     fotoUrl: "",
-    incluirPeso: false,
-    pesoManual: false,
-    lb: 0,
-    oz: 0,
+    lb: 4,
+    oz: 2,
     dec: 0,
-    notas: "",
   });
 
   const [newPelea, setNewPelea] = useState({
@@ -1066,25 +1248,23 @@ export default function TrabaPro() {
     coliseo: "Coliseo Central",
     torneo: "Copa Diciembre",
     tiempo: "4m 00s",
-    incluirMonto: false,
-    apuesta: "",
+    apuesta: "$1,000",
     fecha: "13 Dic 2026",
     video: "",
     notas: "",
   });
 
-  const [cuidoForm, setCuidoForm] = useState({
+  const [newCuido, setNewCuido] = useState({
+    tipo: "Cuido",
+    detalle: "",
     lb: 4,
-    oz: 0,
+    oz: 1,
     dec: 0,
-    notaPeso: "Control diario",
-    tipoTrabajo: "Cuido",
-    detalleTrabajo: "Sol + ejercicio + agua fresca",
-    chatMsg: "",
+    notaPeso: "",
   });
 
-  const [bulkGalpon, setBulkGalpon] = useState("Galpón B");
-  const [bulkEstado, setBulkEstado] = useState("");
+  const [chatInput, setChatInput] = useState("");
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
     try {
@@ -1092,1302 +1272,1097 @@ export default function TrabaPro() {
     } catch {}
   }, [state]);
 
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? "" : prev));
+    }, 2400);
+  };
+
+  const isDark = state.theme !== "light";
+  const bg = UI_THEME.bgCanvas;
+  const cardBg = UI_THEME.bgSurface;
+  const text = UI_THEME.textPrimary;
+  const muted = UI_THEME.textSecondary;
+  const border = UI_THEME.borderSubtle;
+
   const avesMap = useMemo(() => {
-    const m = new Map();
-    for (const a of state.aves) m.set(a.id, a);
-    return m;
+    const map = new Map();
+    for (const a of state.aves) map.set(a.id, a);
+    return map;
   }, [state.aves]);
 
-  const activeAve = useMemo(() => {
-    return avesMap.get(state.activeAveId) || state.aves[0] || null;
-  }, [avesMap, state.activeAveId, state.aves]);
+  const activeAve = useMemo(
+    () => avesMap.get(state.activeAveId) || state.aves[0],
+    [avesMap, state.activeAveId, state.aves]
+  );
 
-  const [isEditingAve, setIsEditingAve] = useState(false);
-  const [editAveForm, setEditAveForm] = useState({
-    placa: "",
-    nombre: "",
-    plumaje: "Gallino",
-    sexo: "Gallo",
-    estado: "Cuido",
-    galpon: "Galpón A",
-    marcaje: 0,
-    anio: 2025,
-    castador: "Don Tomás",
-    padreId: "",
-    madreId: "",
-    fotoUrl: "",
-  });
+  const canEdit = state.role === "administrador" || state.role === "cuidador";
+  const isAdmin = state.role === "administrador";
 
-  useEffect(() => {
-    if (activeAve) {
-      setEditAveForm({
-        placa: activeAve.placa || "",
-        nombre: activeAve.nombre || "",
-        plumaje: activeAve.plumaje || "Gallino",
-        sexo: activeAve.sexo || "Gallo",
-        estado: activeAve.estado || "Cuido",
-        galpon: activeAve.galpon || "Galpón A",
-        marcaje: activeAve.marcaje ?? 0,
-        anio: activeAve.anio || 2025,
-        castador: activeAve.castador || "Don Tomás",
-        padreId: activeAve.padreId || "",
-        madreId: activeAve.madreId || "",
-        fotoUrl: activeAve.fotoUrl || "",
-      });
-      setIsEditingAve(false);
-      if (activeAve.pesos?.length) {
-        const last = activeAve.pesos[activeAve.pesos.length - 1];
-        setCuidoForm((prev) => ({
-          ...prev,
-          lb: last.lb,
-          oz: last.oz,
-          dec: last.dec,
-        }));
-      }
-    }
-  }, [activeAve?.id]);
-
-  const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
-  const canEditPlaca = state.role === "administrador";
-
-  const dashboardReport = useMemo(() => {
-    const totalAves = state.aves.length;
-    const machos = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo");
-    const hembras = state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla");
-    const enCuido = state.aves.filter((a) => a.estado === "Cuido");
-    const reproductores = state.aves.filter((a) => a.estado === "Reproductor" || a.estado === "Cría");
-
-    let v = 0, d = 0, t = 0, n = 0, totalMontos = 0;
-    const alertasPeso = [];
-
-    for (const ave of state.aves) {
-      if (ave.pesos && ave.pesos.length >= 2) {
-        const prevP = ave.pesos[ave.pesos.length - 2];
-        const currP = ave.pesos[ave.pesos.length - 1];
-        const diff = totalOz(currP) - totalOz(prevP);
-        if (Math.abs(diff) >= 1) {
-          alertasPeso.push({
-            ave,
-            diffOz: diff,
-            ultimoPeso: formatPeso(currP),
-          });
-        }
-      }
-
-      for (const p of ave.peleas || []) {
-        totalMontos += parseMontoNumber(p.apuesta);
-        if (p.resultado === "Ganó") v += 1;
-        else if (p.resultado === "Perdió") d += 1;
-        else if (p.resultado === "Tabla") t += 1;
-        else if (p.resultado === "Nula") n += 1;
-      }
-    }
-
-    const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
-
-    const estadoCountsMap = {};
-    for (const ave of state.aves) {
-      const key = ave.estado || "Activo";
-      estadoCountsMap[key] = (estadoCountsMap[key] || 0) + 1;
-    }
-    const porEstado = Object.entries(estadoCountsMap)
-      .map(([estado, count]) => ({
-        estado,
-        count,
-        pct: totalAves > 0 ? Math.round((count / totalAves) * 100) : 0,
-      }))
-      .sort((a, b) => b.count - a.count);
-
-    const galponCountsMap = {};
-    for (const ave of state.aves) {
-      const key = ave.galpon || "Sin galpón";
-      galponCountsMap[key] = (galponCountsMap[key] || 0) + 1;
-    }
-    const porGalpon = Object.entries(galponCountsMap)
-      .map(([galpon, count]) => ({
-        galpon,
-        count,
-        pct: totalAves > 0 ? Math.round((count / totalAves) * 100) : 0,
-      }))
-      .sort((a, b) => a.galpon.localeCompare(b.galpon));
-
-    const topGallos = [...machos]
-      .map((ave) => ({
-        ave,
-        rec: getRecordSummary(ave.peleas),
-        ultimoPeso: ave.pesos?.[ave.pesos.length - 1] || null,
-      }))
-      .sort((a, b) => b.rec.v - a.rec.v || b.rec.promedio - a.rec.promedio)
-      .slice(0, 4);
-
-    return {
-      totalAves,
-      machosCount: machos.length,
-      hembrasCount: hembras.length,
-      enCuidoCount: enCuido.length,
-      reproductoresCount: reproductores.length,
-      v,
-      d,
-      t,
-      n,
-      promedio,
-      totalMontos,
-      porEstado,
-      porGalpon,
-      alertasPeso,
-      topGallos,
-    };
-  }, [state.aves]);
-
-  const filteredAves = useMemo(() => {
-    const q = state.search.trim().toLowerCase();
-    return state.aves.filter((ave) => {
-      if (state.sexoFilter !== "TODOS" && ave.sexo !== state.sexoFilter) return false;
-      if (state.estadoFilter !== "TODOS" && ave.estado.toLowerCase() !== state.estadoFilter.toLowerCase()) return false;
-      if (state.galponFilter !== "TODOS" && ave.galpon !== state.galponFilter) return false;
-      if (state.marcajeFilter !== "TODOS" && String(ave.marcaje) !== String(state.marcajeFilter)) return false;
-      if (state.yearFilter !== "TODOS" && String(ave.anio) !== String(state.yearFilter)) return false;
-      if (state.castadorFilter !== "TODOS" && ave.castador !== state.castadorFilter) return false;
-
-      if (!q) return true;
-      if (q === "cuido") return ave.estado.toLowerCase().includes("cuido");
-      if (q === "ganó" || q === "gano") return ave.peleas.some((p) => p.resultado === "Ganó");
-      const mMatch = q.match(/^marcados?\s+(\d+)$/);
-      if (mMatch) return String(ave.marcaje) === mMatch[1];
-
-      return (
-        ave.placa.toLowerCase().includes(q) ||
-        ave.nombre.toLowerCase().includes(q) ||
-        ave.plumaje.toLowerCase().includes(q) ||
-        ave.estado.toLowerCase().includes(q) ||
-        ave.galpon.toLowerCase().includes(q) ||
-        ave.castador.toLowerCase().includes(q) ||
-        String(ave.marcaje) === q
-      );
-    });
-  }, [state]);
-
-  const globalStats = useMemo(() => {
-    let v = 0, d = 0, t = 0, n = 0;
-    for (const ave of state.aves) {
-      for (const p of ave.peleas || []) {
-        if (state.torneoFilter !== "TODOS" && p.torneo !== state.torneoFilter) continue;
-        if (state.yearFilter !== "TODOS" && !String(p.fecha || "").includes(String(state.yearFilter))) continue;
-        if (state.castadorFilter !== "TODOS" && ave.castador !== state.castadorFilter) continue;
-        if (p.resultado === "Ganó") v += 1;
-        else if (p.resultado === "Perdió") d += 1;
-        else if (p.resultado === "Tabla") t += 1;
-        else if (p.resultado === "Nula") n += 1;
-      }
-    }
-    const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
-    return { v, d, t, n, promedio };
-  }, [state.aves, state.torneoFilter, state.yearFilter, state.castadorFilter]);
-
-  const crucesRecomendados = useMemo(() => {
-    const gallinas = state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla");
-    const machos = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo");
-    return gallinas.map((hen) => {
-      const scored = machos
-        .filter((m) => m.id !== hen.id)
-        .map((m) => {
-          const hijos = state.aves.filter((h) => h.padreId === m.id && h.madreId === hen.id);
-          let wins = 0, totalCombates = 0;
-          for (const h of hijos) {
-            for (const p of h.peleas || []) {
-              if (p.resultado === "Ganó" || p.resultado === "Perdió") {
-                totalCombates += 1;
-                if (p.resultado === "Ganó") wins += 1;
-              }
-            }
-          }
-          const simAve = { id: "sim", padreId: m.id, madreId: hen.id };
-          const cons = calculateConsanguinidad(simAve, avesMap);
-          const efectividad = totalCombates > 0 ? Math.round((wins / totalCombates) * 100) : 75;
-          return { macho: m, hijosCount: hijos.length, efectividad, cons };
-        })
-        .sort((a, b) => b.efectividad - a.efectividad);
-
-      return { hen, options: scored };
-    });
-  }, [state.aves, avesMap]);
-
-  function handleCodeUnlock(e) {
-    e.preventDefault();
-    const clean = state.accessCodeInput.replace(/\D/g, "");
-    if (clean === "482910") {
-      setState((s) => ({
-        ...s,
-        role: "cuido",
-        usuarioNombre: s.usuarioNombre || "Carlos (Cuido)",
-        activeRoleLabel: "Cuido (Código 482910)",
-      }));
-    } else if (clean === "915004") {
-      setState((s) => ({
-        ...s,
-        role: "lectura",
-        usuarioNombre: s.usuarioNombre || "Invitado",
-        activeRoleLabel: "Solo lectura (Código 915004)",
-      }));
-    } else if (clean === "770123") {
-      setState((s) => ({
-        ...s,
-        role: "personalizado",
-        activeRoleLabel: "Personalizado (Código 770123)",
-      }));
-    } else {
+  const handleRoleAccess = () => {
+    const code = state.accessCodeInput.trim();
+    if (code === "1234") {
       setState((s) => ({
         ...s,
         role: "administrador",
         activeRoleLabel: "Administrador (Dueño)",
+        accessCodeInput: "",
       }));
+      showToast("Acceso concedido: Administrador");
+    } else if (code === "2222") {
+      setState((s) => ({
+        ...s,
+        role: "cuidador",
+        activeRoleLabel: "Cuidador / Galponero",
+        accessCodeInput: "",
+      }));
+      showToast("Acceso concedido: Cuidador");
+    } else if (code === "3333") {
+      setState((s) => ({
+        ...s,
+        role: "invitado",
+        activeRoleLabel: "Invitado / Socio",
+        accessCodeInput: "",
+      }));
+      showToast("Acceso concedido: Invitado");
+    } else {
+      showToast("Clave inválida (prueba 1234, 2222 o 3333)");
     }
-  }
+  };
 
-  function handleSaveIdentity(e) {
-    e.preventDefault();
-    setState((s) => ({
-      ...s,
-      trabaNombre: identityDraft.trabaNombre.trim() || "TrabaPro",
-      usuarioNombre: identityDraft.usuarioNombre.trim() || "Usuario",
-    }));
-    setEditingIdentity(false);
-  }
+  const filteredAves = useMemo(() => {
+    return state.aves.filter((a) => {
+      const q = state.search.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        a.placa.toLowerCase().includes(q) ||
+        a.nombre.toLowerCase().includes(q) ||
+        a.plumaje.toLowerCase().includes(q) ||
+        a.galpon.toLowerCase().includes(q);
+      const matchSexo = state.sexoFilter === "TODOS" || a.sexo === state.sexoFilter;
+      const matchEstado = state.estadoFilter === "TODOS" || a.estado === state.estadoFilter;
+      const matchGalpon = state.galponFilter === "TODOS" || a.galpon === state.galponFilter;
+      const matchMarcaje =
+        state.marcajeFilter === "TODOS" || String(a.marcaje) === String(state.marcajeFilter);
+      const matchYear =
+        state.yearFilter === "TODOS" || String(a.anio) === String(state.yearFilter);
+      const matchCastador =
+        state.castadorFilter === "TODOS" || a.castador === state.castadorFilter;
+      const matchTorneo =
+        state.torneoFilter === "TODOS" ||
+        (a.peleas || []).some((p) => p.torneo === state.torneoFilter);
 
-  function handlePhotoUpload(e) {
-    const file = e.target.files?.[0];
-    compressImageFile(file, (compressed) => {
-      setNewAve((prev) => ({ ...prev, fotoUrl: compressed }));
+      return (
+        matchSearch &&
+        matchSexo &&
+        matchEstado &&
+        matchGalpon &&
+        matchMarcaje &&
+        matchYear &&
+        matchCastador &&
+        matchTorneo
+      );
     });
-  }
+  }, [
+    state.aves,
+    state.search,
+    state.sexoFilter,
+    state.estadoFilter,
+    state.galponFilter,
+    state.marcajeFilter,
+    state.yearFilter,
+    state.castadorFilter,
+    state.torneoFilter,
+  ]);
 
-  function handleEditPhotoUpload(e) {
-    const file = e.target.files?.[0];
-    compressImageFile(file, (compressed) => {
-      setEditAveForm((prev) => ({ ...prev, fotoUrl: compressed }));
-    });
-  }
+  const alertaPesoAve = useMemo(() => {
+    for (const a of state.aves) {
+      if (a.pesos && a.pesos.length >= 2) {
+        const first = totalOz(a.pesos[0]);
+        const last = totalOz(a.pesos[a.pesos.length - 1]);
+        if (first - last >= 1.0) {
+          return { ave: a, diffOz: Number((first - last).toFixed(1)) };
+        }
+      }
+    }
+    return null;
+  }, [state.aves]);
 
-  function handleSaveAveEdit(e) {
+  const statsGlobal = useMemo(() => {
+    let totalPeleas = 0,
+      ganadas = 0,
+      perdidas = 0,
+      tablas = 0,
+      nulas = 0,
+      montoTotal = 0;
+    for (const a of state.aves) {
+      for (const p of a.peleas || []) {
+        totalPeleas += 1;
+        montoTotal += parseMontoNumber(p.apuesta);
+        if (p.resultado === "Ganó") ganadas += 1;
+        else if (p.resultado === "Perdió") perdidas += 1;
+        else if (p.resultado === "Tabla") tablas += 1;
+        else if (p.resultado === "Nula") nulas += 1;
+      }
+    }
+    const winRatePct =
+      ganadas + perdidas > 0 ? ((ganadas / (ganadas + perdidas)) * 100).toFixed(1) : "0.0";
+    return { totalPeleas, ganadas, perdidas, tablas, nulas, montoTotal, winRatePct };
+  }, [state.aves]);
+
+  const activeRecord = useMemo(
+    () => getRecordSummary(activeAve?.peleas || []),
+    [activeAve]
+  );
+
+  const activeWinPct = useMemo(() => {
+    const total = activeRecord.v + activeRecord.d + activeRecord.t;
+    if (!total) return "0.0%";
+    return `${((activeRecord.v / total) * 100).toFixed(1)}%`;
+  }, [activeRecord]);
+
+  const activeAvgTime = useMemo(() => {
+    const list = activeAve?.peleas || [];
+    if (!list.length) return "00:00";
+    let secs = 0;
+    let count = 0;
+    for (const p of list) {
+      const mMatch = /(\d+)\s*m/i.exec(p.tiempo || "");
+      const sMatch = /(\d+)\s*s/i.exec(p.tiempo || "");
+      const colonMatch = /^(\d{1,2}):(\d{2})$/.exec((p.tiempo || "").trim());
+      if (colonMatch) {
+        secs += Number(colonMatch[1]) * 60 + Number(colonMatch[2]);
+        count += 1;
+      } else if (mMatch || sMatch) {
+        secs += (mMatch ? Number(mMatch[1]) * 60 : 0) + (sMatch ? Number(sMatch[1]) : 0);
+        count += 1;
+      }
+    }
+    if (!count) return list[0].tiempo || "04:00";
+    const avg = Math.round(secs / count);
+    const mm = String(Math.floor(avg / 60)).padStart(2, "0");
+    const ss = String(avg % 60).padStart(2, "0");
+    return `${mm}:${ss}`;
+  }, [activeAve]);
+
+  const activeConsanguinidad = useMemo(
+    () => calculateConsanguinidad(activeAve, avesMap),
+    [activeAve, avesMap]
+  );
+
+  const handleCreateAve = (e) => {
     e.preventDefault();
-    if (!canEdit || !activeAve) return;
-    const cleanPlaca = canEditPlaca
-      ? (editAveForm.placa || activeAve.placa || activeAve.id).trim()
-      : (activeAve.placa || activeAve.id).trim();
-    const nextId = cleanPlaca || activeAve.id;
-
-    setState((s) => ({
-      ...s,
-      activeAveId: nextId,
-      selectedIds: s.selectedIds.map((x) => (x === activeAve.id ? nextId : x)),
-      aves: s.aves.map((a) => {
-        if (a.id !== activeAve.id) return a;
-        return {
-          ...a,
-          id: nextId,
-          placa: cleanPlaca,
-          nombre: editAveForm.nombre.trim() || `Ave #${cleanPlaca}`,
-          plumaje: editAveForm.plumaje,
-          sexo: editAveForm.sexo,
-          estado: editAveForm.estado,
-          galpon: editAveForm.galpon,
-          marcaje: Number(editAveForm.marcaje) || 0,
-          anio: Number(editAveForm.anio) || a.anio,
-          castador: editAveForm.castador.trim() || a.castador,
-          padreId: editAveForm.padreId.trim(),
-          madreId: editAveForm.madreId.trim(),
-          fotoUrl: editAveForm.fotoUrl,
-        };
-      }),
-    }));
-    setIsEditingAve(false);
-  }
-
-  function handleCreateAve(e) {
-    e.preventDefault();
-    if (!canEdit || !newAve.placa.trim()) return;
+    if (!canEdit) return showToast("Solo Administrador o Cuidador pueden agregar aves");
+    if (!newAve.placa.trim() || !newAve.nombre.trim()) {
+      return showToast("Completa placa y nombre");
+    }
     const id = newAve.placa.trim();
-    const normalizedSexo =
-      newAve.sexo === "Hembra"
-        ? (newAve.categoriaSexo === "Polla" ? "Polla" : "Gallina")
-        : (newAve.categoriaSexo === "Pollo" ? "Pollo" : "Gallo");
-    const parsedYear = newAve.fechaNac
-      ? Number(String(newAve.fechaNac).slice(0, 4)) || Number(newAve.anio) || 2026
-      : Number(newAve.anio) || 2026;
-
-    const hasPeso =
-      newAve.incluirPeso &&
-      (Number(newAve.lb) > 0 || Number(newAve.oz) > 0 || Number(newAve.dec) > 0);
-
-    const initialPesos = hasPeso
-      ? [
-          {
-            fecha: "Hoy",
-            lb: Number(newAve.lb) || 0,
-            oz: Number(newAve.oz) || 0,
-            dec: Number(newAve.dec) || 0,
-            nota: newAve.notas.trim() || "Peso inicial",
-          },
-        ]
-      : [];
+    if (avesMap.has(id)) return showToast("Ya existe un ave con esa placa");
 
     const created = {
       id,
       placa: id,
-      colorPlaca: newAve.colorPlaca,
-      nombre: newAve.nombre.trim() || `Ave #${id}`,
-      plumaje: newAve.plumaje || "Gallino",
-      cresta: newAve.cresta || "",
-      sexo: normalizedSexo,
-      fechaNac: newAve.fechaNac || "",
-      sinMarca: Boolean(newAve.sinMarca),
-      marcaFisica: newAve.sinMarca ? "" : newAve.marcaFisica.trim(),
-      estado: newAve.estado || "Activo",
-      galpon: newAve.ubicacion || "Galpón A",
-      coliseoMarcaje: newAve.coliseoMarcaje || "",
-      tipoMarcaje: newAve.tipoMarcaje || "",
-      noPlacaMarcaje: newAve.noPlacaMarcaje.trim(),
-      marcaje: Number(newAve.marcaje) || 0,
-      anio: parsedYear,
-      castador: newAve.castador || "PROPIO",
-      padreId: newAve.padreId || "",
-      madreId: newAve.madreId || "",
-      fotoUrl: newAve.fotoUrl || "",
-      notas: newAve.notas.trim(),
-      pesos: initialPesos,
+      nombre: newAve.nombre.trim(),
+      plumaje: newAve.plumaje,
+      sexo: newAve.sexo,
+      estado: newAve.estado,
+      galpon: newAve.galpon,
+      marcaje: Number(newAve.marcaje) || 8,
+      anio: Number(newAve.anio) || 2026,
+      castador: newAve.castador,
+      padreId: newAve.padreId,
+      madreId: newAve.madreId,
+      fotoUrl: newAve.fotoUrl,
+      pesos: [
+        {
+          fecha: "Hoy",
+          lb: Number(newAve.lb) || 4,
+          oz: Number(newAve.oz) || 0,
+          dec: Number(newAve.dec) || 0,
+          nota: "Registro inicial",
+        },
+      ],
       trabajos: [],
       peleas: [],
-      chat: newAve.notas.trim()
-        ? [{ autor: state.usuarioNombre || state.activeRoleLabel.split(" ")[0], hora: "Hoy", texto: newAve.notas.trim() }]
-        : [],
+      chat: [],
     };
+
     setState((s) => ({
       ...s,
       aves: [created, ...s.aves],
-      activeAveId: id,
+      activeAveId: created.id,
       showNewAveModal: false,
+      tab: "ficha",
     }));
     setNewAve({
       placa: "",
-      colorPlaca: "",
       nombre: "",
-      sexo: "Macho",
-      categoriaSexo: "Gallo",
-      fechaNac: "",
-      sinMarca: false,
-      marcaFisica: "",
       plumaje: "Gallino",
-      cresta: "Tusa",
-      castador: "PROPIO",
-      padreId: "",
-      madreId: "",
-      estado: "Activo",
-      ubicacion: "Galpón A",
-      coliseoMarcaje: "",
-      tipoMarcaje: "",
-      noPlacaMarcaje: "",
+      sexo: "Gallo",
+      estado: "Cuido",
+      galpon: "Galpón A",
       marcaje: 8,
       anio: 2026,
+      castador: "Don Tomás",
+      padreId: "",
+      madreId: "",
       fotoUrl: "",
-      incluirPeso: false,
-      pesoManual: false,
-      lb: 0,
-      oz: 0,
+      lb: 4,
+      oz: 2,
       dec: 0,
+    });
+    showToast(`Ave #${created.placa} registrada`);
+  };
+
+  const handleAddPelea = (e) => {
+    e.preventDefault();
+    if (!canEdit) return showToast("Sin permiso para registrar peleas");
+    if (!activeAve) return;
+
+    const fight = {
+      id: `p_${Date.now()}`,
+      resultado: newPelea.resultado,
+      oponente: newPelea.oponente.trim() || "Oponente sin especificar",
+      coliseo: newPelea.coliseo.trim() || "Coliseo Central",
+      torneo: newPelea.torneo.trim() || "Torneo General",
+      tiempo: newPelea.tiempo.trim() || "4m 00s",
+      apuesta: newPelea.apuesta.trim() || "$0",
+      fecha: newPelea.fecha.trim() || "Hoy",
+      video: newPelea.video.trim(),
+      notas: newPelea.notas.trim(),
+    };
+
+    setState((s) => ({
+      ...s,
+      showPeleaModal: false,
+      aves: s.aves.map((a) => {
+        if (a.id !== activeAve.id) return a;
+        const nextEstado =
+          fight.resultado === "Ganó"
+            ? "Ganó"
+            : fight.resultado === "Perdió"
+            ? "Descanso"
+            : a.estado;
+        return {
+          ...a,
+          estado: nextEstado,
+          peleas: [fight, ...(a.peleas || [])],
+        };
+      }),
+    }));
+    setNewPelea({
+      resultado: "Ganó",
+      oponente: "",
+      coliseo: "Coliseo Central",
+      torneo: "Copa Diciembre",
+      tiempo: "4m 00s",
+      apuesta: "$1,000",
+      fecha: "13 Dic 2026",
+      video: "",
       notas: "",
     });
-  }
+    showToast("Pelea guardada");
+  };
 
-  function handleBulkMove() {
-    if (!canEdit || !state.selectedIds.length) return;
+  const handleAddCuidoYPeso = (e) => {
+    e.preventDefault();
+    if (!canEdit) return showToast("Sin permiso para registrar cuido/peso");
+    if (!activeAve) return;
+
+    setState((s) => ({
+      ...s,
+      showCuidoModal: false,
+      aves: s.aves.map((a) => {
+        if (a.id !== activeAve.id) return a;
+        const nextTrabajos = newCuido.detalle.trim()
+          ? [
+              {
+                fecha: "Hoy",
+                tipo: newCuido.tipo,
+                detalle: newCuido.detalle.trim(),
+              },
+              ...(a.trabajos || []),
+            ]
+          : a.trabajos || [];
+
+        const nextPesos = [
+          ...(a.pesos || []),
+          {
+            fecha: "Hoy",
+            lb: Number(newCuido.lb) || 4,
+            oz: Number(newCuido.oz) || 0,
+            dec: Number(newCuido.dec) || 0,
+            nota: newCuido.notaPeso.trim() || newCuido.tipo,
+          },
+        ];
+
+        return {
+          ...a,
+          trabajos: nextTrabajos,
+          pesos: nextPesos,
+        };
+      }),
+    }));
+    setNewCuido({
+      tipo: "Cuido",
+      detalle: "",
+      lb: 4,
+      oz: 1,
+      dec: 0,
+      notaPeso: "",
+    });
+    showToast("Control de cuido y peso guardado");
+  };
+
+  const handleSendChat = (e) => {
+    e.preventDefault();
+    if (!chatInput.trim() || !activeAve) return;
+    const msg = {
+      autor: state.usuarioNombre || "Usuario",
+      hora: "Ahora",
+      texto: chatInput.trim(),
+    };
     setState((s) => ({
       ...s,
       aves: s.aves.map((a) =>
-        s.selectedIds.includes(a.id)
-          ? { ...a, galpon: bulkGalpon || a.galpon, estado: bulkEstado || a.estado }
-          : a
+        a.id === activeAve.id ? { ...a, chat: [...(a.chat || []), msg] } : a
       ),
-      selectedIds: [],
     }));
-  }
+    setChatInput("");
+  };
 
-  function handleAddPelea(e) {
-    e.preventDefault();
-    if (!canEdit || !activeAve) return;
-    const pelea = {
-      id: "p_" + Date.now(),
-      ...newPelea,
-    };
+  const handleUpdateParents = (aveId, { padreId, madreId }) => {
+    if (!canEdit) return showToast("Sin permiso para editar genealogía");
     setState((s) => ({
       ...s,
-      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, peleas: [pelea, ...(a.peleas || [])] } : a)),
-      showPeleaModal: false,
+      aves: s.aves.map((a) => {
+        if (a.id !== aveId) return a;
+        return {
+          ...a,
+          padreId: padreId !== undefined ? padreId : a.padreId,
+          madreId: madreId !== undefined ? madreId : a.madreId,
+        };
+      }),
     }));
-    setNewPelea((prev) => ({ ...prev, oponente: "", notas: "", video: "", apuesta: "", incluirMonto: false }));
-  }
+    showToast("Genealogía actualizada");
+  };
 
-  function handleSavePeso(e) {
-    e.preventDefault();
-    if (!canEdit || !activeAve) return;
-    const entry = {
-      fecha: "Hoy",
-      lb: Number(cuidoForm.lb),
-      oz: Number(cuidoForm.oz),
-      dec: Number(cuidoForm.dec),
-      nota: cuidoForm.notaPeso || "Peso registrado",
-    };
-    setState((s) => ({
-      ...s,
-      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, pesos: [...(a.pesos || []), entry] } : a)),
-    }));
-  }
-
-  function handleSendChat(e) {
-    e.preventDefault();
-    if (!activeAve || !cuidoForm.chatMsg.trim()) return;
-    const msg = {
-      autor: state.usuarioNombre || state.activeRoleLabel.split(" ")[0],
-      hora: "Ahora",
-      texto: cuidoForm.chatMsg.trim(),
-    };
-    setState((s) => ({
-      ...s,
-      aves: s.aves.map((a) => (a.id === activeAve.id ? { ...a, chat: [...(a.chat || []), msg] } : a)),
-    }));
-    setCuidoForm((prev) => ({ ...prev, chatMsg: "" }));
-  }
-
-  function handleResetDemo() {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {}
-    setState({
-      ...INITIAL_DATA,
-      tab: "inicio",
-      search: "",
-      keypadOpen: false,
-      sexoFilter: "TODOS",
-      estadoFilter: "TODOS",
-      galponFilter: "TODOS",
-      marcajeFilter: "TODOS",
-      yearFilter: "TODOS",
-      castadorFilter: "TODOS",
-      torneoFilter: "TODOS",
-      selectedIds: [],
+  const toggleSelectAve = (id) => {
+    setState((s) => {
+      const exists = s.selectedIds.includes(id);
+      return {
+        ...s,
+        selectedIds: exists ? s.selectedIds.filter((x) => x !== id) : [...s.selectedIds, id],
+      };
     });
-  }
+  };
 
-  const isDark = state.theme === "dark";
-  const bg = isDark ? "#0f172a" : "#f8fafc";
-  const cardBg = isDark ? "#1e293b" : "#ffffff";
-  const text = isDark ? "#f8fafc" : "#0f172a";
-  const muted = isDark ? "#94a3b8" : "#475569";
-  const border = isDark ? "#334155" : "#e2e8f0";
+  const applyBatchEstado = (nuevoEstado) => {
+    if (!canEdit) return showToast("Sin permiso para cambios masivos");
+    if (!state.selectedIds.length) return showToast("Selecciona al menos un ave");
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => (s.selectedIds.includes(a.id) ? { ...a, estado: nuevoEstado } : a)),
+      selectedIds: [],
+    }));
+    showToast(`Estado "${nuevoEstado}" aplicado`);
+  };
 
-  const userInitials = (state.usuarioNombre || "U")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("");
+  const exportBackupJson = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `trabapro_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Respaldo JSON descargado");
+  };
 
-  const activeCons = activeAve ? calculateConsanguinidad(activeAve, avesMap) : { pct: 0, commonAncestors: [] };
-  const activeRecord = activeAve ? getRecordSummary(activeAve.peleas) : { v: 0, d: 0, t: 0, n: 0, promedio: 0, textoCorto: "0V-0D-0T" };
+  const resetDemoData = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setState(INITIAL_DATA);
+    showToast("Datos de demostración restaurados");
+  };
 
-  let pesoAlerta1Oz = null;
-  if (activeAve && activeAve.pesos && activeAve.pesos.length >= 2) {
-    const prevP = activeAve.pesos[activeAve.pesos.length - 2];
-    const currP = activeAve.pesos[activeAve.pesos.length - 1];
-    const diffOz = Math.abs(totalOz(currP) - totalOz(prevP));
-    if (diffOz >= 1) {
-      pesoAlerta1Oz = diffOz.toFixed(1);
-    }
-  }
+  const latestWeight =
+    activeAve?.pesos && activeAve.pesos.length > 0
+      ? activeAve.pesos[activeAve.pesos.length - 1]
+      : null;
+
+  const isUndefeated = activeRecord.v > 0 && activeRecord.d === 0 && activeRecord.t === 0;
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 84 }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: bg,
+        color: text,
+        fontFamily: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
+        paddingBottom: 96,
+      }}
+    >
+      {/* ENCABEZADO SUPERIOR */}
       <header
         style={{
           position: "sticky",
           top: 0,
           zIndex: 20,
-          background: isDark ? "rgba(30, 41, 59, 0.94)" : "rgba(255, 255, 255, 0.95)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
+          background: cardBg,
           borderBottom: `1px solid ${border}`,
-          padding: "10px 16px",
+          padding: "12px 16px",
           display: "flex",
+          flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
+          gap: 10,
         }}
       >
-        <div
-          onClick={() => setState((s) => ({ ...s, tab: "inicio" }))}
-          style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
-          title="Ir a la pantalla de bienvenida y reporte"
-        >
-          {!logoError ? (
-            <img
-              src={LOGO_SRC}
-              alt="Logo de la Traba"
-              onError={() => setLogoError(true)}
-              style={{ width: 40, height: 40, borderRadius: 11, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
-            />
-          ) : (
-            <div style={{ width: 40, height: 40, borderRadius: 11, background: "linear-gradient(135deg, #2563eb, #1d4ed8)", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              TP
-            </div>
-          )}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <img
+            src={LOGO_SRC}
+            alt="TrabaPro"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+            style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover" }}
+          />
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontWeight: 900, fontSize: 17, letterSpacing: "-0.02em" }}>{state.trabaNombre}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ fontWeight: 700, fontSize: 18, color: text }}>
+                {state.trabaNombre}
+              </span>
               <span
                 style={{
-                  fontSize: 10,
-                  fontWeight: 800,
-                  padding: "2px 7px",
+                  ...TABULAR_STYLE,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  padding: "3px 10px",
                   borderRadius: 999,
-                  background: isDark ? "rgba(37, 99, 235, 0.22)" : "#dbeafe",
-                  color: isDark ? "#60a5fa" : "#1d4ed8",
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase",
+                  background: bg,
+                  color: state.online ? UI_THEME.statusWin : UI_THEME.accentGold,
+                  border: `1px solid ${border}`,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
                 }}
               >
-                TrabaPro
+                <span
+                  style={{
+                    width: 9,
+                    height: 9,
+                    borderRadius: "999px",
+                    background: state.online ? UI_THEME.statusWin : UI_THEME.accentGold,
+                  }}
+                />
+                {state.online ? "Activo" : "Offline"}
               </span>
             </div>
-            <div style={{ fontSize: 12, color: muted }}>
-              {dashboardReport.totalAves} aves · Promedio {dashboardReport.promedio}
+            <div style={{ fontSize: 15, color: muted }}>
+              {state.usuarioNombre} · {state.activeRoleLabel}
             </div>
           </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <div
-            onClick={() => {
-              setIdentityDraft({
-                trabaNombre: state.trabaNombre,
-                usuarioNombre: state.usuarioNombre,
-              });
-              setEditingIdentity(true);
-              setState((s) => ({ ...s, tab: "inicio" }));
-            }}
-            title="Toca para editar el nombre de la traba o del usuario"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "5px 10px 5px 6px",
-              borderRadius: 999,
-              border: `1px solid ${border}`,
-              background: bg,
-              cursor: "pointer",
-            }}
-          >
-            <div
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: "50%",
-                background: "#2563eb",
-                color: "#fff",
-                fontWeight: 800,
-                fontSize: 11,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {userInitials || "US"}
-            </div>
-            <div style={{ lineHeight: 1.2 }}>
-              <div style={{ fontSize: 12, fontWeight: 800 }}>{state.usuarioNombre}</div>
-              <div style={{ fontSize: 10, color: muted }}>{state.activeRoleLabel.split(" ")[0]}</div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
-            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
-          >
-            {isDark ? "Claro" : "Oscuro"}
-          </button>
           <button
             type="button"
             onClick={() => setState((s) => ({ ...s, online: !s.online }))}
             style={{
-              padding: "6px 10px",
-              borderRadius: 999,
-              border: "none",
+              padding: "8px 12px",
+              borderRadius: 10,
+              border: `1px solid ${border}`,
+              background: bg,
+              color: text,
+              fontSize: 15,
+              fontWeight: 600,
               cursor: "pointer",
-              fontSize: 11,
-              fontWeight: 700,
-              background: state.online ? "#16a34a" : "#d97706",
-              color: "#ffffff",
             }}
           >
-            {state.online ? "En línea" : "Offline"}
+            {state.online ? "Simular Offline" : "Conectar"}
           </button>
+
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+              style={{
+                padding: "9px 14px",
+                borderRadius: 10,
+                border: "none",
+                background: UI_THEME.brandPrimary,
+                color: UI_THEME.textPrimary,
+                fontSize: 15,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              + Nueva Ave
+            </button>
+          )}
         </div>
       </header>
 
-      <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
-        {state.tab === "inicio" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <section
+      {/* NAVEGACIÓN PRINCIPAL */}
+      <nav
+        style={{
+          display: "flex",
+          gap: 8,
+          padding: "12px 16px",
+          overflowX: "auto",
+          borderBottom: `1px solid ${border}`,
+          background: bg,
+        }}
+      >
+        {[
+          { id: "inicio", label: "Dashboard" },
+          { id: "plantel", label: `Plantel (${filteredAves.length})` },
+          { id: "ficha", label: `Ejemplar #${activeAve?.placa || ""}` },
+          { id: "reportes", label: "Reportes" },
+          { id: "ajustes", label: "Ajustes" },
+        ].map((t) => {
+          const active = state.tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setState((s) => ({ ...s, tab: t.id }))}
               style={{
-                background: isDark
-                  ? "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"
-                  : "linear-gradient(135deg, #ffffff 0%, #eff6ff 100%)",
-                border: `1px solid ${border}`,
-                borderRadius: 18,
-                padding: 18,
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-                boxShadow: isDark ? "0 12px 30px rgba(0,0,0,0.28)" : "0 8px 24px rgba(15,23,42,0.06)",
+                ...TABULAR_STYLE,
+                padding: "9px 14px",
+                borderRadius: 12,
+                border: `1px solid ${active ? UI_THEME.accentGold : border}`,
+                background: active ? cardBg : "transparent",
+                color: active ? UI_THEME.accentGold : muted,
+                fontWeight: 700,
+                fontSize: 15,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
               }}
             >
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  {!logoError ? (
-                    <img
-                      src={LOGO_SRC}
-                      alt={state.trabaNombre}
-                      onError={() => setLogoError(true)}
-                      style={{
-                        width: 62,
-                        height: 62,
-                        borderRadius: 16,
-                        objectFit: "cover",
-                        border: `1.5px solid ${border}`,
-                        background: bg,
-                        flexShrink: 0,
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: 62,
-                        height: 62,
-                        borderRadius: 16,
-                        background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
-                        color: "#fff",
-                        fontWeight: 900,
-                        fontSize: 22,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      TP
-                    </div>
-                  )}
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                      Panel Principal de la Gallera
-                    </div>
-                    <h1 style={{ margin: "2px 0 4px", fontSize: 24, fontWeight: 900, letterSpacing: "-0.02em" }}>
-                      {state.trabaNombre}
-                    </h1>
-                    <div style={{ fontSize: 13, color: muted }}>
-                      Bienvenido, <strong style={{ color: text }}>{state.usuarioNombre}</strong> · Rol activo: <strong>{state.activeRoleLabel}</strong>
-                    </div>
-                  </div>
-                </div>
+              {t.label}
+            </button>
+          );
+        })}
+      </nav>
 
-                <div
-                  style={{
-                    background: cardBg,
-                    border: `1px solid ${border}`,
-                    borderRadius: 14,
-                    padding: "10px 14px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    minWidth: 220,
-                  }}
-                >
+      {/* ALERTA DE BAJA DE PESO */}
+      {alertaPesoAve && (
+        <div
+          style={{
+            ...TABULAR_STYLE,
+            margin: "12px 16px 0",
+            padding: "12px 14px",
+            borderRadius: 12,
+            background: cardBg,
+            border: `1px solid ${UI_THEME.statusLoss}`,
+            color: UI_THEME.textPrimary,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+            fontSize: 15,
+          }}
+        >
+          <div>
+            <strong style={{ color: UI_THEME.statusLoss }}>Alerta de peso:</strong>{" "}
+            #{alertaPesoAve.ave.placa} {alertaPesoAve.ave.nombre} bajó{" "}
+            <strong style={{ color: UI_THEME.statusLoss }}>{alertaPesoAve.diffOz} oz</strong> desde
+            el control inicial.
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setState((s) => ({ ...s, activeAveId: alertaPesoAve.ave.id, tab: "ficha" }))
+            }
+            style={{
+              padding: "7px 12px",
+              borderRadius: 10,
+              border: "none",
+              background: UI_THEME.brandPrimary,
+              color: UI_THEME.textPrimary,
+              fontWeight: 700,
+              fontSize: 15,
+              cursor: "pointer",
+            }}
+          >
+            Revisar ave
+          </button>
+        </div>
+      )}
+
+      {/* CONTENIDO PRINCIPAL */}
+      <main style={{ padding: 16, maxWidth: 1120, margin: "0 auto" }}>
+        {/* PESTAÑA 1: DASHBOARD / PERFIL PRINCIPAL */}
+        {state.tab === "inicio" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {/* Selector rápido de ejemplar */}
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+              {state.aves.map((a) => {
+                const selected = a.id === activeAve?.id;
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => setState((s) => ({ ...s, activeAveId: a.id }))}
+                    style={{
+                      ...TABULAR_STYLE,
+                      padding: "9px 14px",
+                      borderRadius: 12,
+                      border: `1px solid ${selected ? UI_THEME.accentGold : border}`,
+                      background: selected ? cardBg : "transparent",
+                      color: selected ? UI_THEME.accentGold : muted,
+                      fontWeight: 700,
+                      fontSize: 15,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Placa #{a.placa} · {a.nombre}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tarjeta destacada del ejemplar */}
+            {activeAve && (
+              <section
+                style={{
+                  background: cardBg,
+                  border: `1px solid ${border}`,
+                  borderRadius: 12,
+                  overflow: "hidden",
+                }}
+              >
+                <div style={{ position: "relative", width: "100%", height: 220, background: bg }}>
+                  <img
+                    src={getBirdImageSrc(activeAve)}
+                    alt={activeAve.nombre}
+                    onError={(e) => {
+                      e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+                    }}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
                   <div
                     style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 12,
-                      background: isDark ? "rgba(37, 99, 235, 0.22)" : "#dbeafe",
-                      color: isDark ? "#60a5fa" : "#1d4ed8",
-                      fontWeight: 900,
-                      fontSize: 14,
+                      position: "absolute",
+                      inset: 0,
+                      background:
+                        "linear-gradient(180deg, rgba(18,18,18,0.12) 0%, rgba(18,18,18,0.88) 100%)",
+                      padding: 14,
                       display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
                     }}
                   >
-                    {userInitials || "US"}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>Usuario conectado</div>
-                    <div style={{ fontSize: 14, fontWeight: 800 }}>{state.usuarioNombre}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIdentityDraft({
-                        trabaNombre: state.trabaNombre,
-                        usuarioNombre: state.usuarioNombre,
-                      });
-                      setEditingIdentity((v) => !v);
-                    }}
-                    style={{
-                      padding: "6px 10px",
-                      borderRadius: 8,
-                      border: `1px solid ${border}`,
-                      background: bg,
-                      color: text,
-                      fontSize: 11,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Editar
-                  </button>
-                </div>
-              </div>
-
-              {editingIdentity && (
-                <form
-                  onSubmit={handleSaveIdentity}
-                  style={{
-                    padding: 12,
-                    borderRadius: 12,
-                    background: cardBg,
-                    border: "1px solid #2563eb",
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                    gap: 10,
-                    alignItems: "end",
-                  }}
-                >
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    NOMBRE DE LA TRABA
-                    <input
-                      value={identityDraft.trabaNombre}
-                      onChange={(e) => setIdentityDraft((p) => ({ ...p, trabaNombre: e.target.value }))}
-                      placeholder="Ej. Traba La Fortaleza"
-                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    />
-                  </label>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    NOMBRE DEL USUARIO LOGUEADO
-                    <input
-                      value={identityDraft.usuarioNombre}
-                      onChange={(e) => setIdentityDraft((p) => ({ ...p, usuarioNombre: e.target.value }))}
-                      placeholder="Ej. Joel Reyes"
-                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    />
-                  </label>
-                  <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                    <button
-                      type="button"
-                      onClick={() => setEditingIdentity(false)}
-                      style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="submit"
-                      style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}
-                    >
-                      Guardar nombres
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                    style={{
-                      padding: "10px 15px",
-                      borderRadius: 10,
-                      border: "none",
-                      background: "#2563eb",
-                      color: "#fff",
-                      fontWeight: 800,
-                      fontSize: 13,
-                      cursor: "pointer",
-                    }}
-                  >
-                    + Registrar Nueva Ave
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setState((s) => ({
-                      ...s,
-                      tab: "inventario",
-                      sexoFilter: "TODOS",
-                      estadoFilter: "TODOS",
-                      galponFilter: "TODOS",
-                    }))
-                  }
-                  style={{
-                    padding: "10px 15px",
-                    borderRadius: 10,
-                    border: `1px solid ${border}`,
-                    background: cardBg,
-                    color: text,
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: "pointer",
-                  }}
-                >
-                  Ver Inventario Completo ({dashboardReport.totalAves})
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setState((s) => ({
-                      ...s,
-                      tab: "inventario",
-                      estadoFilter: "Cuido",
-                    }))
-                  }
-                  style={{
-                    padding: "10px 15px",
-                    borderRadius: 10,
-                    border: `1px solid ${border}`,
-                    background: cardBg,
-                    color: text,
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: "pointer",
-                  }}
-                >
-                  Gallos en Cuido ({dashboardReport.enCuidoCount})
-                </button>
-              </div>
-            </section>
-
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Plantel Total</div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0" }}>{dashboardReport.totalAves}</div>
-                <div style={{ fontSize: 12, color: muted }}>
-                  <strong>{dashboardReport.machosCount}</strong> machos · <strong>{dashboardReport.hembrasCount}</strong> hembras
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>En Cuido Activo</div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#3b82f6" }}>{dashboardReport.enCuidoCount}</div>
-                <div style={{ fontSize: 12, color: muted }}>
-                  {dashboardReport.alertasPeso.length > 0 ? (
-                    <span style={{ color: "#ef4444", fontWeight: 700 }}>
-                      {dashboardReport.alertasPeso.length} alerta(s) de peso (&ge;1 oz)
-                    </span>
-                  ) : (
-                    "Pesos estables sin alertas"
-                  )}
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Promedio Oficial</div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#16a34a" }}>{dashboardReport.promedio}</div>
-                <div style={{ fontSize: 12, color: muted }}>
-                  <strong>{dashboardReport.v}V</strong> · <strong>{dashboardReport.d}D</strong> · <strong>{dashboardReport.t}T</strong> · {dashboardReport.n}N
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Montos Registrados</span>
-                  <button
-                    type="button"
-                    onClick={() => setShowMontosDashboard((v) => !v)}
-                    style={{
-                      padding: "2px 7px",
-                      borderRadius: 6,
-                      border: `1px solid ${border}`,
-                      background: bg,
-                      color: muted,
-                      fontSize: 10,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {showMontosDashboard ? "Ocultar" : "Mostrar"}
-                  </button>
-                </div>
-                <div style={{ fontSize: 26, fontWeight: 900, margin: "4px 0" }}>
-                  {showMontosDashboard ? formatMoneyTotal(dashboardReport.totalMontos) : "••••••"}
-                </div>
-                <div style={{ fontSize: 12, color: muted }}>
-                  Cría / Reproductores: <strong>{dashboardReport.reproductoresCount}</strong>
-                </div>
-              </div>
-            </section>
-
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Reporte por Estado del Ave</div>
-                <div style={{ fontSize: 12, color: muted, marginBottom: 12 }}>Toca un estado para filtrar el inventario</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {dashboardReport.porEstado.map((item) => (
-                    <div
-                      key={item.estado}
-                      onClick={() =>
-                        setState((s) => ({
-                          ...s,
-                          tab: "inventario",
-                          estadoFilter: item.estado,
-                          galponFilter: "TODOS",
-                        }))
-                      }
-                      style={{ cursor: "pointer" }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
-                        <strong>{item.estado}</strong>
-                        <span style={{ color: muted }}>
-                          {item.count} aves ({item.pct}%)
-                        </span>
-                      </div>
-                      <div style={{ height: 8, borderRadius: 999, background: bg, overflow: "hidden" }}>
-                        <div
-                          style={{
-                            width: `${Math.max(8, item.pct)}%`,
-                            height: "100%",
-                            borderRadius: 999,
-                            background:
-                              item.estado === "Cuido"
-                                ? "#2563eb"
-                                : item.estado === "Ganó"
-                                ? "#16a34a"
-                                : item.estado === "Descanso"
-                                ? "#d97706"
-                                : "#6366f1",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Ocupación por Galpón</div>
-                <div style={{ fontSize: 12, color: muted, marginBottom: 12 }}>Toca un galpón para ver sus aves asignadas</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {dashboardReport.porGalpon.map((item) => (
-                    <div
-                      key={item.galpon}
-                      onClick={() =>
-                        setState((s) => ({
-                          ...s,
-                          tab: "inventario",
-                          galponFilter: item.galpon,
-                          estadoFilter: "TODOS",
-                        }))
-                      }
-                      style={{ cursor: "pointer" }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
-                        <strong>{item.galpon}</strong>
-                        <span style={{ color: muted }}>
-                          {item.count} aves ({item.pct}%)
-                        </span>
-                      </div>
-                      <div style={{ height: 8, borderRadius: 999, background: bg, overflow: "hidden" }}>
-                        <div
-                          style={{
-                            width: `${Math.max(8, item.pct)}%`,
-                            height: "100%",
-                            borderRadius: 999,
-                            background: "#0ea5e9",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {dashboardReport.alertasPeso.length > 0 && (
-              <section style={{ background: cardBg, border: "1px solid rgba(220, 38, 38, 0.5)", borderRadius: 14, padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 15, color: "#ef4444", marginBottom: 8 }}>
-                  Alertas de Variación de Peso (&ge; 1 oz)
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 8 }}>
-                  {dashboardReport.alertasPeso.map(({ ave, diffOz, ultimoPeso }) => (
-                    <div
-                      key={ave.id}
-                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                    {isUndefeated ? (
+                      <span
+                        style={{
+                          fontSize: 15,
+                          fontWeight: 700,
+                          padding: "4px 12px",
+                          borderRadius: 999,
+                          background: "rgba(212, 175, 55, 0.18)",
+                          border: `1px solid ${UI_THEME.accentGold}`,
+                          color: UI_THEME.accentGold,
+                        }}
+                      >
+                        ★ INVICTO
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span
                       style={{
-                        padding: 10,
-                        borderRadius: 10,
+                        fontSize: 15,
+                        fontWeight: 600,
+                        padding: "4px 12px",
+                        borderRadius: 999,
                         background: bg,
                         border: `1px solid ${border}`,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        cursor: "pointer",
-                        fontSize: 13,
+                        color: text,
                       }}
                     >
-                      <div>
-                        <strong>#{ave.placa} · {ave.nombre}</strong>
-                        <div style={{ fontSize: 12, color: muted }}>Último: {ultimoPeso}</div>
+                      {activeAve.estado} · {activeAve.galpon}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ padding: 16 }}>
+                  <div
+                    style={{
+                      ...TABULAR_STYLE,
+                      fontSize: 17,
+                      fontWeight: 700,
+                      color: UI_THEME.accentGold,
+                    }}
+                  >
+                    PLACA #{activeAve.placa} · {activeAve.nombre}
+                  </div>
+                  <div style={{ fontSize: 15, color: muted, marginTop: 4 }}>
+                    Línea genética: {activeAve.plumaje} · Padre #{activeAve.padreId || "—"} × Madre #
+                    {activeAve.madreId || "—"}
+                  </div>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: 12,
+                      marginTop: 14,
+                      paddingTop: 14,
+                      borderTop: `1px solid ${border}`,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: 15, color: muted }}>Peso actual</div>
+                      <div style={{ ...TABULAR_STYLE, fontSize: 18, fontWeight: 700, color: text }}>
+                        {formatPeso(latestWeight)}
                       </div>
-                      <span style={{ padding: "3px 8px", borderRadius: 999, background: "#dc2626", color: "#fff", fontWeight: 800, fontSize: 11 }}>
-                        {diffOz > 0 ? `+${diffOz.toFixed(1)}` : diffOz.toFixed(1)} oz
-                      </span>
                     </div>
-                  ))}
+                    <div>
+                      <div style={{ fontSize: 15, color: muted }}>% Victorias</div>
+                      <div
+                        style={{
+                          ...TABULAR_STYLE,
+                          fontSize: 18,
+                          fontWeight: 700,
+                          color: UI_THEME.statusWin,
+                        }}
+                      >
+                        {activeWinPct}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </section>
             )}
 
-            <section style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: 16 }}>Reporte de Nuestros Gallos</div>
-                  <div style={{ fontSize: 12, color: muted }}>Rendimiento, peso actual y estado de preparación</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setState((s) => ({ ...s, tab: "inventario", sexoFilter: "Gallo" }))}
+            {/* Cuadrícula 2x2 de estadísticas rápidas */}
+            <section
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                gap: 12,
+              }}
+            >
+              <div
+                style={{
+                  background: cardBg,
+                  border: `1px solid ${border}`,
+                  borderRadius: 12,
+                  padding: 14,
+                }}
+              >
+                <div style={{ fontSize: 15, color: muted }}>Ganadas</div>
+                <div
                   style={{
-                    padding: "7px 12px",
-                    borderRadius: 8,
-                    border: `1px solid ${border}`,
-                    background: bg,
-                    color: text,
+                    ...TABULAR_STYLE,
+                    fontSize: 22,
                     fontWeight: 700,
-                    fontSize: 12,
-                    cursor: "pointer",
+                    color: UI_THEME.statusWin,
+                    marginTop: 4,
                   }}
                 >
-                  Ver todos los gallos
-                </button>
+                  {activeRecord.v}
+                </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 10 }}>
-                {dashboardReport.topGallos.map(({ ave, rec, ultimoPeso }) => (
-                  <div
-                    key={ave.id}
-                    onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                    style={{
-                      padding: 12,
-                      borderRadius: 12,
-                      background: bg,
-                      border: `1px solid ${border}`,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <img
-                      src={getBirdImageSrc(ave)}
-                      alt={ave.nombre}
-                      onError={(e) => {
-                        e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
-                      }}
-                      style={{ width: 52, height: 52, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: cardBg, flexShrink: 0 }}
-                    />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 800, fontSize: 14 }}>
-                        #{ave.placa} · {ave.nombre}
-                      </div>
-                      <div style={{ fontSize: 12, color: muted }}>
-                        {ave.estado} · {ave.galpon}
-                      </div>
-                      <div style={{ fontSize: 12, marginTop: 3 }}>
-                        <strong>{rec.textoCorto}</strong> · Prom. <strong>{rec.promedio}</strong> · {formatPeso(ultimoPeso)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div
+                style={{
+                  background: cardBg,
+                  border: `1px solid ${border}`,
+                  borderRadius: 12,
+                  padding: 14,
+                }}
+              >
+                <div style={{ fontSize: 15, color: muted }}>Perdidas</div>
+                <div
+                  style={{
+                    ...TABULAR_STYLE,
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: UI_THEME.statusLoss,
+                    marginTop: 4,
+                  }}
+                >
+                  {activeRecord.d}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: cardBg,
+                  border: `1px solid ${border}`,
+                  borderRadius: 12,
+                  padding: 14,
+                }}
+              >
+                <div style={{ fontSize: 15, color: muted }}>Tablas</div>
+                <div
+                  style={{
+                    ...TABULAR_STYLE,
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: UI_THEME.statusDraw,
+                    marginTop: 4,
+                  }}
+                >
+                  {activeRecord.t}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: cardBg,
+                  border: `1px solid ${border}`,
+                  borderRadius: 12,
+                  padding: 14,
+                }}
+              >
+                <div style={{ fontSize: 15, color: muted }}>Tiempo promedio</div>
+                <div
+                  style={{
+                    ...TABULAR_STYLE,
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: text,
+                    marginTop: 4,
+                  }}
+                >
+                  {activeAvgTime}
+                </div>
+              </div>
+            </section>
+
+            {/* Resumen general de la traba */}
+            <section
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 12,
+                padding: 14,
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              <div style={{ ...TABULAR_STYLE, fontSize: 15, color: muted }}>
+                Plantel: <strong style={{ color: text }}>{state.aves.length} aves</strong> ·
+                Peleas: <strong style={{ color: text }}>{statsGlobal.totalPeleas}</strong> ·
+                Efectividad:{" "}
+                <strong style={{ color: UI_THEME.statusWin }}>{statsGlobal.winRatePct}%</strong>
+              </div>
+              <div style={{ ...TABULAR_STYLE, fontSize: 16, fontWeight: 700, color: UI_THEME.accentGold }}>
+                Bolsa total: {formatMoneyTotal(statsGlobal.montoTotal)}
               </div>
             </section>
           </div>
         )}
 
-        {state.tab === "inventario" && (
-          <div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        {/* PESTAÑA 2: PLANTEL */}
+        {state.tab === "plantel" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 12,
+                padding: 14,
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                gap: 10,
+              }}
+            >
               <input
+                type="text"
+                placeholder="Buscar por placa, nombre o plumaje..."
                 value={state.search}
                 onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
-                placeholder='Busca placa, o escribe "cuido", "ganó" o "marcados 8"...'
-                style={{ flex: 1, minWidth: 220, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 14 }}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: text,
+                  fontSize: 15,
+                }}
               />
-              <button
-                type="button"
-                onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
-                style={{ padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, cursor: "pointer" }}
+
+              <select
+                value={state.sexoFilter}
+                onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: text,
+                  fontSize: 15,
+                }}
               >
-                123 Placa
-              </button>
-              {canEdit && (
-                <button
-                  type="button"
-                  onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                  style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-                >
-                  + Nueva Ave
-                </button>
-              )}
-            </div>
-
-            {state.keypadOpen && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12, background: cardBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => {
-                      if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
-                      else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
-                      else setState((s) => ({ ...s, search: s.search + k }));
-                    }}
-                    style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
-                  >
-                    {k}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-              <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
                 <option value="TODOS">Sexo: Todos</option>
                 <option value="Gallo">Gallo</option>
-                <option value="Pollo">Pollo</option>
                 <option value="Gallina">Gallina</option>
+                <option value="Pollo">Pollo</option>
                 <option value="Polla">Polla</option>
               </select>
-              <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+
+              <select
+                value={state.estadoFilter}
+                onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: text,
+                  fontSize: 15,
+                }}
+              >
                 <option value="TODOS">Estado: Todos</option>
-                <option value="Activo">Activo</option>
                 <option value="Cuido">Cuido</option>
                 <option value="Ganó">Ganó</option>
                 <option value="Descanso">Descanso</option>
                 <option value="Cría">Cría</option>
                 <option value="Reproductor">Reproductor</option>
               </select>
-              <select value={state.galponFilter} onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+
+              <select
+                value={state.galponFilter}
+                onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  border: `1px solid ${border}`,
+                  background: bg,
+                  color: text,
+                  fontSize: 15,
+                }}
+              >
                 <option value="TODOS">Galpón: Todos</option>
                 <option value="Galpón A">Galpón A</option>
                 <option value="Galpón B">Galpón B</option>
                 <option value="Galpón C">Galpón C</option>
                 <option value="Galpón D">Galpón D</option>
               </select>
-              <select value={state.marcajeFilter} onChange={(e) => setState((s) => ({ ...s, marcajeFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
-                <option value="TODOS">Marcaje: Todos</option>
-                {Array.from({ length: 16 }, (_, idx) => (
-                  <option key={idx} value={String(idx)}>Marcaje {idx}</option>
-                ))}
-              </select>
-              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
-                <option value="TODOS">Año: Todos</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-                <option value="2023">2023</option>
-              </select>
-              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
-                <option value="TODOS">Castador: Todos</option>
-                <option value="PROPIO">PROPIO</option>
-                <option value="Don Tomás">Don Tomás</option>
-                <option value="Reyes">Reyes</option>
-              </select>
             </div>
 
-            {canEdit && state.selectedIds.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, background: cardBg, border: "1px solid #2563eb", marginBottom: 14 }}>
-                <strong>{state.selectedIds.length} aves seleccionadas</strong>
-                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                  <option value="Galpón A">Galpón A</option>
-                  <option value="Galpón B">Galpón B</option>
-                  <option value="Galpón C">Galpón C</option>
-                  <option value="Galpón D">Galpón D</option>
-                </select>
-                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                  <option value="">Mantener estado</option>
-                  <option value="Cuido">Cuido</option>
-                  <option value="Descanso">Descanso</option>
-                  <option value="Cría">Cría</option>
-                </select>
-                <button type="button" onClick={handleBulkMove} style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                  Mover aves
-                </button>
+            {state.selectedIds.length > 0 && canEdit && (
+              <div
+                style={{
+                  ...TABULAR_STYLE,
+                  background: cardBg,
+                  border: `1px solid ${UI_THEME.accentGold}`,
+                  borderRadius: 12,
+                  padding: "10px 14px",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  fontSize: 15,
+                }}
+              >
+                <span>{state.selectedIds.length} aves seleccionadas</span>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {["Cuido", "Descanso", "Cría"].map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => applyBatchEstado(st)}
+                      style={{
+                        padding: "7px 12px",
+                        borderRadius: 10,
+                        border: `1px solid ${border}`,
+                        background: bg,
+                        color: text,
+                        fontSize: 15,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Marcar {st}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: 12 }}>
               {filteredAves.map((ave) => {
                 const rec = getRecordSummary(ave.peleas);
-                const lastPeso = ave.pesos?.[ave.pesos.length - 1];
+                const lastW = ave.pesos?.[ave.pesos.length - 1];
                 const checked = state.selectedIds.includes(ave.id);
-                const birdImgSrc = getBirdImageSrc(ave);
                 return (
                   <div
                     key={ave.id}
-                    style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
+                    onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                    style={{
+                      background: cardBg,
+                      border: `1px solid ${checked ? UI_THEME.accentGold : border}`,
+                      borderRadius: 12,
+                      padding: 14,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 10,
+                      cursor: "pointer",
+                    }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <img
-                          src={birdImgSrc}
-                          alt={`Foto de ${ave.nombre}`}
-                          onError={(e) => {
-                            e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
-                          }}
-                          style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
-                        />
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
-                          <div style={{ fontSize: 12, color: muted }}>
-                            {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
-                          </div>
-                        </div>
-                      </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={() =>
-                          setState((s) => ({
-                            ...s,
-                            selectedIds: checked ? s.selectedIds.filter((x) => x !== ave.id) : [...s.selectedIds, ave.id],
-                          }))
-                        }
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => toggleSelectAve(ave.id)}
+                        style={{ width: 18, height: 18, cursor: "pointer" }}
                       />
+                      <img
+                        src={getBirdImageSrc(ave)}
+                        alt={ave.nombre}
+                        onError={(e) => {
+                          e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                        }}
+                        style={{
+                          width: 54,
+                          height: 54,
+                          borderRadius: 12,
+                          objectFit: "cover",
+                          border: `1px solid ${UI_THEME.accentGold}`,
+                          background: bg,
+                        }}
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ ...TABULAR_STYLE, fontSize: 16, fontWeight: 700, color: UI_THEME.accentGold }}>
+                          Placa #{ave.placa} · {ave.nombre}
+                        </div>
+                        <div style={{ fontSize: 15, color: muted }}>
+                          {ave.plumaje} · {ave.sexo}
+                        </div>
+                      </div>
                     </div>
 
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                      <span>Estado: <strong>{ave.estado}</strong></span>
-                      <span>{ave.galpon}</span>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
-                      <span>Récord: <strong>{rec.textoCorto}</strong></span>
-                      <span>Peso: <strong>{formatPeso(lastPeso)}</strong></span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                      style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}
+                    <div
+                      style={{
+                        ...TABULAR_STYLE,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontSize: 15,
+                        paddingTop: 8,
+                        borderTop: `1px solid ${border}`,
+                      }}
                     >
-                      Abrir ficha
-                    </button>
+                      <span>
+                        Peso: <strong style={{ color: text }}>{formatPeso(lastW)}</strong>
+                      </span>
+                      <span style={{ fontWeight: 700, color: UI_THEME.statusWin }}>
+                        {rec.textoCorto}
+                      </span>
+                    </div>
                   </div>
                 );
               })}
@@ -2395,235 +2370,147 @@ export default function TrabaPro() {
           </div>
         )}
 
+        {/* PESTAÑA 3: FICHA DEL EJEMPLAR + ÁRBOL GENEALÓGICO */}
         {state.tab === "ficha" && activeAve && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <img
-                    src={getBirdImageSrc(activeAve)}
-                    alt={`Foto de ${activeAve.nombre}`}
-                    onError={(e) => {
-                      e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+            <section
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 12,
+                padding: 16,
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 16,
+                alignItems: "center",
+              }}
+            >
+              <img
+                src={getBirdImageSrc(activeAve)}
+                alt={activeAve.nombre}
+                onError={(e) => {
+                  e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+                }}
+                style={{
+                  width: 96,
+                  height: 96,
+                  borderRadius: 12,
+                  objectFit: "cover",
+                  border: `2px solid ${UI_THEME.accentGold}`,
+                  background: bg,
+                }}
+              />
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <div style={{ ...TABULAR_STYLE, fontSize: 18, fontWeight: 700, color: UI_THEME.accentGold }}>
+                  Placa #{activeAve.placa} · {activeAve.nombre}
+                </div>
+                <div style={{ ...TABULAR_STYLE, fontSize: 15, color: muted, marginTop: 4 }}>
+                  Línea: {activeAve.plumaje} · {activeAve.sexo} · {activeAve.galpon} · Año {activeAve.anio}
+                </div>
+                <div style={{ ...TABULAR_STYLE, fontSize: 15, color: text, marginTop: 6 }}>
+                  Peso: <strong>{formatPeso(latestWeight)}</strong> · Récord:{" "}
+                  <strong style={{ color: UI_THEME.statusWin }}>{activeRecord.textoCorto}</strong> ·
+                  Consanguinidad: <strong style={{ color: UI_THEME.accentGold }}>{activeConsanguinidad.pct}%</strong>
+                </div>
+              </div>
+              {canEdit && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setState((s) => ({ ...s, showCuidoModal: true }))}
+                    style={{
+                      padding: "9px 14px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      background: bg,
+                      color: text,
+                      fontSize: 15,
+                      fontWeight: 600,
+                      cursor: "pointer",
                     }}
-                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
-                  />
-                  <div>
-                    <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
-                    <div style={{ fontSize: 13, color: muted }}>
-                      {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
-                    </div>
-                  </div>
+                  >
+                    + Cuido / Peso
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setState((s) => ({ ...s, showPeleaModal: true }))}
+                    style={{
+                      padding: "9px 14px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: UI_THEME.brandPrimary,
+                      color: UI_THEME.textPrimary,
+                      fontSize: 15,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    + Registrar Pelea
+                  </button>
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-                  <div style={{ fontWeight: 800, fontSize: 15, marginRight: 6 }}>
-                    Récord {activeRecord.textoCorto} · Promedio {activeRecord.promedio}
-                  </div>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingAve((v) => !v)}
-                      style={{
-                        padding: "7px 12px",
-                        borderRadius: 8,
-                        border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
-                        background: isEditingAve ? "#2563eb" : bg,
-                        color: isEditingAve ? "#fff" : text,
-                        fontWeight: 700,
-                        fontSize: 12,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {isEditingAve ? "Cerrar edición" : "Editar perfil / Foto"}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {isEditingAve && canEdit && (
-                <form
-                  onSubmit={handleSaveAveEdit}
-                  style={{
-                    marginTop: 14,
-                    padding: 14,
-                    borderRadius: 12,
-                    background: bg,
-                    border: "1px solid #2563eb",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 10,
-                  }}
-                >
-                  <div style={{ fontWeight: 800, fontSize: 14 }}>Editar Perfil y Foto del Ave</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: 10, borderRadius: 10, background: cardBg, border: `1px solid ${border}` }}>
-                    <img
-                      src={getBirdImageSrc({ ...activeAve, fotoUrl: editAveForm.fotoUrl, plumaje: editAveForm.plumaje, sexo: editAveForm.sexo })}
-                      alt="Vista previa"
-                      onError={(e) => {
-                        e.currentTarget.src = makeBirdSvgDataUrl(editAveForm.plumaje, editAveForm.sexo);
-                      }}
-                      style={{ width: 64, height: 64, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
-                    />
-                    <div style={{ flex: 1, minWidth: 190, display: "flex", flexDirection: "column", gap: 6 }}>
-                      <label style={{ fontSize: 12, fontWeight: 700 }}>
-                        Actualizar imagen:
-                        <input type="file" accept="image/*" onChange={handleEditPhotoUpload} style={{ display: "block", marginTop: 4, fontSize: 12 }} />
-                      </label>
-                      <input
-                        placeholder="Ruta o URL de foto (opcional)"
-                        value={editAveForm.fotoUrl}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, fotoUrl: e.target.value }))}
-                        style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 12 }}
-                      />
-                    </div>
-                  </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Placa {!canEditPlaca && <span style={{ color: "#d97706" }}>(Solo admin)</span>}
-                      <input
-                        required
-                        disabled={!canEditPlaca}
-                        value={editAveForm.placa}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, placa: e.target.value }))}
-                        style={{
-                          width: "100%",
-                          marginTop: 4,
-                          padding: "8px 10px",
-                          borderRadius: 8,
-                          border: `1px solid ${border}`,
-                          background: !canEditPlaca ? cardBg : bg,
-                          color: !canEditPlaca ? muted : text,
-                          fontSize: 13,
-                          cursor: !canEditPlaca ? "not-allowed" : "text",
-                        }}
-                      />
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Nombre
-                      <input
-                        value={editAveForm.nombre}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, nombre: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      />
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Sexo
-                      <select
-                        value={editAveForm.sexo}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, sexo: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      >
-                        <option value="Gallo">Gallo</option>
-                        <option value="Pollo">Pollo</option>
-                        <option value="Gallina">Gallina</option>
-                        <option value="Polla">Polla</option>
-                      </select>
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Plumaje
-                      <select
-                        value={editAveForm.plumaje}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, plumaje: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      >
-                        <option value="Gallino">Gallino</option>
-                        <option value="Giro">Giro</option>
-                        <option value="Cenizo">Cenizo</option>
-                        <option value="Pinto">Pinto</option>
-                        <option value="Indio">Indio</option>
-                        <option value="Jabao">Jabao</option>
-                        <option value="Negro">Negro</option>
-                      </select>
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Estado
-                      <select
-                        value={editAveForm.estado}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, estado: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      >
-                        <option value="Activo">Activo</option>
-                        <option value="Cuido">Cuido</option>
-                        <option value="Ganó">Ganó</option>
-                        <option value="Descanso">Descanso</option>
-                        <option value="Cría">Cría</option>
-                        <option value="Reproductor">Reproductor</option>
-                      </select>
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Galpón
-                      <select
-                        value={editAveForm.galpon}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, galpon: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      >
-                        <option value="Galpón A">Galpón A</option>
-                        <option value="Galpón B">Galpón B</option>
-                        <option value="Galpón C">Galpón C</option>
-                        <option value="Galpón D">Galpón D</option>
-                      </select>
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Marcaje
-                      <input
-                        type="number"
-                        min={0}
-                        max={15}
-                        value={editAveForm.marcaje}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, marcaje: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      />
-                    </label>
-                    <label style={{ fontSize: 12, color: muted }}>
-                      Castador
-                      <input
-                        value={editAveForm.castador}
-                        onChange={(e) => setEditAveForm((p) => ({ ...p, castador: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                      />
-                    </label>
-                  </div>
-
-                  <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                    <button type="button" onClick={() => setIsEditingAve(false)} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}>
-                      Cancelar
-                    </button>
-                    <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                      Guardar cambios
-                    </button>
-                  </div>
-                </form>
               )}
+            </section>
 
-              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
-                <div style={{ fontWeight: 700, marginBottom: 4 }}>
-                  Consanguinidad: {activeCons.pct}%
-                  {activeCons.commonAncestors.length > 0 && (
-                    <span>
-                      {" "}· Ancestro común: {activeCons.commonAncestors.map((c) => `${c.nombre} (${c.id})`).join(", ")}
-                    </span>
-                  )}
-                </div>
-                <div style={{ fontSize: 13, color: muted }}>
-                  Padre: {activeAve.padreId ? `#${activeAve.padreId} (${avesMap.get(activeAve.padreId)?.nombre || "Ancestro"})` : "No registrado"} ·{" "}
-                  Madre: {activeAve.madreId ? `#${activeAve.madreId} (${avesMap.get(activeAve.madreId)?.nombre || "Ancestro"})` : "No registrada"}
-                </div>
+            {/* Historial de peleas */}
+            <section
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 12,
+                padding: 16,
+              }}
+            >
+              <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 10 }}>
+                Historial de Combates ({(activeAve.peleas || []).length})
               </div>
-            </div>
+              {(activeAve.peleas || []).length === 0 ? (
+                <div style={{ fontSize: 15, color: muted }}>Sin peleas registradas para este ejemplar.</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {activeAve.peleas.map((p) => {
+                    const resColor =
+                      p.resultado === "Ganó"
+                        ? UI_THEME.statusWin
+                        : p.resultado === "Perdió"
+                        ? UI_THEME.statusLoss
+                        : UI_THEME.statusDraw;
+                    return (
+                      <div
+                        key={p.id}
+                        style={{
+                          ...TABULAR_STYLE,
+                          padding: 12,
+                          borderRadius: 10,
+                          background: bg,
+                          border: `1px solid ${border}`,
+                          fontSize: 15,
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                          <strong style={{ color: resColor }}>{p.resultado}</strong>
+                          <span style={{ color: UI_THEME.accentGold, fontWeight: 700 }}>{p.apuesta}</span>
+                        </div>
+                        <div style={{ color: text, marginTop: 4 }}>
+                          vs {p.oponente} · {p.coliseo} ({p.torneo})
+                        </div>
+                        <div style={{ color: muted, marginTop: 2 }}>
+                          Fecha: {p.fecha} · Tiempo: {p.tiempo}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
 
+            {/* Árbol genealógico interactivo */}
             <ArbolGenealogicoInteractivo
               rootAve={activeAve}
               aves={state.aves}
               avesMap={avesMap}
-              consanguinidad={activeCons}
+              consanguinidad={activeConsanguinidad}
               canEdit={canEdit}
-              onUpdateParents={(targetId, patch) =>
-                setState((s) => ({
-                  ...s,
-                  aves: s.aves.map((a) => (a.id === targetId ? { ...a, ...patch } : a)),
-                }))
-              }
+              onUpdateParents={handleUpdateParents}
               border={border}
               cardBg={cardBg}
               bg={bg}
@@ -2632,1125 +2519,563 @@ export default function TrabaPro() {
               onSelectFicha={(id) => setState((s) => ({ ...s, activeAveId: id, tab: "ficha" }))}
             />
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <strong>Cuido y Pesos (Lb · Oz · Décimas)</strong>
-                {pesoAlerta1Oz && (
-                  <span style={{ background: "#dc2626", color: "#fff", padding: "4px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>
-                    Alerta: variación de {pesoAlerta1Oz} oz (&ge; 1 oz)
-                  </span>
-                )}
+            {/* Bitácora del equipo */}
+            <section
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 12,
+                padding: 16,
+              }}
+            >
+              <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 10 }}>
+                Notas del Galpón / Equipo
               </div>
-
-              <form onSubmit={handleSavePeso} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
-                {[
-                  { label: "Lb", key: "lb", min: 0, max: 10 },
-                  { label: "Oz", key: "oz", min: 0, max: 15 },
-                  { label: "Déc", key: "dec", min: 0, max: 9 },
-                ].map((unit) => (
-                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: bg, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}` }}>
-                    <span style={{ fontSize: 12, color: muted }}>{unit.label}</span>
-                    <button
-                      type="button"
-                      disabled={!canEdit}
-                      onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.max(unit.min, Number(prev[unit.key]) - 1) }))}
-                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+                {(activeAve.chat || []).length === 0 ? (
+                  <div style={{ fontSize: 15, color: muted }}>Sin notas todavía.</div>
+                ) : (
+                  activeAve.chat.map((m, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        ...TABULAR_STYLE,
+                        padding: 10,
+                        borderRadius: 10,
+                        background: bg,
+                        border: `1px solid ${border}`,
+                        fontSize: 15,
+                      }}
                     >
-                      -
-                    </button>
-                    <strong style={{ minWidth: 18, textAlign: "center" }}>{cuidoForm[unit.key]}</strong>
-                    <button
-                      type="button"
-                      disabled={!canEdit}
-                      onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.min(unit.max, Number(prev[unit.key]) + 1) }))}
-                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
-                    >
-                      +
-                    </button>
-                  </div>
-                ))}
-                <input
-                  value={cuidoForm.notaPeso}
-                  onChange={(e) => setCuidoForm((prev) => ({ ...prev, notaPeso: e.target.value }))}
-                  placeholder="Nota del pesaje..."
-                  style={{ flex: 1, minWidth: 150, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
-                />
-                {canEdit && (
-                  <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                    Guardar peso
-                  </button>
-                )}
-              </form>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {(activeAve.pesos || []).map((p, idx) => (
-                  <div key={idx} style={{ padding: "8px 10px", borderRadius: 8, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
-                    <strong>{p.fecha}:</strong> {formatPeso(p)} {p.nota ? `· ${p.nota}` : ""}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <strong>Récord de Peleas (incluye Nulas)</strong>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => ({ ...s, showPeleaModal: true }))}
-                    style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-                  >
-                    + Registrar pelea
-                  </button>
-                )}
-              </div>
-              <div style={{ fontSize: 13, color: muted, marginBottom: 10, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <span>
-                  Victorias: {activeRecord.v} · Derrotas: {activeRecord.d} · Tablas: {activeRecord.t} · Nulas: {activeRecord.n}
-                </span>
-                {(() => {
-                  const peleasConMonto = (activeAve.peleas || []).filter((item) => String(item.apuesta || "").trim().length > 0);
-                  if (!peleasConMonto.length) return null;
-                  const sumaTotal = peleasConMonto.reduce((acc, item) => acc + parseMontoNumber(item.apuesta), 0);
-                  return (
-                    <span style={{ fontWeight: 700, color: text }}>
-                      Total montos ({peleasConMonto.length}): {formatMoneyTotal(sumaTotal)}
-                    </span>
-                  );
-                })()}
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {(activeAve.peleas || []).map((p) => (
-                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <div>
-                      <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.tiempo}
+                      <strong style={{ color: UI_THEME.accentGold }}>{m.autor}</strong>{" "}
+                      <span style={{ color: muted }}>· {m.hora}</span>
+                      <div style={{ marginTop: 4 }}>{m.texto}</div>
                     </div>
-                    {p.apuesta ? (
-                      canEdit ? (
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: muted }}>
-                          <label style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <span>Monto:</span>
-                            <input
-                              value={p.apuesta}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setState((s) => ({
-                                  ...s,
-                                  aves: s.aves.map((a) =>
-                                    a.id !== activeAve.id
-                                      ? a
-                                      : {
-                                          ...a,
-                                          peleas: (a.peleas || []).map((item) =>
-                                            item.id === p.id ? { ...item, apuesta: val } : item
-                                          ),
-                                        }
-                                  ),
-                                }));
-                              }}
-                              placeholder="Sin monto"
-                              style={{
-                                width: 96,
-                                padding: "5px 8px",
-                                borderRadius: 8,
-                                border: `1px solid ${border}`,
-                                background: cardBg,
-                                color: text,
-                                fontWeight: 700,
-                                fontSize: 12,
-                              }}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setState((s) => ({
-                                ...s,
-                                aves: s.aves.map((a) =>
-                                  a.id !== activeAve.id
-                                    ? a
-                                    : {
-                                        ...a,
-                                        peleas: (a.peleas || []).map((item) =>
-                                          item.id === p.id ? { ...item, apuesta: "" } : item
-                                        ),
-                                      }
-                                ),
-                              }))
-                            }
-                            style={{
-                              padding: "4px 7px",
-                              borderRadius: 7,
-                              border: `1px solid ${border}`,
-                              background: cardBg,
-                              color: muted,
-                              fontSize: 11,
-                              fontWeight: 600,
-                              cursor: "pointer",
-                            }}
-                          >
-                            Quitar
-                          </button>
-                        </div>
-                      ) : (
-                        <strong>{p.apuesta}</strong>
-                      )
-                    ) : canEdit ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setState((s) => ({
-                            ...s,
-                            aves: s.aves.map((a) =>
-                              a.id !== activeAve.id
-                                ? a
-                                : {
-                                    ...a,
-                                    peleas: (a.peleas || []).map((item) =>
-                                      item.id === p.id ? { ...item, apuesta: " " } : item
-                                    ),
-                                  }
-                            ),
-                          }))
-                        }
-                        style={{
-                          padding: "4px 8px",
-                          borderRadius: 7,
-                          border: `1px solid ${border}`,
-                          background: cardBg,
-                          color: muted,
-                          fontSize: 11,
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
-                        + Monto
-                      </button>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <strong style={{ display: "block", marginBottom: 8 }}>Chat por ave</strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
-                {(activeAve.chat || []).map((m, i) => (
-                  <div key={i} style={{ padding: 8, borderRadius: 8, background: bg, fontSize: 13 }}>
-                    <strong>{m.autor}</strong> <span style={{ color: muted }}>({m.hora})</span>: {m.texto}
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
               <form onSubmit={handleSendChat} style={{ display: "flex", gap: 8 }}>
                 <input
-                  value={cuidoForm.chatMsg}
-                  onChange={(e) => setCuidoForm((prev) => ({ ...prev, chatMsg: e.target.value }))}
-                  placeholder="Escribir nota en el chat del ave..."
-                  style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                  type="text"
+                  placeholder="Escribir nota de cuido o observación..."
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: bg,
+                    color: text,
+                    fontSize: 15,
+                  }}
                 />
-                <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                <button
+                  type="submit"
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 10,
+                    border: "none",
+                    background: UI_THEME.brandPrimary,
+                    color: UI_THEME.textPrimary,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
                   Enviar
                 </button>
               </form>
-            </div>
+            </section>
           </div>
         )}
 
-        {state.tab === "cruces" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {crucesRecomendados.map(({ hen, options }) => (
-              <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                  <img
-                    src={getBirdImageSrc(hen)}
-                    alt={hen.nombre}
-                    style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
-                  />
-                  <div style={{ fontWeight: 800, fontSize: 16 }}>
-                    Gallina #{hen.placa} — {hen.nombre} ({hen.plumaje})
-                  </div>
+        {/* PESTAÑA 4: REPORTES */}
+        {state.tab === "reportes" && (
+          <div
+            style={{
+              background: cardBg,
+              border: `1px solid ${border}`,
+              borderRadius: 12,
+              padding: 16,
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
+          >
+            <div style={{ fontSize: 18, fontWeight: 700 }}>Resumen de Rendimiento y Torneos</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
+              <div style={{ padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+                <div style={{ fontSize: 15, color: muted }}>Victorias</div>
+                <div style={{ ...TABULAR_STYLE, fontSize: 22, fontWeight: 700, color: UI_THEME.statusWin }}>
+                  {statsGlobal.ganadas}
                 </div>
-                {options.map((opt) => (
-                  <div key={opt.macho.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, marginBottom: 8, fontSize: 13 }}>
-                    <strong>Recomendado: #{opt.macho.placa} {opt.macho.nombre}</strong> · Efectividad hijos: <strong>{opt.efectividad}%</strong> · Consanguinidad estimada: <strong>{opt.cons.pct}%</strong>
-                  </div>
-                ))}
               </div>
-            ))}
-          </div>
-        )}
-
-        {state.tab === "coliseo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-            <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>
-              Promedio Oficial de la Traba: {globalStats.promedio}
-            </div>
-            <div style={{ fontSize: 13, color: muted, marginBottom: 14 }}>
-              Fórmula: V &divide; (V + D) &times; 1000 · V: {globalStats.v} · D: {globalStats.d} · T: {globalStats.t} · Nulas: {globalStats.n}
-            </div>
-            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-              <select value={state.torneoFilter} onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                <option value="TODOS">Torneo / Pool: Todos</option>
-                <option value="Copa Diciembre">Copa Diciembre</option>
-                <option value="Pool Apertura">Pool Apertura</option>
-              </select>
-              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                <option value="TODOS">Año: Todos</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-                <option value="2023">2023</option>
-              </select>
-              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
-                <option value="TODOS">Castador: Todos</option>
-                <option value="Don Tomás">Don Tomás</option>
-                <option value="Reyes">Reyes</option>
-              </select>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {state.aves.flatMap((a) =>
-                (a.peleas || [])
-                  .filter((p) => {
-                    if (state.torneoFilter !== "TODOS" && p.torneo !== state.torneoFilter) return false;
-                    if (state.yearFilter !== "TODOS" && !String(p.fecha || "").includes(String(state.yearFilter))) return false;
-                    if (state.castadorFilter !== "TODOS" && a.castador !== state.castadorFilter) return false;
-                    return true;
-                  })
-                  .map((p) => (
-                    <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
-                      <strong>#{a.placa} {a.nombre}</strong> · <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.fecha}
-                    </div>
-                  ))
-              )}
+              <div style={{ padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+                <div style={{ fontSize: 15, color: muted }}>Derrotas</div>
+                <div style={{ ...TABULAR_STYLE, fontSize: 22, fontWeight: 700, color: UI_THEME.statusLoss }}>
+                  {statsGlobal.perdidas}
+                </div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+                <div style={{ fontSize: 15, color: muted }}>Tablas</div>
+                <div style={{ ...TABULAR_STYLE, fontSize: 22, fontWeight: 700, color: UI_THEME.statusDraw }}>
+                  {statsGlobal.tablas}
+                </div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+                <div style={{ fontSize: 15, color: muted }}>Bolsas acumuladas</div>
+                <div style={{ ...TABULAR_STYLE, fontSize: 20, fontWeight: 700, color: UI_THEME.accentGold }}>
+                  {formatMoneyTotal(statsGlobal.montoTotal)}
+                </div>
+              </div>
             </div>
           </div>
         )}
 
-        {state.tab === "equipo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
-            <div>
-              <div style={{ fontWeight: 800, fontSize: 18 }}>Identidad de la Traba, Equipo y Respaldo</div>
-              <div style={{ fontSize: 13, color: muted }}>Personaliza el nombre de tu traba, tu usuario activo y los permisos por código</div>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                NOMBRE DE LA TRABA
+        {/* PESTAÑA 5: AJUSTES */}
+        {state.tab === "ajustes" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <section
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 12,
+                padding: 16,
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+              }}
+            >
+              <div style={{ fontSize: 18, fontWeight: 700 }}>Traba y Acceso</div>
+              <label style={{ fontSize: 15, color: muted }}>
+                Nombre de la traba / criadero
                 <input
+                  type="text"
                   value={state.trabaNombre}
                   onChange={(e) => setState((s) => ({ ...s, trabaNombre: e.target.value }))}
-                  style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                  style={{
+                    width: "100%",
+                    marginTop: 6,
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: bg,
+                    color: text,
+                    fontSize: 15,
+                    boxSizing: "border-box",
+                  }}
                 />
               </label>
-              <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                USUARIO LOGUEADO
-                <input
-                  value={state.usuarioNombre}
-                  onChange={(e) => setState((s) => ({ ...s, usuarioNombre: e.target.value }))}
-                  style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
-                />
-              </label>
-            </div>
 
-            <div style={{ fontSize: 13, color: muted }}>
-              Códigos de acceso rápido: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro código (Administrador)
-            </div>
-            <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <input
-                value={state.accessCodeInput}
-                onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
-                placeholder="Código de 6 dígitos..."
-                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
-              />
-              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                Cambiar rol
-              </button>
-              <button type="button" onClick={handleResetDemo} style={{ padding: "8px 14px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}>
-                Restaurar datos demo
-              </button>
-            </form>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <input
+                  type="password"
+                  placeholder="Clave (1234 Admin, 2222 Cuidador, 3333 Invitado)"
+                  value={state.accessCodeInput}
+                  onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
+                  style={{
+                    flex: 1,
+                    minWidth: 220,
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: bg,
+                    color: text,
+                    fontSize: 15,
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleRoleAccess}
+                  style={{
+                    padding: "10px 16px",
+                    borderRadius: 10,
+                    border: "none",
+                    background: UI_THEME.brandPrimary,
+                    color: UI_THEME.textPrimary,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Cambiar rol
+                </button>
+              </div>
+
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
+                <button
+                  type="button"
+                  onClick={exportBackupJson}
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 10,
+                    border: `1px solid ${UI_THEME.accentGold}`,
+                    background: bg,
+                    color: UI_THEME.accentGold,
+                    fontSize: 15,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Exportar JSON
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={resetDemoData}
+                    style={{
+                      padding: "10px 14px",
+                      borderRadius: 10,
+                      border: `1px solid ${UI_THEME.statusLoss}`,
+                      background: bg,
+                      color: UI_THEME.statusLoss,
+                      fontSize: 15,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Restaurar demo
+                  </button>
+                )}
+              </div>
+            </section>
           </div>
         )}
       </main>
 
-      {state.showNewAveModal && canEdit && (
+      {/* BOTÓN DE ACCIÓN INFERIOR EN ROJO CARMESÍ */}
+      {canEdit && (
         <div
           style={{
             position: "fixed",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            padding: "12px 16px 16px",
+            background: "rgba(18, 18, 18, 0.95)",
+            borderTop: `1px solid ${border}`,
+            display: "flex",
+            justifyContent: "center",
+            zIndex: 25,
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, showPeleaModal: true }))}
+            style={{
+              width: "100%",
+              maxWidth: 520,
+              minHeight: 52,
+              borderRadius: 12,
+              border: "none",
+              background: UI_THEME.brandPrimary,
+              color: UI_THEME.textPrimary,
+              fontSize: 16,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            + Registrar Nueva Pelea · #{activeAve?.placa || ""}
+          </button>
+        </div>
+      )}
+
+      {/* MODAL NUEVA AVE */}
+      {state.showNewAveModal && (
+        <div
+          onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))}
+          style={{
+            position: "fixed",
             inset: 0,
-            background: "rgba(2, 6, 23, 0.72)",
-            backdropFilter: "blur(4px)",
+            background: "rgba(0,0,0,0.75)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: 14,
-            zIndex: 50,
+            padding: 16,
+            zIndex: 40,
           }}
         >
           <form
+            onClick={(e) => e.stopPropagation()}
             onSubmit={handleCreateAve}
             style={{
               width: "100%",
-              maxWidth: 680,
-              maxHeight: "90vh",
-              background: isDark ? "#0b1220" : "#f8fafc",
-              color: text,
-              borderRadius: 18,
+              maxWidth: 460,
+              background: cardBg,
               border: `1px solid ${border}`,
-              boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+              borderRadius: 12,
+              padding: 18,
               display: "flex",
               flexDirection: "column",
-              overflow: "hidden",
+              gap: 10,
             }}
           >
-            <div
-              style={{
-                padding: "14px 18px",
-                background: cardBg,
-                borderBottom: `1px solid ${border}`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 10,
-              }}
-            >
-              <div>
-                <div style={{ fontWeight: 800, fontSize: 18 }}>Registrar Nueva Ave</div>
-                <div style={{ fontSize: 12, color: muted }}>Solo ID / Placa es obligatorio; completa lo demás a tu ritmo</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))}
-                style={{
-                  padding: "6px 10px",
-                  borderRadius: 8,
-                  border: `1px solid ${border}`,
-                  background: bg,
-                  color: text,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  fontSize: 12,
-                }}
+            <div style={{ fontSize: 18, fontWeight: 700, color: UI_THEME.accentGold }}>
+              Registrar Nuevo Ejemplar
+            </div>
+            <input
+              type="text"
+              placeholder="Placa / Anillo (ej. 805)"
+              value={newAve.placa}
+              onChange={(e) => setNewAve((v) => ({ ...v, placa: e.target.value }))}
+              style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+            />
+            <input
+              type="text"
+              placeholder="Nombre del ejemplar"
+              value={newAve.nombre}
+              onChange={(e) => setNewAve((v) => ({ ...v, nombre: e.target.value }))}
+              style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+            />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <select
+                value={newAve.plumaje}
+                onChange={(e) => setNewAve((v) => ({ ...v, plumaje: e.target.value }))}
+                style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
               >
-                Cerrar
-              </button>
+                {["Gallino", "Giro", "Cenizo", "Pinto", "Indio", "Jabao", "Negro"].map((pl) => (
+                  <option key={pl} value={pl}>{pl}</option>
+                ))}
+              </select>
+              <select
+                value={newAve.sexo}
+                onChange={(e) => setNewAve((v) => ({ ...v, sexo: e.target.value }))}
+                style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+              >
+                <option value="Gallo">Gallo</option>
+                <option value="Gallina">Gallina</option>
+                <option value="Pollo">Pollo</option>
+                <option value="Polla">Polla</option>
+              </select>
             </div>
-
-            <div
-              style={{
-                padding: 16,
-                overflowY: "auto",
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-              }}
-            >
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.03em", textTransform: "uppercase", color: muted }}>
-                    Identidad y Foto
-                  </span>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <label
-                      style={{
-                        padding: "6px 10px",
-                        borderRadius: 8,
-                        border: `1px solid ${border}`,
-                        background: bg,
-                        color: text,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Subir foto
-                      <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "none" }} />
-                    </label>
-                    {newAve.fotoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setNewAve((p) => ({ ...p, fotoUrl: "" }))}
-                        style={{
-                          padding: "6px 10px",
-                          borderRadius: 8,
-                          border: `1px solid ${border}`,
-                          background: "transparent",
-                          color: muted,
-                          fontSize: 12,
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
-                      >
-                        Quitar foto
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    border: `1.5px dashed ${border}`,
-                    borderRadius: 12,
-                    padding: 12,
-                    background: bg,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                  }}
-                >
-                  <img
-                    src={getBirdImageSrc({
-                      fotoUrl: newAve.fotoUrl,
-                      plumaje: newAve.plumaje,
-                      sexo: newAve.categoriaSexo,
-                    })}
-                    alt="Vista previa de ave"
-                    onError={(e) => {
-                      e.currentTarget.src = makeBirdSvgDataUrl(newAve.plumaje, newAve.categoriaSexo);
-                    }}
-                    style={{
-                      width: 60,
-                      height: 60,
-                      borderRadius: 12,
-                      objectFit: "cover",
-                      border: `1px solid ${border}`,
-                      background: cardBg,
-                      flexShrink: 0,
-                    }}
-                  />
-                  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: newAve.fotoUrl ? text : muted }}>
-                      {newAve.fotoUrl ? "Foto cargada lista para guardar" : "Sin fotos cargadas (usa ícono automático o sube/pega URL)"}
-                    </div>
-                    <input
-                      placeholder="Ruta o URL de foto (ej. /aves/641.png o https://...)"
-                      value={newAve.fotoUrl}
-                      onChange={(e) => setNewAve((p) => ({ ...p, fotoUrl: e.target.value }))}
-                      style={{
-                        padding: "8px 10px",
-                        borderRadius: 8,
-                        border: `1px solid ${border}`,
-                        background: cardBg,
-                        color: text,
-                        fontSize: 12,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    COLOR DE PLACA
-                    <select
-                      value={newAve.colorPlaca}
-                      onChange={(e) => setNewAve((p) => ({ ...p, colorPlaca: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="">- Sin Color -</option>
-                      <option value="Azul">Azul</option>
-                      <option value="Rojo">Rojo</option>
-                      <option value="Amarillo">Amarillo</option>
-                      <option value="Verde">Verde</option>
-                      <option value="Blanco">Blanco</option>
-                      <option value="Negro">Negro</option>
-                    </select>
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    ID / PLACA <span style={{ color: "#ef4444" }}>*</span>
-                    <input
-                      required
-                      placeholder="Ej. 805"
-                      value={newAve.placa}
-                      onChange={(e) => setNewAve((p) => ({ ...p, placa: e.target.value }))}
-                      style={{
-                        width: "100%",
-                        marginTop: 5,
-                        padding: "10px 12px",
-                        borderRadius: 10,
-                        border: newAve.placa.trim() ? `1px solid ${border}` : "1px solid rgba(239, 68, 68, 0.65)",
-                        background: bg,
-                        color: text,
-                        fontSize: 13,
-                        fontWeight: 700,
-                      }}
-                    />
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    NOMBRE (OPCIONAL)
-                    <input
-                      placeholder="Ej. Tornado"
-                      value={newAve.nombre}
-                      onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    />
-                  </label>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, alignItems: "end" }}>
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: muted, marginBottom: 6 }}>SEXO</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                      {[
-                        { label: "Macho", defaultCat: "Gallo" },
-                        { label: "Hembra", defaultCat: "Gallina" },
-                      ].map((opt) => {
-                        const selected = newAve.sexo === opt.label;
-                        return (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            onClick={() =>
-                              setNewAve((p) => ({
-                                ...p,
-                                sexo: opt.label,
-                                categoriaSexo: opt.defaultCat,
-                              }))
-                            }
-                            style={{
-                              padding: "10px 12px",
-                              borderRadius: 10,
-                              border: selected ? "1.5px solid #2563eb" : `1px solid ${border}`,
-                              background: selected ? "#2563eb" : bg,
-                              color: selected ? "#ffffff" : text,
-                              fontWeight: 800,
-                              fontSize: 13,
-                              cursor: "pointer",
-                            }}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    FECHA NAC. (OPCIONAL)
-                    <input
-                      type="date"
-                      value={newAve.fechaNac}
-                      onChange={(e) => setNewAve((p) => ({ ...p, fechaNac: e.target.value }))}
-                      style={{
-                        width: "100%",
-                        marginTop: 5,
-                        padding: "9px 12px",
-                        borderRadius: 10,
-                        border: `1px solid ${border}`,
-                        background: bg,
-                        color: newAve.fechaNac ? text : muted,
-                        fontSize: 13,
-                      }}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontWeight: 800, fontSize: 12, color: muted }}>MARCA FÍSICA</span>
-                  <button
-                    type="button"
-                    onClick={() => setNewAve((p) => ({ ...p, sinMarca: !p.sinMarca, marcaFisica: !p.sinMarca ? "" : p.marcaFisica }))}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 8,
-                      padding: "4px 10px",
-                      borderRadius: 999,
-                      border: `1px solid ${border}`,
-                      background: newAve.sinMarca ? "#2563eb" : bg,
-                      color: newAve.sinMarca ? "#fff" : muted,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <span>Sin Marca</span>
-                    <span
-                      style={{
-                        width: 14,
-                        height: 14,
-                        borderRadius: "50%",
-                        background: "#fff",
-                        display: "inline-block",
-                      }}
-                    />
-                  </button>
-                </div>
-
-                {!newAve.sinMarca && (
-                  <input
-                    placeholder="Ej. 1-2-5"
-                    value={newAve.marcaFisica}
-                    onChange={(e) => setNewAve((p) => ({ ...p, marcaFisica: e.target.value }))}
-                    style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                  />
-                )}
-
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    COLOR DE PLUMAJE
-                    <select
-                      value={newAve.plumaje}
-                      onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="Gallino">Gallino</option>
-                      <option value="Giro">Giro</option>
-                      <option value="Cenizo">Cenizo</option>
-                      <option value="Pinto">Pinto</option>
-                      <option value="Indio">Indio</option>
-                      <option value="Jabao">Jabao</option>
-                      <option value="Negro">Negro</option>
-                    </select>
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    CRESTA
-                    <select
-                      value={newAve.cresta}
-                      onChange={(e) => setNewAve((p) => ({ ...p, cresta: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="Tusa">Tusa</option>
-                      <option value="Pava">Pava</option>
-                      <option value="Rosa">Rosa</option>
-                      <option value="Sencilla">Sencilla</option>
-                    </select>
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    CASTADOR (ORIGEN)
-                    <select
-                      value={newAve.castador}
-                      onChange={(e) => setNewAve((p) => ({ ...p, castador: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="PROPIO">PROPIO</option>
-                      <option value="Don Tomás">Don Tomás</option>
-                      <option value="Reyes">Reyes</option>
-                    </select>
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
-                <div style={{ fontWeight: 800, fontSize: 14 }}>Genealogía</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    PADRE
-                    <select
-                      value={newAve.padreId}
-                      onChange={(e) => setNewAve((p) => ({ ...p, padreId: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="">Seleccionar Padre</option>
-                      {state.aves
-                        .filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo")
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            #{m.placa} · {m.nombre} ({m.plumaje})
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    MADRE
-                    <select
-                      value={newAve.madreId}
-                      onChange={(e) => setNewAve((p) => ({ ...p, madreId: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="">Seleccionar Madre</option>
-                      {state.aves
-                        .filter((a) => a.sexo === "Gallina" || a.sexo === "Polla")
-                        .map((h) => (
-                          <option key={h.id} value={h.id}>
-                            #{h.placa} · {h.nombre} ({h.plumaje})
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
-                <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                  ESTADO
-                  <select
-                    value={newAve.estado}
-                    onChange={(e) => setNewAve((p) => ({ ...p, estado: e.target.value }))}
-                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                  >
-                    <option value="Activo">Activo</option>
-                    <option value="Cuido">Cuido</option>
-                    <option value="Descanso">Descanso</option>
-                    <option value="Cría">Cría</option>
-                    <option value="Reproductor">Reproductor</option>
-                  </select>
-                </label>
-
-                <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                  UBICACIÓN / GALPÓN
-                  <select
-                    value={newAve.ubicacion}
-                    onChange={(e) => setNewAve((p) => ({ ...p, ubicacion: e.target.value }))}
-                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                  >
-                    <option value="Galpón A">Galpón A</option>
-                    <option value="Galpón B">Galpón B</option>
-                    <option value="Galpón C">Galpón C</option>
-                    <option value="Galpón D">Galpón D</option>
-                  </select>
-                </label>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
-                <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: "0.03em", textTransform: "uppercase", color: muted }}>
-                  Marcaje de Coliseo / Anillado
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    ORIGEN / COLISEO DE MARCAJE
-                    <input
-                      placeholder="Seleccionar Origen / Coliseo"
-                      value={newAve.coliseoMarcaje}
-                      onChange={(e) => setNewAve((p) => ({ ...p, coliseoMarcaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    />
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    TIPO DE MARCAJE
-                    <select
-                      value={newAve.tipoMarcaje}
-                      onChange={(e) => setNewAve((p) => ({ ...p, tipoMarcaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    >
-                      <option value="">- Seleccionar Marcaje -</option>
-                      <option value="Anillo">Anillo</option>
-                      <option value="Placa">Placa</option>
-                      <option value="Tatuaje">Tatuaje</option>
-                    </select>
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
-                    NO. PLACA MARCAJE
-                    <input
-                      placeholder="Ej. 042"
-                      value={newAve.noPlacaMarcaje}
-                      onChange={(e) => setNewAve((p) => ({ ...p, noPlacaMarcaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, color: muted, cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={Boolean(newAve.incluirPeso)}
-                      onChange={(e) =>
-                        setNewAve((p) => ({
-                          ...p,
-                          incluirPeso: e.target.checked,
-                          lb: e.target.checked ? p.lb : 0,
-                          oz: e.target.checked ? p.oz : 0,
-                          dec: e.target.checked ? p.dec : 0,
-                        }))
-                      }
-                    />
-                    <span>PESO ACTUAL (OPCIONAL)</span>
-                  </label>
-
-                  {newAve.incluirPeso && (
-                    <button
-                      type="button"
-                      onClick={() => setNewAve((p) => ({ ...p, pesoManual: !p.pesoManual }))}
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: 8,
-                        border: "none",
-                        background: "transparent",
-                        color: "#2563eb",
-                        fontWeight: 700,
-                        fontSize: 12,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {newAve.pesoManual ? "Usar botones +/-" : "Escribir manual"}
-                    </button>
-                  )}
-                </div>
-
-                {newAve.incluirPeso ? (
-                  newAve.pesoManual ? (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
-                      <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
-                        LIBRAS
-                        <input
-                          type="number"
-                          min={0}
-                          max={12}
-                          value={newAve.lb}
-                          onChange={(e) => setNewAve((p) => ({ ...p, lb: Math.max(0, Number(e.target.value) || 0) }))}
-                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
-                        />
-                      </label>
-                      <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
-                        ONZAS
-                        <input
-                          type="number"
-                          min={0}
-                          max={15}
-                          value={newAve.oz}
-                          onChange={(e) => setNewAve((p) => ({ ...p, oz: Math.max(0, Number(e.target.value) || 0) }))}
-                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
-                        />
-                      </label>
-                      <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
-                        DÉCIMAS
-                        <input
-                          type="number"
-                          min={0}
-                          max={9}
-                          value={newAve.dec}
-                          onChange={(e) => setNewAve((p) => ({ ...p, dec: Math.max(0, Number(e.target.value) || 0) }))}
-                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
-                        />
-                      </label>
-                    </div>
-                  ) : (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
-                      {[
-                        { label: "LIBRAS", key: "lb", min: 0, max: 12 },
-                        { label: "ONZAS", key: "oz", min: 0, max: 15 },
-                        { label: "DÉCIMAS", key: "dec", min: 0, max: 9 },
-                      ].map((unit) => (
-                        <div key={unit.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 11, fontWeight: 700, color: muted }}>{unit.label}</span>
-                          <div style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", justifyContent: "center" }}>
-                            <button
-                              type="button"
-                              onClick={() => setNewAve((p) => ({ ...p, [unit.key]: Math.max(unit.min, Number(p[unit.key]) - 1) }))}
-                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid rgba(37,99,235,0.4)", background: isDark ? "rgba(37,99,235,0.16)" : "#eff6ff", color: "#2563eb", fontWeight: 800, fontSize: 16, cursor: "pointer" }}
-                            >
-                              -
-                            </button>
-                            <span style={{ minWidth: 24, textAlign: "center", fontWeight: 800, fontSize: 15 }}>{newAve[unit.key]}</span>
-                            <button
-                              type="button"
-                              onClick={() => setNewAve((p) => ({ ...p, [unit.key]: Math.min(unit.max, Number(p[unit.key]) + 1) }))}
-                              style={{ width: 34, height: 34, borderRadius: 8, border: "1px solid rgba(37,99,235,0.4)", background: isDark ? "rgba(37,99,235,0.16)" : "#eff6ff", color: "#2563eb", fontWeight: 800, fontSize: 16, cursor: "pointer" }}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+            <label style={{ fontSize: 15, color: muted }}>
+              Fotografía del ejemplar
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) =>
+                  compressImageFile(e.target.files?.[0], (compressed) =>
+                    setNewAve((v) => ({ ...v, fotoUrl: compressed }))
                   )
-                ) : (
-                  <div style={{ textAlign: "center", padding: "8px 0", color: muted, fontSize: 12 }}>
-                    <div style={{ fontWeight: 700, letterSpacing: "0.18em", fontSize: 14, marginBottom: 2 }}>- . - . -</div>
-                    <div>Sin peso</div>
-                  </div>
-                )}
-
-                <label style={{ fontSize: 13, fontWeight: 700 }}>
-                  Notas
-                  <textarea
-                    rows={3}
-                    placeholder="Observaciones iniciales, temperamento, línea..."
-                    value={newAve.notas}
-                    onChange={(e) => setNewAve((p) => ({ ...p, notas: e.target.value }))}
-                    style={{
-                      width: "100%",
-                      marginTop: 6,
-                      padding: "10px 12px",
-                      borderRadius: 10,
-                      border: `1px solid ${border}`,
-                      background: bg,
-                      color: text,
-                      fontSize: 13,
-                      resize: "vertical",
-                      fontFamily: "inherit",
-                    }}
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div
-              style={{
-                padding: "12px 18px",
-                background: cardBg,
-                borderTop: `1px solid ${border}`,
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 10,
-              }}
-            >
+                }
+                style={{ display: "block", marginTop: 6, fontSize: 15, color: text }}
+              />
+            </label>
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
               <button
                 type="button"
                 onClick={() => setState((s) => ({ ...s, showNewAveModal: false }))}
-                style={{
-                  padding: "9px 14px",
-                  borderRadius: 10,
-                  border: `1px solid ${border}`,
-                  background: bg,
-                  color: text,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  fontSize: 13,
-                }}
+                style={{ flex: 1, padding: 11, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: muted, fontSize: 15, fontWeight: 600, cursor: "pointer" }}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                style={{
-                  padding: "9px 16px",
-                  borderRadius: 10,
-                  border: "none",
-                  background: "#2563eb",
-                  color: "#ffffff",
-                  fontWeight: 800,
-                  cursor: "pointer",
-                  fontSize: 13,
-                }}
+                style={{ flex: 1, padding: 11, borderRadius: 10, border: "none", background: UI_THEME.brandPrimary, color: text, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
               >
-                Guardar ave
+                Guardar Ave
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {state.showPeleaModal && canEdit && activeAve && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
-          <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>Registrar pelea — #{activeAve.placa}</div>
-            <select value={newPelea.resultado} onChange={(e) => setNewPelea((p) => ({ ...p, resultado: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+      {/* MODAL NUEVA PELEA */}
+      {state.showPeleaModal && activeAve && (
+        <div
+          onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.75)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+            zIndex: 40,
+          }}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleAddPelea}
+            style={{
+              width: "100%",
+              maxWidth: 460,
+              background: cardBg,
+              border: `1px solid ${border}`,
+              borderRadius: 12,
+              padding: 18,
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
+            <div style={{ ...TABULAR_STYLE, fontSize: 18, fontWeight: 700, color: UI_THEME.accentGold }}>
+              Nueva Pelea · Placa #{activeAve.placa}
+            </div>
+            <select
+              value={newPelea.resultado}
+              onChange={(e) => setNewPelea((v) => ({ ...v, resultado: e.target.value }))}
+              style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+            >
               <option value="Ganó">Ganó</option>
               <option value="Perdió">Perdió</option>
               <option value="Tabla">Tabla</option>
               <option value="Nula">Nula</option>
             </select>
-            <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer" }}>
+            <input
+              type="text"
+              placeholder="Oponente / Traba rival"
+              value={newPelea.oponente}
+              onChange={(e) => setNewPelea((v) => ({ ...v, oponente: e.target.value }))}
+              style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+            />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <input
-                type="checkbox"
-                checked={Boolean(newPelea.incluirMonto)}
-                onChange={(e) =>
-                  setNewPelea((p) => ({
-                    ...p,
-                    incluirMonto: e.target.checked,
-                    apuesta: e.target.checked ? p.apuesta : "",
-                  }))
-                }
+                type="text"
+                placeholder="Tiempo (ej. 4m 15s)"
+                value={newPelea.tiempo}
+                onChange={(e) => setNewPelea((v) => ({ ...v, tiempo: e.target.value }))}
+                style={{ ...TABULAR_STYLE, padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
               />
-              <span>Incluir monto / apuesta en esta pelea</span>
-            </label>
-            {newPelea.incluirMonto && (
               <input
-                placeholder="Monto / Apuesta (ej. $1,000)"
+                type="text"
+                placeholder="Apuesta (ej. $1,500)"
                 value={newPelea.apuesta}
-                onChange={(e) => setNewPelea((p) => ({ ...p, apuesta: e.target.value }))}
-                style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                onChange={(e) => setNewPelea((v) => ({ ...v, apuesta: e.target.value }))}
+                style={{ ...TABULAR_STYLE, padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
               />
-            )}
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
-              <button type="button" onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))} style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer" }}>
+            </div>
+            <input
+              type="text"
+              placeholder="Torneo / Coliseo"
+              value={newPelea.torneo}
+              onChange={(e) => setNewPelea((v) => ({ ...v, torneo: e.target.value }))}
+              style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+            />
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, showPeleaModal: false }))}
+                style={{ flex: 1, padding: 11, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: muted, fontSize: 15, fontWeight: 600, cursor: "pointer" }}
+              >
                 Cancelar
               </button>
-              <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-                Guardar pelea
+              <button
+                type="submit"
+                style={{ flex: 1, padding: 11, borderRadius: 10, border: "none", background: UI_THEME.brandPrimary, color: text, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+              >
+                Guardar Pelea
               </button>
             </div>
           </form>
         </div>
       )}
 
-      <nav
-        style={{
-          position: "fixed",
-          bottom: 10,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "min(740px, calc(100% - 20px))",
-          background: isDark ? "rgba(30, 41, 59, 0.92)" : "rgba(255, 255, 255, 0.94)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          border: `1px solid ${border}`,
-          borderRadius: 18,
-          boxShadow: isDark
-            ? "0 10px 30px rgba(0, 0, 0, 0.45)"
-            : "0 10px 25px rgba(15, 23, 42, 0.12)",
-          padding: 5,
-          display: "grid",
-          gridTemplateColumns: "repeat(6, 1fr)",
-          gap: 4,
-          zIndex: 25,
-        }}
-      >
-        {[
-          { id: "inicio", label: "Inicio" },
-          { id: "inventario", label: "Inventario" },
-          { id: "ficha", label: "Ficha" },
-          { id: "cruces", label: "Cruces" },
-          { id: "coliseo", label: "Coliseo" },
-          { id: "equipo", label: "Equipo" },
-        ].map((item) => {
-          const active = state.tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setState((s) => ({ ...s, tab: item.id }))}
-              style={{
-                padding: "9px 4px",
-                borderRadius: 13,
-                border: active ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid transparent",
-                background: active
-                  ? isDark
-                    ? "rgba(37, 99, 235, 0.22)"
-                    : "rgba(37, 99, 235, 0.12)"
-                  : "transparent",
-                color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
-                fontWeight: active ? 800 : 600,
-                fontSize: 11.5,
-                letterSpacing: "0.01em",
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-                transition: "all 0.18s ease",
-              }}
-            >
-              <span>{item.label}</span>
-              <span
-                style={{
-                  width: active ? 18 : 5,
-                  height: 3,
-                  borderRadius: 999,
-                  background: active ? (isDark ? "#60a5fa" : "#2563eb") : "transparent",
-                  transition: "all 0.18s ease",
-                }}
+      {/* MODAL CUIDO Y PESO */}
+      {state.showCuidoModal && activeAve && (
+        <div
+          onClick={() => setState((s) => ({ ...s, showCuidoModal: false }))}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.75)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+            zIndex: 40,
+          }}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleAddCuidoYPeso}
+            style={{
+              width: "100%",
+              maxWidth: 460,
+              background: cardBg,
+              border: `1px solid ${border}`,
+              borderRadius: 12,
+              padding: 18,
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
+            <div style={{ ...TABULAR_STYLE, fontSize: 18, fontWeight: 700, color: UI_THEME.accentGold }}>
+              Cuido y Peso · Placa #{activeAve.placa}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+              <input
+                type="number"
+                placeholder="Lb"
+                value={newCuido.lb}
+                onChange={(e) => setNewCuido((v) => ({ ...v, lb: e.target.value }))}
+                style={{ ...TABULAR_STYLE, padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
               />
-            </button>
-          );
-        })}
-      </nav>
+              <input
+                type="number"
+                placeholder="Oz"
+                value={newCuido.oz}
+                onChange={(e) => setNewCuido((v) => ({ ...v, oz: e.target.value }))}
+                style={{ ...TABULAR_STYLE, padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+              />
+              <input
+                type="number"
+                placeholder="Dec"
+                value={newCuido.dec}
+                onChange={(e) => setNewCuido((v) => ({ ...v, dec: e.target.value }))}
+                style={{ ...TABULAR_STYLE, padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Detalle de cuido, tope o medicamento"
+              value={newCuido.detalle}
+              onChange={(e) => setNewCuido((v) => ({ ...v, detalle: e.target.value }))}
+              style={{ padding: 10, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 15 }}
+            />
+            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, showCuidoModal: false }))}
+                style={{ flex: 1, padding: 11, borderRadius: 10, border: `1px solid ${border}`, background: bg, color: muted, fontSize: 15, fontWeight: 600, cursor: "pointer" }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                style={{ flex: 1, padding: 11, borderRadius: 10, border: "none", background: UI_THEME.brandPrimary, color: text, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+              >
+                Guardar Control
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* TOAST */}
+      {toast && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 80,
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: cardBg,
+            color: text,
+            border: `1px solid ${UI_THEME.accentGold}`,
+            padding: "10px 16px",
+            borderRadius: 12,
+            fontSize: 15,
+            fontWeight: 600,
+            zIndex: 50,
+          }}
+        >
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
