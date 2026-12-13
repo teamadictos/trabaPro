@@ -402,6 +402,284 @@ function calculateConsanguinidad(ave, avesMap) {
   return { pct: Number(total.toFixed(2)), commonAncestors };
 }
 
+function getSiblingsAndChildren(targetAve, allAves = []) {
+  if (!targetAve) return { fullSiblings: [], halfSiblings: [], children: [] };
+  const fullSiblings = [];
+  const halfSiblings = [];
+  const children = [];
+
+  for (const candidate of allAves) {
+    if (candidate.id === targetAve.id) continue;
+
+    if (candidate.padreId === targetAve.id || candidate.madreId === targetAve.id) {
+      children.push(candidate);
+    }
+
+    const sameSire = Boolean(targetAve.padreId && candidate.padreId && candidate.padreId === targetAve.padreId);
+    const sameDam = Boolean(targetAve.madreId && candidate.madreId && candidate.madreId === targetAve.madreId);
+
+    if (sameSire && sameDam) {
+      fullSiblings.push(candidate);
+    } else if (sameSire || sameDam) {
+      halfSiblings.push(candidate);
+    }
+  }
+
+  return { fullSiblings, halfSiblings, children };
+}
+
+function PedigreeNodeCard({
+  roleLabel,
+  ave,
+  aveIdFallback,
+  avesMap,
+  isCenter = false,
+  isCommonAncestor = false,
+  border,
+  cardBg,
+  bg,
+  text,
+  muted,
+  onFocusAve,
+  onOpenFicha,
+}) {
+  const resolvedAve = ave || (aveIdFallback ? avesMap.get(aveIdFallback) : null);
+  const rec = resolvedAve ? getRecordSummary(resolvedAve.peleas) : null;
+  const isFemaleRole =
+    roleLabel.toLowerCase().includes("madre") || roleLabel.toLowerCase().includes("abuela");
+  const imgSrc = resolvedAve
+    ? getBirdImageSrc(resolvedAve)
+    : makeBirdSvgDataUrl("Gallino", isFemaleRole ? "Gallina" : "Gallo");
+
+  return (
+    <div
+      onClick={() => resolvedAve && onFocusAve?.(resolvedAve.id)}
+      style={{
+        background: isCenter ? "rgba(37, 99, 235, 0.12)" : cardBg,
+        border: isCommonAncestor
+          ? "1.5px solid #f59e0b"
+          : isCenter
+          ? "1.5px solid #3b82f6"
+          : `1px solid ${border}`,
+        borderRadius: 12,
+        padding: 10,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+        cursor: resolvedAve ? "pointer" : "default",
+        minWidth: 0,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+        <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", color: isCenter ? "#60a5fa" : muted }}>
+          {roleLabel}
+        </span>
+        {isCommonAncestor && (
+          <span style={{ fontSize: 10, fontWeight: 800, padding: "1px 6px", borderRadius: 999, background: "#f59e0b", color: "#0f172a" }}>
+            Linaje común
+          </span>
+        )}
+      </div>
+
+      {resolvedAve ? (
+        <>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <img
+              src={imgSrc}
+              alt={resolvedAve.nombre}
+              onError={(e) => {
+                e.currentTarget.src = makeBirdSvgDataUrl(resolvedAve.plumaje, resolvedAve.sexo);
+              }}
+              style={{ width: 38, height: 38, borderRadius: 9, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                #{resolvedAve.placa} · {resolvedAve.nombre}
+              </div>
+              <div style={{ fontSize: 11, color: muted }}>
+                {resolvedAve.plumaje} · {rec ? rec.textoCorto : "0V-0D-0T"}
+              </div>
+            </div>
+          </div>
+
+          {!isCenter && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenFicha?.(resolvedAve.id);
+              }}
+              style={{
+                marginTop: 2,
+                padding: "5px 8px",
+                borderRadius: 7,
+                border: `1px solid ${border}`,
+                background: bg,
+                color: text,
+                fontSize: 11,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              Ver ficha
+            </button>
+          )}
+        </>
+      ) : (
+        <div style={{ padding: "10px 4px", fontSize: 12, color: muted, textAlign: "center" }}>
+          {aveIdFallback ? `Ancestro #${aveIdFallback} (externo)` : "Sin registro"}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ArbolGenealogicoInteractivo({
+  rootAve,
+  aves,
+  avesMap,
+  consanguinidad,
+  border,
+  cardBg,
+  bg,
+  text,
+  muted,
+  onSelectFicha,
+}) {
+  const [focusedId, setFocusedId] = useState(rootAve?.id || "");
+  const [compareTargetId, setCompareTargetId] = useState("");
+
+  useEffect(() => {
+    setFocusedId(rootAve?.id || "");
+  }, [rootAve?.id]);
+
+  const currentAve = avesMap.get(focusedId) || rootAve;
+  if (!currentAve) return null;
+
+  const padre = currentAve.padreId ? avesMap.get(currentAve.padreId) : null;
+  const madre = currentAve.madreId ? avesMap.get(currentAve.madreId) : null;
+
+  const abueloPaterno = padre?.padreId ? avesMap.get(padre.padreId) : null;
+  const abuelaPaterna = padre?.madreId ? avesMap.get(padre.madreId) : null;
+  const abueloMaterno = madre?.padreId ? avesMap.get(madre.padreId) : null;
+  const abuelaMaterna = madre?.madreId ? avesMap.get(madre.madreId) : null;
+
+  const currentCons =
+    currentAve.id === rootAve?.id
+      ? consanguinidad
+      : calculateConsanguinidad(currentAve, avesMap);
+
+  const commonIds = new Set((currentCons?.commonAncestors || []).map((a) => a.id));
+  const { fullSiblings, halfSiblings, children } = getSiblingsAndChildren(currentAve, aves);
+
+  const compareAve = compareTargetId ? avesMap.get(compareTargetId) : null;
+  const compareCons = compareAve
+    ? calculateConsanguinidad({ id: "cmp", padreId: currentAve.id, madreId: compareAve.id }, avesMap)
+    : null;
+
+  return (
+    <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <div>
+          <div style={{ fontWeight: 800, fontSize: 16 }}>Árbol Genealógico y Parentesco</div>
+          <div style={{ fontSize: 12, color: muted }}>
+            Toca cualquier ancestro para centrar el linaje · Consanguinidad: <strong>{currentCons?.pct ?? 0}%</strong>
+          </div>
+        </div>
+        {currentAve.id !== rootAve?.id && (
+          <button
+            type="button"
+            onClick={() => setFocusedId(rootAve.id)}
+            style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+          >
+            Volver a #{rootAve.placa}
+          </button>
+        )}
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+        <PedigreeNodeCard roleLabel="Abuelo Paterno" ave={abueloPaterno} aveIdFallback={padre?.padreId} avesMap={avesMap} isCommonAncestor={commonIds.has(padre?.padreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+        <PedigreeNodeCard roleLabel="Abuela Paterna" ave={abuelaPaterna} aveIdFallback={padre?.madreId} avesMap={avesMap} isCommonAncestor={commonIds.has(padre?.madreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+        <PedigreeNodeCard roleLabel="Abuelo Materno" ave={abueloMaterno} aveIdFallback={madre?.padreId} avesMap={avesMap} isCommonAncestor={commonIds.has(madre?.padreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+        <PedigreeNodeCard roleLabel="Abuela Materna" ave={abuelaMaterna} aveIdFallback={madre?.madreId} avesMap={avesMap} isCommonAncestor={commonIds.has(madre?.madreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
+        <PedigreeNodeCard roleLabel="Padre" ave={padre} aveIdFallback={currentAve.padreId} avesMap={avesMap} isCommonAncestor={commonIds.has(currentAve.padreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+        <PedigreeNodeCard roleLabel="Madre" ave={madre} aveIdFallback={currentAve.madreId} avesMap={avesMap} isCommonAncestor={commonIds.has(currentAve.madreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+      </div>
+
+      <PedigreeNodeCard roleLabel="Ave Seleccionada" ave={currentAve} avesMap={avesMap} isCenter border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onOpenFicha={onSelectFicha} />
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+        <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
+          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Hermanos ({fullSiblings.length + halfSiblings.length})</div>
+          {fullSiblings.length === 0 && halfSiblings.length === 0 ? (
+            <div style={{ fontSize: 12, color: muted }}>Sin hermanos registrados en el plantel.</div>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {fullSiblings.map((h) => (
+                <button key={h.id} type="button" onClick={() => onSelectFicha(h.id)} style={{ padding: "5px 9px", borderRadius: 8, border: "1px solid #3b82f6", background: cardBg, color: text, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                  #{h.placa} {h.nombre} (Entero)
+                </button>
+              ))}
+              {halfSiblings.map((h) => (
+                <button key={h.id} type="button" onClick={() => onSelectFicha(h.id)} style={{ padding: "5px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                  #{h.placa} {h.nombre} (Medio)
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
+          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Descendencia / Hijos ({children.length})</div>
+          {children.length === 0 ? (
+            <div style={{ fontSize: 12, color: muted }}>Sin crías registradas aún.</div>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {children.map((c) => (
+                <button key={c.id} type="button" onClick={() => onSelectFicha(c.id)} style={{ padding: "5px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                  #{c.placa} {c.nombre}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}`, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+        <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span>Comparar parentesco con:</span>
+          <select
+            value={compareTargetId}
+            onChange={(e) => setCompareTargetId(e.target.value)}
+            style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12 }}
+          >
+            <option value="">Seleccionar ave...</option>
+            {aves
+              .filter((a) => a.id !== currentAve.id)
+              .map((a) => (
+                <option key={a.id} value={a.id}>
+                  #{a.placa} · {a.nombre} ({a.sexo})
+                </option>
+              ))}
+          </select>
+        </label>
+
+        {compareAve && compareCons && (
+          <div style={{ fontSize: 12 }}>
+            Cruce hipotético con <strong>#{compareAve.placa}</strong>: consanguinidad <strong>{compareCons.pct}%</strong>
+            {compareCons.commonAncestors.length > 0 && (
+              <span> · Ancestros en común: <strong>{compareCons.commonAncestors.map((x) => `#${x.id}`).join(", ")}</strong></span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function TrabaPro() {
   const [state, setState] = useState(() => {
     const cleanDefault = {
@@ -562,7 +840,6 @@ export default function TrabaPro() {
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
 
-  // Métricas ejecutivas para la Pantalla de Bienvenida y Reporte de Gallos
   const dashboardReport = useMemo(() => {
     const totalAves = state.aves.length;
     const machos = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo");
@@ -571,7 +848,6 @@ export default function TrabaPro() {
     const reproductores = state.aves.filter((a) => a.estado === "Reproductor" || a.estado === "Cría");
 
     let v = 0, d = 0, t = 0, n = 0, totalMontos = 0;
-    const allPeleas = [];
     const alertasPeso = [];
 
     for (const ave of state.aves) {
@@ -589,7 +865,6 @@ export default function TrabaPro() {
       }
 
       for (const p of ave.peleas || []) {
-        allPeleas.push({ ...p, ave });
         totalMontos += parseMontoNumber(p.apuesta);
         if (p.resultado === "Ganó") v += 1;
         else if (p.resultado === "Perdió") d += 1;
@@ -600,7 +875,6 @@ export default function TrabaPro() {
 
     const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
 
-    // Agrupación por estado
     const estadoCountsMap = {};
     for (const ave of state.aves) {
       const key = ave.estado || "Activo";
@@ -614,7 +888,6 @@ export default function TrabaPro() {
       }))
       .sort((a, b) => b.count - a.count);
 
-    // Agrupación por galpón
     const galponCountsMap = {};
     for (const ave of state.aves) {
       const key = ave.galpon || "Sin galpón";
@@ -628,7 +901,6 @@ export default function TrabaPro() {
       }))
       .sort((a, b) => a.galpon.localeCompare(b.galpon));
 
-    // Top gallos por victorias y promedio
     const topGallos = [...machos]
       .map((ave) => ({
         ave,
@@ -654,7 +926,6 @@ export default function TrabaPro() {
       porGalpon,
       alertasPeso,
       topGallos,
-      ultimasPeleas: allPeleas.slice(0, 4),
     };
   }, [state.aves]);
 
@@ -1025,7 +1296,6 @@ export default function TrabaPro() {
 
   return (
     <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 84 }}>
-      {/* Barra superior persistente con Nombre de la Traba + Usuario Logueado */}
       <header
         style={{
           position: "sticky",
@@ -1043,7 +1313,6 @@ export default function TrabaPro() {
           flexWrap: "wrap",
         }}
       >
-        {/* Identidad de la Traba */}
         <div
           onClick={() => setState((s) => ({ ...s, tab: "inicio" }))}
           style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
@@ -1085,7 +1354,6 @@ export default function TrabaPro() {
           </div>
         </div>
 
-        {/* Usuario Logueado + Controles de Estado */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <div
             onClick={() => {
@@ -1157,10 +1425,8 @@ export default function TrabaPro() {
       </header>
 
       <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
-        {/* PANTALLA DE BIENVENIDA Y REPORTE DE GALLOS */}
         {state.tab === "inicio" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Banner Hero de Bienvenida: Nombre de la Traba + Usuario Logueado */}
             <section
               style={{
                 background: isDark
@@ -1224,7 +1490,6 @@ export default function TrabaPro() {
                   </div>
                 </div>
 
-                {/* Tarjeta compacta del usuario logueado al lado */}
                 <div
                   style={{
                     background: cardBg,
@@ -1332,7 +1597,6 @@ export default function TrabaPro() {
                 </form>
               )}
 
-              {/* Acciones rápidas principales */}
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {canEdit && (
                   <button
@@ -1401,7 +1665,6 @@ export default function TrabaPro() {
               </div>
             </section>
 
-            {/* KPIs del Reporte de Gallos */}
             <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
                 <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Plantel Total</div>
@@ -1462,7 +1725,6 @@ export default function TrabaPro() {
               </div>
             </section>
 
-            {/* Distribución por Estado y por Galpón */}
             <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
                 <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Reporte por Estado del Ave</div>
@@ -1548,7 +1810,6 @@ export default function TrabaPro() {
               </div>
             </section>
 
-            {/* Alertas de Cuido (si existen) */}
             {dashboardReport.alertasPeso.length > 0 && (
               <section style={{ background: cardBg, border: "1px solid rgba(220, 38, 38, 0.5)", borderRadius: 14, padding: 16 }}>
                 <div style={{ fontWeight: 800, fontSize: 15, color: "#ef4444", marginBottom: 8 }}>
@@ -1584,7 +1845,6 @@ export default function TrabaPro() {
               </section>
             )}
 
-            {/* Reporte Individual de Gallos Destacados */}
             <section style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
                 <div>
@@ -2041,6 +2301,19 @@ export default function TrabaPro() {
                 </div>
               </div>
             </div>
+
+            <ArbolGenealogicoInteractivo
+              rootAve={activeAve}
+              aves={state.aves}
+              avesMap={avesMap}
+              consanguinidad={activeCons}
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+              onSelectFicha={(id) => setState((s) => ({ ...s, activeAveId: id, tab: "ficha" }))}
+            />
 
             <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
@@ -3089,7 +3362,6 @@ export default function TrabaPro() {
         </div>
       )}
 
-      {/* Barra de navegación inferior con Inicio + Ficha + Inventario + Cruces + Coliseo + Equipo */}
       <nav
         style={{
           position: "fixed",
