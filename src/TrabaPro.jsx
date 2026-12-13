@@ -2744,42 +2744,100 @@ export default function App() {
         )}
       </main>
 
-      {/* BOTÓN DE ACCIÓN INFERIOR EN ROJO CARMESÍ */}
-      {canEdit && (
-        <div
+      {/* FOOTER FIJO CON ACCIONES RÁPIDAS */}
+      <footer
+        style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          padding: "10px 14px 14px",
+          background: "rgba(18, 18, 18, 0.96)",
+          borderTop: `1px solid ${border}`,
+          display: "flex",
+          gap: 8,
+          justifyContent: "space-between",
+          alignItems: "center",
+          zIndex: 25,
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setState((s) => ({ ...s, tab: "inicio" }))}
           style={{
-            position: "fixed",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            padding: "12px 16px 16px",
-            background: "rgba(18, 18, 18, 0.95)",
-            borderTop: `1px solid ${border}`,
-            display: "flex",
-            justifyContent: "center",
-            zIndex: 25,
+            flex: 1,
+            minHeight: 46,
+            borderRadius: 12,
+            border: `1px solid ${state.tab === "inicio" ? UI_THEME.accentGold : border}`,
+            background: state.tab === "inicio" ? cardBg : bg,
+            color: state.tab === "inicio" ? UI_THEME.accentGold : text,
+            fontSize: 15,
+            fontWeight: 600,
+            cursor: "pointer",
           }}
         >
+          Inicio
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setState((s) => ({ ...s, tab: "plantel" }))}
+          style={{
+            flex: 1,
+            minHeight: 46,
+            borderRadius: 12,
+            border: `1px solid ${state.tab === "plantel" ? UI_THEME.accentGold : border}`,
+            background: state.tab === "plantel" ? cardBg : bg,
+            color: state.tab === "plantel" ? UI_THEME.accentGold : text,
+            fontSize: 15,
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
+          Plantel
+        </button>
+
+        {canEdit && (
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, showCuidoModal: true }))}
+            style={{
+              flex: 1,
+              minHeight: 46,
+              borderRadius: 12,
+              border: `1px solid ${border}`,
+              background: cardBg,
+              color: text,
+              fontSize: 15,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Cuido/Peso
+          </button>
+        )}
+
+        {canEdit && (
           <button
             type="button"
             onClick={() => setState((s) => ({ ...s, showPeleaModal: true }))}
             style={{
-              width: "100%",
-              maxWidth: 520,
-              minHeight: 52,
+              ...TABULAR_STYLE,
+              flex: 1.4,
+              minHeight: 46,
               borderRadius: 12,
               border: "none",
               background: UI_THEME.brandPrimary,
               color: UI_THEME.textPrimary,
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 700,
               cursor: "pointer",
             }}
           >
-            + Registrar Nueva Pelea · #{activeAve?.placa || ""}
+            + Pelea #{activeAve?.placa || ""}
           </button>
-        </div>
-      )}
+        )}
+      </footer>
 
       {/* MODAL NUEVA AVE */}
       {state.showNewAveModal && (
