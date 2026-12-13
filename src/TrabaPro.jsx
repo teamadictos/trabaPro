@@ -62,10 +62,12 @@ function compressImageFile(file, callback) {
 
 const INITIAL_DATA = {
   online: true,
+  trabaNombre: "Traba La Fortaleza",
+  usuarioNombre: "Joel Reyes",
   role: "administrador",
   accessCodeInput: "",
   activeRoleLabel: "Administrador (Dueño)",
-  tab: "inventario",
+  tab: "inicio",
   theme: "dark",
   search: "",
   keypadOpen: false,
@@ -318,7 +320,6 @@ function parseMontoNumber(val) {
   if (!val) return 0;
   const cleaned = String(val).replace(/[^0-9.,-]/g, "").trim();
   if (!cleaned) return 0;
-  // Handle comma/dot separators cleanly
   if (cleaned.includes(",") && cleaned.includes(".")) {
     const lastComma = cleaned.lastIndexOf(",");
     const lastDot = cleaned.lastIndexOf(".");
@@ -405,7 +406,7 @@ export default function TrabaPro() {
   const [state, setState] = useState(() => {
     const cleanDefault = {
       ...INITIAL_DATA,
-      tab: "inventario",
+      tab: "inicio",
       search: "",
       keypadOpen: false,
       sexoFilter: "TODOS",
@@ -421,13 +422,25 @@ export default function TrabaPro() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        return { ...cleanDefault, ...parsed, ...cleanDefault };
+        return {
+          ...cleanDefault,
+          ...parsed,
+          trabaNombre: parsed.trabaNombre || cleanDefault.trabaNombre,
+          usuarioNombre: parsed.usuarioNombre || cleanDefault.usuarioNombre,
+          tab: "inicio",
+        };
       }
     } catch {}
     return cleanDefault;
   });
 
   const [logoError, setLogoError] = useState(false);
+  const [editingIdentity, setEditingIdentity] = useState(false);
+  const [identityDraft, setIdentityDraft] = useState({
+    trabaNombre: "",
+    usuarioNombre: "",
+  });
+  const [showMontosDashboard, setShowMontosDashboard] = useState(true);
 
   const [newAve, setNewAve] = useState({
     placa: "",
@@ -467,7 +480,7 @@ export default function TrabaPro() {
     tiempo: "4m 00s",
     incluirMonto: false,
     apuesta: "",
-    fecha: "11 Dic 2026",
+    fecha: "13 Dic 2026",
     video: "",
     notas: "",
   });
@@ -549,6 +562,102 @@ export default function TrabaPro() {
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
 
+  // Métricas ejecutivas para la Pantalla de Bienvenida y Reporte de Gallos
+  const dashboardReport = useMemo(() => {
+    const totalAves = state.aves.length;
+    const machos = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo");
+    const hembras = state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla");
+    const enCuido = state.aves.filter((a) => a.estado === "Cuido");
+    const reproductores = state.aves.filter((a) => a.estado === "Reproductor" || a.estado === "Cría");
+
+    let v = 0, d = 0, t = 0, n = 0, totalMontos = 0;
+    const allPeleas = [];
+    const alertasPeso = [];
+
+    for (const ave of state.aves) {
+      if (ave.pesos && ave.pesos.length >= 2) {
+        const prevP = ave.pesos[ave.pesos.length - 2];
+        const currP = ave.pesos[ave.pesos.length - 1];
+        const diff = totalOz(currP) - totalOz(prevP);
+        if (Math.abs(diff) >= 1) {
+          alertasPeso.push({
+            ave,
+            diffOz: diff,
+            ultimoPeso: formatPeso(currP),
+          });
+        }
+      }
+
+      for (const p of ave.peleas || []) {
+        allPeleas.push({ ...p, ave });
+        totalMontos += parseMontoNumber(p.apuesta);
+        if (p.resultado === "Ganó") v += 1;
+        else if (p.resultado === "Perdió") d += 1;
+        else if (p.resultado === "Tabla") t += 1;
+        else if (p.resultado === "Nula") n += 1;
+      }
+    }
+
+    const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
+
+    // Agrupación por estado
+    const estadoCountsMap = {};
+    for (const ave of state.aves) {
+      const key = ave.estado || "Activo";
+      estadoCountsMap[key] = (estadoCountsMap[key] || 0) + 1;
+    }
+    const porEstado = Object.entries(estadoCountsMap)
+      .map(([estado, count]) => ({
+        estado,
+        count,
+        pct: totalAves > 0 ? Math.round((count / totalAves) * 100) : 0,
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    // Agrupación por galpón
+    const galponCountsMap = {};
+    for (const ave of state.aves) {
+      const key = ave.galpon || "Sin galpón";
+      galponCountsMap[key] = (galponCountsMap[key] || 0) + 1;
+    }
+    const porGalpon = Object.entries(galponCountsMap)
+      .map(([galpon, count]) => ({
+        galpon,
+        count,
+        pct: totalAves > 0 ? Math.round((count / totalAves) * 100) : 0,
+      }))
+      .sort((a, b) => a.galpon.localeCompare(b.galpon));
+
+    // Top gallos por victorias y promedio
+    const topGallos = [...machos]
+      .map((ave) => ({
+        ave,
+        rec: getRecordSummary(ave.peleas),
+        ultimoPeso: ave.pesos?.[ave.pesos.length - 1] || null,
+      }))
+      .sort((a, b) => b.rec.v - a.rec.v || b.rec.promedio - a.rec.promedio)
+      .slice(0, 4);
+
+    return {
+      totalAves,
+      machosCount: machos.length,
+      hembrasCount: hembras.length,
+      enCuidoCount: enCuido.length,
+      reproductoresCount: reproductores.length,
+      v,
+      d,
+      t,
+      n,
+      promedio,
+      totalMontos,
+      porEstado,
+      porGalpon,
+      alertasPeso,
+      topGallos,
+      ultimasPeleas: allPeleas.slice(0, 4),
+    };
+  }, [state.aves]);
+
   const filteredAves = useMemo(() => {
     const q = state.search.trim().toLowerCase();
     return state.aves.filter((ave) => {
@@ -626,14 +735,42 @@ export default function TrabaPro() {
     e.preventDefault();
     const clean = state.accessCodeInput.replace(/\D/g, "");
     if (clean === "482910") {
-      setState((s) => ({ ...s, role: "cuido", activeRoleLabel: "Cuido (Código 482910)" }));
+      setState((s) => ({
+        ...s,
+        role: "cuido",
+        usuarioNombre: s.usuarioNombre || "Carlos (Cuido)",
+        activeRoleLabel: "Cuido (Código 482910)",
+      }));
     } else if (clean === "915004") {
-      setState((s) => ({ ...s, role: "lectura", activeRoleLabel: "Solo lectura (Código 915004)" }));
+      setState((s) => ({
+        ...s,
+        role: "lectura",
+        usuarioNombre: s.usuarioNombre || "Invitado",
+        activeRoleLabel: "Solo lectura (Código 915004)",
+      }));
     } else if (clean === "770123") {
-      setState((s) => ({ ...s, role: "personalizado", activeRoleLabel: "Personalizado (Código 770123)" }));
+      setState((s) => ({
+        ...s,
+        role: "personalizado",
+        activeRoleLabel: "Personalizado (Código 770123)",
+      }));
     } else {
-      setState((s) => ({ ...s, role: "administrador", activeRoleLabel: "Administrador (Código maestro)" }));
+      setState((s) => ({
+        ...s,
+        role: "administrador",
+        activeRoleLabel: "Administrador (Dueño)",
+      }));
     }
+  }
+
+  function handleSaveIdentity(e) {
+    e.preventDefault();
+    setState((s) => ({
+      ...s,
+      trabaNombre: identityDraft.trabaNombre.trim() || "TrabaPro",
+      usuarioNombre: identityDraft.usuarioNombre.trim() || "Usuario",
+    }));
+    setEditingIdentity(false);
   }
 
   function handlePhotoUpload(e) {
@@ -740,7 +877,7 @@ export default function TrabaPro() {
       trabajos: [],
       peleas: [],
       chat: newAve.notas.trim()
-        ? [{ autor: state.activeRoleLabel.split(" ")[0], hora: "Hoy", texto: newAve.notas.trim() }]
+        ? [{ autor: state.usuarioNombre || state.activeRoleLabel.split(" ")[0], hora: "Hoy", texto: newAve.notas.trim() }]
         : [],
     };
     setState((s) => ({
@@ -828,7 +965,7 @@ export default function TrabaPro() {
     e.preventDefault();
     if (!activeAve || !cuidoForm.chatMsg.trim()) return;
     const msg = {
-      autor: state.activeRoleLabel.split(" ")[0],
+      autor: state.usuarioNombre || state.activeRoleLabel.split(" ")[0],
       hora: "Ahora",
       texto: cuidoForm.chatMsg.trim(),
     };
@@ -845,7 +982,7 @@ export default function TrabaPro() {
     } catch {}
     setState({
       ...INITIAL_DATA,
-      tab: "inventario",
+      tab: "inicio",
       search: "",
       keypadOpen: false,
       sexoFilter: "TODOS",
@@ -866,6 +1003,13 @@ export default function TrabaPro() {
   const muted = isDark ? "#94a3b8" : "#475569";
   const border = isDark ? "#334155" : "#e2e8f0";
 
+  const userInitials = (state.usuarioNombre || "U")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
+
   const activeCons = activeAve ? calculateConsanguinidad(activeAve, avesMap) : { pct: 0, commonAncestors: [] };
   const activeRecord = activeAve ? getRecordSummary(activeAve.peleas) : { v: 0, d: 0, t: 0, n: 0, promedio: 0, textoCorto: "0V-0D-0T" };
 
@@ -880,32 +1024,116 @@ export default function TrabaPro() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 76 }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 20, background: cardBg, borderBottom: `1px solid ${border}`, padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 84 }}>
+      {/* Barra superior persistente con Nombre de la Traba + Usuario Logueado */}
+      <header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 20,
+          background: isDark ? "rgba(30, 41, 59, 0.94)" : "rgba(255, 255, 255, 0.95)",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+          borderBottom: `1px solid ${border}`,
+          padding: "10px 16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        {/* Identidad de la Traba */}
+        <div
+          onClick={() => setState((s) => ({ ...s, tab: "inicio" }))}
+          style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
+          title="Ir a la pantalla de bienvenida y reporte"
+        >
           {!logoError ? (
             <img
               src={LOGO_SRC}
-              alt="Logo TrabaPro"
+              alt="Logo de la Traba"
               onError={() => setLogoError(true)}
-              style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+              style={{ width: 40, height: 40, borderRadius: 11, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
             />
           ) : (
-            <div style={{ width: 38, height: 38, borderRadius: 10, background: "#2563eb", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 40, height: 40, borderRadius: 11, background: "linear-gradient(135deg, #2563eb, #1d4ed8)", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
               TP
             </div>
           )}
           <div>
-            <div style={{ fontWeight: 800, fontSize: 18, letterSpacing: "-0.02em" }}>TrabaPro</div>
-            <div style={{ fontSize: 12, color: muted }}>{state.activeRoleLabel}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontWeight: 900, fontSize: 17, letterSpacing: "-0.02em" }}>{state.trabaNombre}</span>
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 800,
+                  padding: "2px 7px",
+                  borderRadius: 999,
+                  background: isDark ? "rgba(37, 99, 235, 0.22)" : "#dbeafe",
+                  color: isDark ? "#60a5fa" : "#1d4ed8",
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
+                }}
+              >
+                TrabaPro
+              </span>
+            </div>
+            <div style={{ fontSize: 12, color: muted }}>
+              {dashboardReport.totalAves} aves · Promedio {dashboardReport.promedio}
+            </div>
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {/* Usuario Logueado + Controles de Estado */}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <div
+            onClick={() => {
+              setIdentityDraft({
+                trabaNombre: state.trabaNombre,
+                usuarioNombre: state.usuarioNombre,
+              });
+              setEditingIdentity(true);
+              setState((s) => ({ ...s, tab: "inicio" }));
+            }}
+            title="Toca para editar el nombre de la traba o del usuario"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              padding: "5px 10px 5px 6px",
+              borderRadius: 999,
+              border: `1px solid ${border}`,
+              background: bg,
+              cursor: "pointer",
+            }}
+          >
+            <div
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: "50%",
+                background: "#2563eb",
+                color: "#fff",
+                fontWeight: 800,
+                fontSize: 11,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {userInitials || "US"}
+            </div>
+            <div style={{ lineHeight: 1.2 }}>
+              <div style={{ fontSize: 12, fontWeight: 800 }}>{state.usuarioNombre}</div>
+              <div style={{ fontSize: 10, color: muted }}>{state.activeRoleLabel.split(" ")[0]}</div>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
-            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer", fontSize: 12 }}
+            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
           >
             {isDark ? "Claro" : "Oscuro"}
           </button>
@@ -917,18 +1145,512 @@ export default function TrabaPro() {
               borderRadius: 999,
               border: "none",
               cursor: "pointer",
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: 700,
               background: state.online ? "#16a34a" : "#d97706",
               color: "#ffffff",
             }}
           >
-            {state.online ? "Nube al día" : "Sin conexión"}
+            {state.online ? "En línea" : "Offline"}
           </button>
         </div>
       </header>
 
       <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
+        {/* PANTALLA DE BIENVENIDA Y REPORTE DE GALLOS */}
+        {state.tab === "inicio" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {/* Banner Hero de Bienvenida: Nombre de la Traba + Usuario Logueado */}
+            <section
+              style={{
+                background: isDark
+                  ? "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"
+                  : "linear-gradient(135deg, #ffffff 0%, #eff6ff 100%)",
+                border: `1px solid ${border}`,
+                borderRadius: 18,
+                padding: 18,
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+                boxShadow: isDark ? "0 12px 30px rgba(0,0,0,0.28)" : "0 8px 24px rgba(15,23,42,0.06)",
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  {!logoError ? (
+                    <img
+                      src={LOGO_SRC}
+                      alt={state.trabaNombre}
+                      onError={() => setLogoError(true)}
+                      style={{
+                        width: 62,
+                        height: 62,
+                        borderRadius: 16,
+                        objectFit: "cover",
+                        border: `1.5px solid ${border}`,
+                        background: bg,
+                        flexShrink: 0,
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: 62,
+                        height: 62,
+                        borderRadius: 16,
+                        background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+                        color: "#fff",
+                        fontWeight: 900,
+                        fontSize: 22,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      TP
+                    </div>
+                  )}
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      Panel Principal de la Gallera
+                    </div>
+                    <h1 style={{ margin: "2px 0 4px", fontSize: 24, fontWeight: 900, letterSpacing: "-0.02em" }}>
+                      {state.trabaNombre}
+                    </h1>
+                    <div style={{ fontSize: 13, color: muted }}>
+                      Bienvenido, <strong style={{ color: text }}>{state.usuarioNombre}</strong> · Rol activo: <strong>{state.activeRoleLabel}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tarjeta compacta del usuario logueado al lado */}
+                <div
+                  style={{
+                    background: cardBg,
+                    border: `1px solid ${border}`,
+                    borderRadius: 14,
+                    padding: "10px 14px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    minWidth: 220,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 12,
+                      background: isDark ? "rgba(37, 99, 235, 0.22)" : "#dbeafe",
+                      color: isDark ? "#60a5fa" : "#1d4ed8",
+                      fontWeight: 900,
+                      fontSize: 14,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {userInitials || "US"}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>Usuario conectado</div>
+                    <div style={{ fontSize: 14, fontWeight: 800 }}>{state.usuarioNombre}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIdentityDraft({
+                        trabaNombre: state.trabaNombre,
+                        usuarioNombre: state.usuarioNombre,
+                      });
+                      setEditingIdentity((v) => !v);
+                    }}
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: 8,
+                      border: `1px solid ${border}`,
+                      background: bg,
+                      color: text,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Editar
+                  </button>
+                </div>
+              </div>
+
+              {editingIdentity && (
+                <form
+                  onSubmit={handleSaveIdentity}
+                  style={{
+                    padding: 12,
+                    borderRadius: 12,
+                    background: cardBg,
+                    border: "1px solid #2563eb",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                    gap: 10,
+                    alignItems: "end",
+                  }}
+                >
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    NOMBRE DE LA TRABA
+                    <input
+                      value={identityDraft.trabaNombre}
+                      onChange={(e) => setIdentityDraft((p) => ({ ...p, trabaNombre: e.target.value }))}
+                      placeholder="Ej. Traba La Fortaleza"
+                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    />
+                  </label>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                    NOMBRE DEL USUARIO LOGUEADO
+                    <input
+                      value={identityDraft.usuarioNombre}
+                      onChange={(e) => setIdentityDraft((p) => ({ ...p, usuarioNombre: e.target.value }))}
+                      placeholder="Ej. Joel Reyes"
+                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    />
+                  </label>
+                  <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      onClick={() => setEditingIdentity(false)}
+                      style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}
+                    >
+                      Guardar nombres
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Acciones rápidas principales */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+                    style={{
+                      padding: "10px 15px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: "#2563eb",
+                      color: "#fff",
+                      fontWeight: 800,
+                      fontSize: 13,
+                      cursor: "pointer",
+                    }}
+                  >
+                    + Registrar Nueva Ave
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setState((s) => ({
+                      ...s,
+                      tab: "inventario",
+                      sexoFilter: "TODOS",
+                      estadoFilter: "TODOS",
+                      galponFilter: "TODOS",
+                    }))
+                  }
+                  style={{
+                    padding: "10px 15px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: cardBg,
+                    color: text,
+                    fontWeight: 700,
+                    fontSize: 13,
+                    cursor: "pointer",
+                  }}
+                >
+                  Ver Inventario Completo ({dashboardReport.totalAves})
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setState((s) => ({
+                      ...s,
+                      tab: "inventario",
+                      estadoFilter: "Cuido",
+                    }))
+                  }
+                  style={{
+                    padding: "10px 15px",
+                    borderRadius: 10,
+                    border: `1px solid ${border}`,
+                    background: cardBg,
+                    color: text,
+                    fontWeight: 700,
+                    fontSize: 13,
+                    cursor: "pointer",
+                  }}
+                >
+                  Gallos en Cuido ({dashboardReport.enCuidoCount})
+                </button>
+              </div>
+            </section>
+
+            {/* KPIs del Reporte de Gallos */}
+            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Plantel Total</div>
+                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0" }}>{dashboardReport.totalAves}</div>
+                <div style={{ fontSize: 12, color: muted }}>
+                  <strong>{dashboardReport.machosCount}</strong> machos · <strong>{dashboardReport.hembrasCount}</strong> hembras
+                </div>
+              </div>
+
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>En Cuido Activo</div>
+                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#3b82f6" }}>{dashboardReport.enCuidoCount}</div>
+                <div style={{ fontSize: 12, color: muted }}>
+                  {dashboardReport.alertasPeso.length > 0 ? (
+                    <span style={{ color: "#ef4444", fontWeight: 700 }}>
+                      {dashboardReport.alertasPeso.length} alerta(s) de peso (&ge;1 oz)
+                    </span>
+                  ) : (
+                    "Pesos estables sin alertas"
+                  )}
+                </div>
+              </div>
+
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Promedio Oficial</div>
+                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#16a34a" }}>{dashboardReport.promedio}</div>
+                <div style={{ fontSize: 12, color: muted }}>
+                  <strong>{dashboardReport.v}V</strong> · <strong>{dashboardReport.d}D</strong> · <strong>{dashboardReport.t}T</strong> · {dashboardReport.n}N
+                </div>
+              </div>
+
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Montos Registrados</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowMontosDashboard((v) => !v)}
+                    style={{
+                      padding: "2px 7px",
+                      borderRadius: 6,
+                      border: `1px solid ${border}`,
+                      background: bg,
+                      color: muted,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {showMontosDashboard ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
+                <div style={{ fontSize: 26, fontWeight: 900, margin: "4px 0" }}>
+                  {showMontosDashboard ? formatMoneyTotal(dashboardReport.totalMontos) : "••••••"}
+                </div>
+                <div style={{ fontSize: 12, color: muted }}>
+                  Cría / Reproductores: <strong>{dashboardReport.reproductoresCount}</strong>
+                </div>
+              </div>
+            </section>
+
+            {/* Distribución por Estado y por Galpón */}
+            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Reporte por Estado del Ave</div>
+                <div style={{ fontSize: 12, color: muted, marginBottom: 12 }}>Toca un estado para filtrar el inventario</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {dashboardReport.porEstado.map((item) => (
+                    <div
+                      key={item.estado}
+                      onClick={() =>
+                        setState((s) => ({
+                          ...s,
+                          tab: "inventario",
+                          estadoFilter: item.estado,
+                          galponFilter: "TODOS",
+                        }))
+                      }
+                      style={{ cursor: "pointer" }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+                        <strong>{item.estado}</strong>
+                        <span style={{ color: muted }}>
+                          {item.count} aves ({item.pct}%)
+                        </span>
+                      </div>
+                      <div style={{ height: 8, borderRadius: 999, background: bg, overflow: "hidden" }}>
+                        <div
+                          style={{
+                            width: `${Math.max(8, item.pct)}%`,
+                            height: "100%",
+                            borderRadius: 999,
+                            background:
+                              item.estado === "Cuido"
+                                ? "#2563eb"
+                                : item.estado === "Ganó"
+                                ? "#16a34a"
+                                : item.estado === "Descanso"
+                                ? "#d97706"
+                                : "#6366f1",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Ocupación por Galpón</div>
+                <div style={{ fontSize: 12, color: muted, marginBottom: 12 }}>Toca un galpón para ver sus aves asignadas</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {dashboardReport.porGalpon.map((item) => (
+                    <div
+                      key={item.galpon}
+                      onClick={() =>
+                        setState((s) => ({
+                          ...s,
+                          tab: "inventario",
+                          galponFilter: item.galpon,
+                          estadoFilter: "TODOS",
+                        }))
+                      }
+                      style={{ cursor: "pointer" }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+                        <strong>{item.galpon}</strong>
+                        <span style={{ color: muted }}>
+                          {item.count} aves ({item.pct}%)
+                        </span>
+                      </div>
+                      <div style={{ height: 8, borderRadius: 999, background: bg, overflow: "hidden" }}>
+                        <div
+                          style={{
+                            width: `${Math.max(8, item.pct)}%`,
+                            height: "100%",
+                            borderRadius: 999,
+                            background: "#0ea5e9",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Alertas de Cuido (si existen) */}
+            {dashboardReport.alertasPeso.length > 0 && (
+              <section style={{ background: cardBg, border: "1px solid rgba(220, 38, 38, 0.5)", borderRadius: 14, padding: 16 }}>
+                <div style={{ fontWeight: 800, fontSize: 15, color: "#ef4444", marginBottom: 8 }}>
+                  Alertas de Variación de Peso (&ge; 1 oz)
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 8 }}>
+                  {dashboardReport.alertasPeso.map(({ ave, diffOz, ultimoPeso }) => (
+                    <div
+                      key={ave.id}
+                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                      style={{
+                        padding: 10,
+                        borderRadius: 10,
+                        background: bg,
+                        border: `1px solid ${border}`,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        cursor: "pointer",
+                        fontSize: 13,
+                      }}
+                    >
+                      <div>
+                        <strong>#{ave.placa} · {ave.nombre}</strong>
+                        <div style={{ fontSize: 12, color: muted }}>Último: {ultimoPeso}</div>
+                      </div>
+                      <span style={{ padding: "3px 8px", borderRadius: 999, background: "#dc2626", color: "#fff", fontWeight: 800, fontSize: 11 }}>
+                        {diffOz > 0 ? `+${diffOz.toFixed(1)}` : diffOz.toFixed(1)} oz
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Reporte Individual de Gallos Destacados */}
+            <section style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 16 }}>Reporte de Nuestros Gallos</div>
+                  <div style={{ fontSize: 12, color: muted }}>Rendimiento, peso actual y estado de preparación</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setState((s) => ({ ...s, tab: "inventario", sexoFilter: "Gallo" }))}
+                  style={{
+                    padding: "7px 12px",
+                    borderRadius: 8,
+                    border: `1px solid ${border}`,
+                    background: bg,
+                    color: text,
+                    fontWeight: 700,
+                    fontSize: 12,
+                    cursor: "pointer",
+                  }}
+                >
+                  Ver todos los gallos
+                </button>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 10 }}>
+                {dashboardReport.topGallos.map(({ ave, rec, ultimoPeso }) => (
+                  <div
+                    key={ave.id}
+                    onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                    style={{
+                      padding: 12,
+                      borderRadius: 12,
+                      background: bg,
+                      border: `1px solid ${border}`,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <img
+                      src={getBirdImageSrc(ave)}
+                      alt={ave.nombre}
+                      onError={(e) => {
+                        e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                      }}
+                      style={{ width: 52, height: 52, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: cardBg, flexShrink: 0 }}
+                    />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, fontSize: 14 }}>
+                        #{ave.placa} · {ave.nombre}
+                      </div>
+                      <div style={{ fontSize: 12, color: muted }}>
+                        {ave.estado} · {ave.galpon}
+                      </div>
+                      <div style={{ fontSize: 12, marginTop: 3 }}>
+                        <strong>{rec.textoCorto}</strong> · Prom. <strong>{rec.promedio}</strong> · {formatPeso(ultimoPeso)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
         {state.tab === "inventario" && (
           <div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
@@ -985,6 +1707,7 @@ export default function TrabaPro() {
               </select>
               <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
                 <option value="TODOS">Estado: Todos</option>
+                <option value="Activo">Activo</option>
                 <option value="Cuido">Cuido</option>
                 <option value="Ganó">Ganó</option>
                 <option value="Descanso">Descanso</option>
@@ -1013,6 +1736,7 @@ export default function TrabaPro() {
               </select>
               <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
                 <option value="TODOS">Castador: Todos</option>
+                <option value="PROPIO">PROPIO</option>
                 <option value="Don Tomás">Don Tomás</option>
                 <option value="Reyes">Reyes</option>
               </select>
@@ -1249,6 +1973,7 @@ export default function TrabaPro() {
                         onChange={(e) => setEditAveForm((p) => ({ ...p, estado: e.target.value }))}
                         style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
                       >
+                        <option value="Activo">Activo</option>
                         <option value="Cuido">Cuido</option>
                         <option value="Ganó">Ganó</option>
                         <option value="Descanso">Descanso</option>
@@ -1573,7 +2298,7 @@ export default function TrabaPro() {
             <div style={{ fontSize: 13, color: muted, marginBottom: 14 }}>
               Fórmula: V &divide; (V + D) &times; 1000 · V: {globalStats.v} · D: {globalStats.d} · T: {globalStats.t} · Nulas: {globalStats.n}
             </div>
-            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
               <select value={state.torneoFilter} onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
                 <option value="TODOS">Torneo / Pool: Todos</option>
                 <option value="Copa Diciembre">Copa Diciembre</option>
@@ -1612,8 +2337,31 @@ export default function TrabaPro() {
         )}
 
         {state.tab === "equipo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ fontWeight: 800, fontSize: 18 }}>Equipo, Permisos y Respaldo</div>
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 18 }}>Identidad de la Traba, Equipo y Respaldo</div>
+              <div style={{ fontSize: 13, color: muted }}>Personaliza el nombre de tu traba, tu usuario activo y los permisos por código</div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
+              <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                NOMBRE DE LA TRABA
+                <input
+                  value={state.trabaNombre}
+                  onChange={(e) => setState((s) => ({ ...s, trabaNombre: e.target.value }))}
+                  style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                />
+              </label>
+              <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
+                USUARIO LOGUEADO
+                <input
+                  value={state.usuarioNombre}
+                  onChange={(e) => setState((s) => ({ ...s, usuarioNombre: e.target.value }))}
+                  style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+                />
+              </label>
+            </div>
+
             <div style={{ fontSize: 13, color: muted }}>
               Códigos de acceso rápido: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro código (Administrador)
             </div>
@@ -1665,7 +2413,6 @@ export default function TrabaPro() {
               overflow: "hidden",
             }}
           >
-            {/* Header fijo */}
             <div
               style={{
                 padding: "14px 18px",
@@ -1699,7 +2446,6 @@ export default function TrabaPro() {
               </button>
             </div>
 
-            {/* Cuerpo desplazable por bloques */}
             <div
               style={{
                 padding: 16,
@@ -1709,7 +2455,6 @@ export default function TrabaPro() {
                 gap: 14,
               }}
             >
-              {/* Bloque 1: Fotos + Identidad */}
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: "0.03em", textTransform: "uppercase", color: muted }}>
@@ -1752,7 +2497,6 @@ export default function TrabaPro() {
                   </div>
                 </div>
 
-                {/* Dropzone / Vista previa de foto */}
                 <div
                   style={{
                     border: `1.5px dashed ${border}`,
@@ -1768,7 +2512,7 @@ export default function TrabaPro() {
                     src={getBirdImageSrc({
                       fotoUrl: newAve.fotoUrl,
                       plumaje: newAve.plumaje,
-                      sexo: newAve.sexo === "Hembra" ? newAve.categoriaSexo : newAve.categoriaSexo,
+                      sexo: newAve.categoriaSexo,
                     })}
                     alt="Vista previa de ave"
                     onError={(e) => {
@@ -1804,7 +2548,6 @@ export default function TrabaPro() {
                   </div>
                 </div>
 
-                {/* Color de Placa + ID / Placa */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
                   <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
                     COLOR DE PLACA
@@ -1855,7 +2598,6 @@ export default function TrabaPro() {
                   </label>
                 </div>
 
-                {/* Sexo segmentado + Fecha Nac. */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, alignItems: "end" }}>
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: muted, marginBottom: 6 }}>SEXO</div>
@@ -1915,7 +2657,6 @@ export default function TrabaPro() {
                 </div>
               </div>
 
-              {/* Bloque 2: Marca Física, Plumaje, Cresta y Castador */}
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <span style={{ fontWeight: 800, fontSize: 12, color: muted }}>MARCA FÍSICA</span>
@@ -2005,7 +2746,6 @@ export default function TrabaPro() {
                 </div>
               </div>
 
-              {/* Bloque 3: Genealogía */}
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ fontWeight: 800, fontSize: 14 }}>Genealogía</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
@@ -2047,7 +2787,6 @@ export default function TrabaPro() {
                 </div>
               </div>
 
-              {/* Bloque 4: Estado y Ubicación */}
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
                 <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
                   ESTADO
@@ -2079,7 +2818,6 @@ export default function TrabaPro() {
                 </label>
               </div>
 
-              {/* Bloque 5: Marcaje de Coliseo / Anillado */}
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: "0.03em", textTransform: "uppercase", color: muted }}>
                   Marcaje de Coliseo / Anillado
@@ -2121,7 +2859,6 @@ export default function TrabaPro() {
                 </div>
               </div>
 
-              {/* Bloque 6: Peso Actual (Opcional) + Notas */}
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, color: muted, cursor: "pointer" }}>
@@ -2259,7 +2996,6 @@ export default function TrabaPro() {
               </div>
             </div>
 
-            {/* Footer fijo */}
             <div
               style={{
                 padding: "12px 18px",
@@ -2305,6 +3041,7 @@ export default function TrabaPro() {
           </form>
         </div>
       )}
+
       {state.showPeleaModal && canEdit && activeAve && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
           <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -2352,13 +3089,14 @@ export default function TrabaPro() {
         </div>
       )}
 
+      {/* Barra de navegación inferior con Inicio + Ficha + Inventario + Cruces + Coliseo + Equipo */}
       <nav
         style={{
           position: "fixed",
           bottom: 10,
           left: "50%",
           transform: "translateX(-50%)",
-          width: "min(680px, calc(100% - 24px))",
+          width: "min(740px, calc(100% - 20px))",
           background: isDark ? "rgba(30, 41, 59, 0.92)" : "rgba(255, 255, 255, 0.94)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
@@ -2369,14 +3107,15 @@ export default function TrabaPro() {
             : "0 10px 25px rgba(15, 23, 42, 0.12)",
           padding: 5,
           display: "grid",
-          gridTemplateColumns: "repeat(5, 1fr)",
+          gridTemplateColumns: "repeat(6, 1fr)",
           gap: 4,
           zIndex: 25,
         }}
       >
         {[
-          { id: "ficha", label: "Ficha" },
+          { id: "inicio", label: "Inicio" },
           { id: "inventario", label: "Inventario" },
+          { id: "ficha", label: "Ficha" },
           { id: "cruces", label: "Cruces" },
           { id: "coliseo", label: "Coliseo" },
           { id: "equipo", label: "Equipo" },
@@ -2388,7 +3127,7 @@ export default function TrabaPro() {
               type="button"
               onClick={() => setState((s) => ({ ...s, tab: item.id }))}
               style={{
-                padding: "9px 6px",
+                padding: "9px 4px",
                 borderRadius: 13,
                 border: active ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid transparent",
                 background: active
@@ -2398,7 +3137,7 @@ export default function TrabaPro() {
                   : "transparent",
                 color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
                 fontWeight: active ? 800 : 600,
-                fontSize: 12,
+                fontSize: 11.5,
                 letterSpacing: "0.01em",
                 cursor: "pointer",
                 display: "flex",
