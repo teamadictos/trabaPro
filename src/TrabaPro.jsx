@@ -111,8 +111,7 @@ export default function TrabaPro() {
       minHeight: "100vh",
       backgroundColor: PALETTE.bgCanvas,
       color: PALETTE.textPrimary,
-      fontFamily:
-        "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif",
+      fontFamily: "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif",
       padding: "16px 16px 96px",
       maxWidth: "480px",
       margin: "0 auto",
@@ -370,10 +369,7 @@ export default function TrabaPro() {
             key={r.id}
             type="button"
             onClick={() => setSelectedId(r.id)}
-            style={{
-              ...styles.chip(r.id === activeRooster.id),
-              ...styles.tabular,
-            }}
+            style={{ ...styles.chip(r.id === activeRooster.id), ...styles.tabular }}
           >
             {r.plate}
           </button>
@@ -445,9 +441,7 @@ export default function TrabaPro() {
               }}
             />
           </div>
-          <div
-            style={{ ...styles.statNum(PALETTE.statusWin), ...styles.tabular }}
-          >
+          <div style={{ ...styles.statNum(PALETTE.statusWin), ...styles.tabular }}>
             {activeRooster.wins}
           </div>
         </div>
