@@ -17,7 +17,7 @@ function makeBirdSvgDataUrl(plumaje = "Gallino", sexo = "Gallo") {
   const combColor = sexo === "Gallina" || sexo === "Polla" ? "#f43f5e" : "#ef4444";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-    <rect width="120" height="120" rx="20" fill="#0f172a"/>
+    <rect width="120" height="120" rx="20" fill="#0b1120"/>
     <circle cx="60" cy="60" r="44" fill="${colors.wing}" opacity="0.55"/>
     <path d="M26 74 C24 52, 42 36, 62 40 C76 43, 86 52, 92 64 C80 76, 56 86, 26 74 Z" fill="${colors.body}"/>
     <path d="M40 62 C52 54, 70 56, 82 66 C70 74, 52 74, 40 62 Z" fill="${colors.wing}"/>
@@ -455,7 +455,7 @@ function PedigreeNodeCard({
     <div
       onClick={() => resolvedAve && onFocusAve?.(resolvedAve.id)}
       style={{
-        background: isCenter ? "rgba(37, 99, 235, 0.12)" : cardBg,
+        background: isCenter ? "rgba(59, 130, 246, 0.14)" : cardBg,
         border: isCommonAncestor
           ? "1.5px solid #f59e0b"
           : isCenter
@@ -475,7 +475,7 @@ function PedigreeNodeCard({
           {roleLabel}
         </span>
         {isCommonAncestor && (
-          <span style={{ fontSize: 10, fontWeight: 800, padding: "1px 6px", borderRadius: 999, background: "#f59e0b", color: "#0f172a" }}>
+          <span style={{ fontSize: 10, fontWeight: 800, padding: "1px 6px", borderRadius: 999, background: "#f59e0b", color: "#090d16" }}>
             Linaje común
           </span>
         )}
@@ -578,7 +578,7 @@ function ArbolGenealogicoInteractivo({
     : null;
 
   return (
-    <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <div>
           <div style={{ fontWeight: 800, fontSize: 16 }}>Árbol Genealógico y Parentesco</div>
@@ -1268,11 +1268,15 @@ export default function TrabaPro() {
   }
 
   const isDark = state.theme === "dark";
-  const bg = isDark ? "#0f172a" : "#f8fafc";
-  const cardBg = isDark ? "#1e293b" : "#ffffff";
+  const bg = isDark ? "#090d16" : "#f3f5f9";
+  const surfaceBg = isDark ? "#111827" : "#f8fafc";
+  const cardBg = isDark ? "#151e32" : "#ffffff";
   const text = isDark ? "#f8fafc" : "#0f172a";
   const muted = isDark ? "#94a3b8" : "#475569";
-  const border = isDark ? "#334155" : "#e2e8f0";
+  const border = isDark ? "#233047" : "#e2e8f0";
+  const pageBackdrop = isDark
+    ? "radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.16), transparent 55%), #090d16"
+    : "radial-gradient(circle at 50% -10%, rgba(37, 99, 235, 0.08), transparent 55%), #f3f5f9";
 
   const userInitials = (state.usuarioNombre || "U")
     .trim()
@@ -1295,15 +1299,15 @@ export default function TrabaPro() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 84 }}>
+    <div style={{ minHeight: "100vh", background: pageBackdrop, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 88 }}>
       <header
         style={{
           position: "sticky",
           top: 0,
           zIndex: 20,
-          background: isDark ? "rgba(30, 41, 59, 0.94)" : "rgba(255, 255, 255, 0.95)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
+          background: isDark ? "rgba(17, 24, 39, 0.88)" : "rgba(255, 255, 255, 0.9)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
           borderBottom: `1px solid ${border}`,
           padding: "10px 16px",
           display: "flex",
@@ -1323,7 +1327,7 @@ export default function TrabaPro() {
               src={LOGO_SRC}
               alt="Logo de la Traba"
               onError={() => setLogoError(true)}
-              style={{ width: 40, height: 40, borderRadius: 11, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+              style={{ width: 40, height: 40, borderRadius: 11, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg }}
             />
           ) : (
             <div style={{ width: 40, height: 40, borderRadius: 11, background: "linear-gradient(135deg, #2563eb, #1d4ed8)", color: "#fff", fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -1339,7 +1343,7 @@ export default function TrabaPro() {
                   fontWeight: 800,
                   padding: "2px 7px",
                   borderRadius: 999,
-                  background: isDark ? "rgba(37, 99, 235, 0.22)" : "#dbeafe",
+                  background: isDark ? "rgba(59, 130, 246, 0.18)" : "#dbeafe",
                   color: isDark ? "#60a5fa" : "#1d4ed8",
                   letterSpacing: "0.04em",
                   textTransform: "uppercase",
@@ -1372,7 +1376,7 @@ export default function TrabaPro() {
               padding: "5px 10px 5px 6px",
               borderRadius: 999,
               border: `1px solid ${border}`,
-              background: bg,
+              background: surfaceBg,
               cursor: "pointer",
             }}
           >
@@ -1401,7 +1405,7 @@ export default function TrabaPro() {
           <button
             type="button"
             onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
-            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: "transparent", color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
+            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
           >
             {isDark ? "Claro" : "Oscuro"}
           </button>
@@ -1430,7 +1434,7 @@ export default function TrabaPro() {
             <section
               style={{
                 background: isDark
-                  ? "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"
+                  ? "linear-gradient(135deg, #172238 0%, #101827 100%)"
                   : "linear-gradient(135deg, #ffffff 0%, #eff6ff 100%)",
                 border: `1px solid ${border}`,
                 borderRadius: 18,
@@ -1438,7 +1442,7 @@ export default function TrabaPro() {
                 display: "flex",
                 flexDirection: "column",
                 gap: 14,
-                boxShadow: isDark ? "0 12px 30px rgba(0,0,0,0.28)" : "0 8px 24px rgba(15,23,42,0.06)",
+                boxShadow: isDark ? "0 14px 32px rgba(0,0,0,0.36)" : "0 8px 24px rgba(15,23,42,0.06)",
               }}
             >
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
@@ -1454,7 +1458,7 @@ export default function TrabaPro() {
                         borderRadius: 16,
                         objectFit: "cover",
                         border: `1.5px solid ${border}`,
-                        background: bg,
+                        background: surfaceBg,
                         flexShrink: 0,
                       }}
                     />
@@ -1507,7 +1511,7 @@ export default function TrabaPro() {
                       width: 38,
                       height: 38,
                       borderRadius: 12,
-                      background: isDark ? "rgba(37, 99, 235, 0.22)" : "#dbeafe",
+                      background: isDark ? "rgba(59, 130, 246, 0.2)" : "#dbeafe",
                       color: isDark ? "#60a5fa" : "#1d4ed8",
                       fontWeight: 900,
                       fontSize: 14,
@@ -1535,7 +1539,7 @@ export default function TrabaPro() {
                       padding: "6px 10px",
                       borderRadius: 8,
                       border: `1px solid ${border}`,
-                      background: bg,
+                      background: surfaceBg,
                       color: text,
                       fontSize: 11,
                       fontWeight: 700,
@@ -1567,7 +1571,7 @@ export default function TrabaPro() {
                       value={identityDraft.trabaNombre}
                       onChange={(e) => setIdentityDraft((p) => ({ ...p, trabaNombre: e.target.value }))}
                       placeholder="Ej. Traba La Fortaleza"
-                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
                   <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
@@ -1576,14 +1580,14 @@ export default function TrabaPro() {
                       value={identityDraft.usuarioNombre}
                       onChange={(e) => setIdentityDraft((p) => ({ ...p, usuarioNombre: e.target.value }))}
                       placeholder="Ej. Joel Reyes"
-                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
                   <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                     <button
                       type="button"
                       onClick={() => setEditingIdentity(false)}
-                      style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+                      style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
                     >
                       Cancelar
                     </button>
@@ -1706,7 +1710,7 @@ export default function TrabaPro() {
                       padding: "2px 7px",
                       borderRadius: 6,
                       border: `1px solid ${border}`,
-                      background: bg,
+                      background: surfaceBg,
                       color: muted,
                       fontSize: 10,
                       fontWeight: 700,
@@ -1749,7 +1753,7 @@ export default function TrabaPro() {
                           {item.count} aves ({item.pct}%)
                         </span>
                       </div>
-                      <div style={{ height: 8, borderRadius: 999, background: bg, overflow: "hidden" }}>
+                      <div style={{ height: 8, borderRadius: 999, background: surfaceBg, overflow: "hidden" }}>
                         <div
                           style={{
                             width: `${Math.max(8, item.pct)}%`,
@@ -1794,7 +1798,7 @@ export default function TrabaPro() {
                           {item.count} aves ({item.pct}%)
                         </span>
                       </div>
-                      <div style={{ height: 8, borderRadius: 999, background: bg, overflow: "hidden" }}>
+                      <div style={{ height: 8, borderRadius: 999, background: surfaceBg, overflow: "hidden" }}>
                         <div
                           style={{
                             width: `${Math.max(8, item.pct)}%`,
@@ -1823,7 +1827,7 @@ export default function TrabaPro() {
                       style={{
                         padding: 10,
                         borderRadius: 10,
-                        background: bg,
+                        background: surfaceBg,
                         border: `1px solid ${border}`,
                         display: "flex",
                         justifyContent: "space-between",
@@ -1858,7 +1862,7 @@ export default function TrabaPro() {
                     padding: "7px 12px",
                     borderRadius: 8,
                     border: `1px solid ${border}`,
-                    background: bg,
+                    background: surfaceBg,
                     color: text,
                     fontWeight: 700,
                     fontSize: 12,
@@ -1877,7 +1881,7 @@ export default function TrabaPro() {
                     style={{
                       padding: 12,
                       borderRadius: 12,
-                      background: bg,
+                      background: surfaceBg,
                       border: `1px solid ${border}`,
                       display: "flex",
                       alignItems: "center",
@@ -1949,7 +1953,7 @@ export default function TrabaPro() {
                       else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
                       else setState((s) => ({ ...s, search: s.search + k }));
                     }}
-                    style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+                    style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
                   >
                     {k}
                   </button>
@@ -2005,13 +2009,13 @@ export default function TrabaPro() {
             {canEdit && state.selectedIds.length > 0 && (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, background: cardBg, border: "1px solid #2563eb", marginBottom: 14 }}>
                 <strong>{state.selectedIds.length} aves seleccionadas</strong>
-                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                   <option value="Galpón A">Galpón A</option>
                   <option value="Galpón B">Galpón B</option>
                   <option value="Galpón C">Galpón C</option>
                   <option value="Galpón D">Galpón D</option>
                 </select>
-                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                   <option value="">Mantener estado</option>
                   <option value="Cuido">Cuido</option>
                   <option value="Descanso">Descanso</option>
@@ -2042,7 +2046,7 @@ export default function TrabaPro() {
                           onError={(e) => {
                             e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
                           }}
-                          style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
+                          style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg, flexShrink: 0 }}
                         />
                         <div>
                           <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
@@ -2074,7 +2078,7 @@ export default function TrabaPro() {
                     <button
                       type="button"
                       onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                      style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}
+                      style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, cursor: "pointer" }}
                     >
                       Abrir ficha
                     </button>
@@ -2087,7 +2091,7 @@ export default function TrabaPro() {
 
         {state.tab === "ficha" && activeAve && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <img
@@ -2096,7 +2100,7 @@ export default function TrabaPro() {
                     onError={(e) => {
                       e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
                     }}
-                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg }}
                   />
                   <div>
                     <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
@@ -2117,7 +2121,7 @@ export default function TrabaPro() {
                         padding: "7px 12px",
                         borderRadius: 8,
                         border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
-                        background: isEditingAve ? "#2563eb" : bg,
+                        background: isEditingAve ? "#2563eb" : surfaceBg,
                         color: isEditingAve ? "#fff" : text,
                         fontWeight: 700,
                         fontSize: 12,
@@ -2137,7 +2141,7 @@ export default function TrabaPro() {
                     marginTop: 14,
                     padding: 14,
                     borderRadius: 12,
-                    background: bg,
+                    background: surfaceBg,
                     border: "1px solid #2563eb",
                     display: "flex",
                     flexDirection: "column",
@@ -2152,7 +2156,7 @@ export default function TrabaPro() {
                       onError={(e) => {
                         e.currentTarget.src = makeBirdSvgDataUrl(editAveForm.plumaje, editAveForm.sexo);
                       }}
-                      style={{ width: 64, height: 64, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+                      style={{ width: 64, height: 64, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg }}
                     />
                     <div style={{ flex: 1, minWidth: 190, display: "flex", flexDirection: "column", gap: 6 }}>
                       <label style={{ fontSize: 12, fontWeight: 700 }}>
@@ -2163,7 +2167,7 @@ export default function TrabaPro() {
                         placeholder="Ruta o URL de foto (opcional)"
                         value={editAveForm.fotoUrl}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, fotoUrl: e.target.value }))}
-                        style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 12 }}
+                        style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
                       />
                     </div>
                   </div>
@@ -2182,7 +2186,7 @@ export default function TrabaPro() {
                           padding: "8px 10px",
                           borderRadius: 8,
                           border: `1px solid ${border}`,
-                          background: !canEditPlaca ? cardBg : bg,
+                          background: !canEditPlaca ? cardBg : surfaceBg,
                           color: !canEditPlaca ? muted : text,
                           fontSize: 13,
                           cursor: !canEditPlaca ? "not-allowed" : "text",
@@ -2194,7 +2198,7 @@ export default function TrabaPro() {
                       <input
                         value={editAveForm.nombre}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, nombre: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       />
                     </label>
                     <label style={{ fontSize: 12, color: muted }}>
@@ -2202,7 +2206,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.sexo}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, sexo: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       >
                         <option value="Gallo">Gallo</option>
                         <option value="Pollo">Pollo</option>
@@ -2215,7 +2219,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.plumaje}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, plumaje: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       >
                         <option value="Gallino">Gallino</option>
                         <option value="Giro">Giro</option>
@@ -2231,7 +2235,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.estado}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, estado: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       >
                         <option value="Activo">Activo</option>
                         <option value="Cuido">Cuido</option>
@@ -2246,7 +2250,7 @@ export default function TrabaPro() {
                       <select
                         value={editAveForm.galpon}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, galpon: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       >
                         <option value="Galpón A">Galpón A</option>
                         <option value="Galpón B">Galpón B</option>
@@ -2262,7 +2266,7 @@ export default function TrabaPro() {
                         max={15}
                         value={editAveForm.marcaje}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, marcaje: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       />
                     </label>
                     <label style={{ fontSize: 12, color: muted }}>
@@ -2270,7 +2274,7 @@ export default function TrabaPro() {
                       <input
                         value={editAveForm.castador}
                         onChange={(e) => setEditAveForm((p) => ({ ...p, castador: e.target.value }))}
-                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                        style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       />
                     </label>
                   </div>
@@ -2286,7 +2290,7 @@ export default function TrabaPro() {
                 </form>
               )}
 
-              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: bg, border: `1px solid ${border}` }}>
+              <div style={{ marginTop: 12, padding: 12, borderRadius: 10, background: surfaceBg, border: `1px solid ${border}` }}>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>
                   Consanguinidad: {activeCons.pct}%
                   {activeCons.commonAncestors.length > 0 && (
@@ -2309,13 +2313,13 @@ export default function TrabaPro() {
               consanguinidad={activeCons}
               border={border}
               cardBg={cardBg}
-              bg={bg}
+              bg={surfaceBg}
               text={text}
               muted={muted}
               onSelectFicha={(id) => setState((s) => ({ ...s, activeAveId: id, tab: "ficha" }))}
             />
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                 <strong>Cuido y Pesos (Lb · Oz · Décimas)</strong>
                 {pesoAlerta1Oz && (
@@ -2331,7 +2335,7 @@ export default function TrabaPro() {
                   { label: "Oz", key: "oz", min: 0, max: 15 },
                   { label: "Déc", key: "dec", min: 0, max: 9 },
                 ].map((unit) => (
-                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: bg, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}` }}>
+                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: surfaceBg, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}` }}>
                     <span style={{ fontSize: 12, color: muted }}>{unit.label}</span>
                     <button
                       type="button"
@@ -2356,7 +2360,7 @@ export default function TrabaPro() {
                   value={cuidoForm.notaPeso}
                   onChange={(e) => setCuidoForm((prev) => ({ ...prev, notaPeso: e.target.value }))}
                   placeholder="Nota del pesaje..."
-                  style={{ flex: 1, minWidth: 150, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                  style={{ flex: 1, minWidth: 150, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}
                 />
                 {canEdit && (
                   <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
@@ -2367,14 +2371,14 @@ export default function TrabaPro() {
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {(activeAve.pesos || []).map((p, idx) => (
-                  <div key={idx} style={{ padding: "8px 10px", borderRadius: 8, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                  <div key={idx} style={{ padding: "8px 10px", borderRadius: 8, background: surfaceBg, border: `1px solid ${border}`, fontSize: 13 }}>
                     <strong>{p.fecha}:</strong> {formatPeso(p)} {p.nota ? `· ${p.nota}` : ""}
                   </div>
                 ))}
               </div>
             </div>
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                 <strong>Récord de Peleas (incluye Nulas)</strong>
                 {canEdit && (
@@ -2404,7 +2408,7 @@ export default function TrabaPro() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {(activeAve.peleas || []).map((p) => (
-                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <div key={p.id} style={{ padding: 10, borderRadius: 10, background: surfaceBg, border: `1px solid ${border}`, fontSize: 13, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <div>
                       <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.tiempo}
                     </div>
@@ -2515,11 +2519,11 @@ export default function TrabaPro() {
               </div>
             </div>
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
               <strong style={{ display: "block", marginBottom: 8 }}>Chat por ave</strong>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
                 {(activeAve.chat || []).map((m, i) => (
-                  <div key={i} style={{ padding: 8, borderRadius: 8, background: bg, fontSize: 13 }}>
+                  <div key={i} style={{ padding: 8, borderRadius: 8, background: surfaceBg, fontSize: 13 }}>
                     <strong>{m.autor}</strong> <span style={{ color: muted }}>({m.hora})</span>: {m.texto}
                   </div>
                 ))}
@@ -2529,7 +2533,7 @@ export default function TrabaPro() {
                   value={cuidoForm.chatMsg}
                   onChange={(e) => setCuidoForm((prev) => ({ ...prev, chatMsg: e.target.value }))}
                   placeholder="Escribir nota en el chat del ave..."
-                  style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                  style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}
                 />
                 <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                   Enviar
@@ -2542,19 +2546,19 @@ export default function TrabaPro() {
         {state.tab === "cruces" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {crucesRecomendados.map(({ hen, options }) => (
-              <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div key={hen.id} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                   <img
                     src={getBirdImageSrc(hen)}
                     alt={hen.nombre}
-                    style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg }}
+                    style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg }}
                   />
                   <div style={{ fontWeight: 800, fontSize: 16 }}>
                     Gallina #{hen.placa} — {hen.nombre} ({hen.plumaje})
                   </div>
                 </div>
                 {options.map((opt) => (
-                  <div key={opt.macho.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, marginBottom: 8, fontSize: 13 }}>
+                  <div key={opt.macho.id} style={{ padding: 10, borderRadius: 10, background: surfaceBg, border: `1px solid ${border}`, marginBottom: 8, fontSize: 13 }}>
                     <strong>Recomendado: #{opt.macho.placa} {opt.macho.nombre}</strong> · Efectividad hijos: <strong>{opt.efectividad}%</strong> · Consanguinidad estimada: <strong>{opt.cons.pct}%</strong>
                   </div>
                 ))}
@@ -2564,7 +2568,7 @@ export default function TrabaPro() {
         )}
 
         {state.tab === "coliseo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
             <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>
               Promedio Oficial de la Traba: {globalStats.promedio}
             </div>
@@ -2572,19 +2576,19 @@ export default function TrabaPro() {
               Fórmula: V &divide; (V + D) &times; 1000 · V: {globalStats.v} · D: {globalStats.d} · T: {globalStats.t} · Nulas: {globalStats.n}
             </div>
             <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-              <select value={state.torneoFilter} onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+              <select value={state.torneoFilter} onChange={(e) => setState((s) => ({ ...s, torneoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                 <option value="TODOS">Torneo / Pool: Todos</option>
                 <option value="Copa Diciembre">Copa Diciembre</option>
                 <option value="Pool Apertura">Pool Apertura</option>
               </select>
-              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                 <option value="TODOS">Año: Todos</option>
                 <option value="2026">2026</option>
                 <option value="2025">2025</option>
                 <option value="2024">2024</option>
                 <option value="2023">2023</option>
               </select>
-              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                 <option value="TODOS">Castador: Todos</option>
                 <option value="Don Tomás">Don Tomás</option>
                 <option value="Reyes">Reyes</option>
@@ -2600,7 +2604,7 @@ export default function TrabaPro() {
                     return true;
                   })
                   .map((p) => (
-                    <div key={p.id} style={{ padding: 10, borderRadius: 10, background: bg, border: `1px solid ${border}`, fontSize: 13 }}>
+                    <div key={p.id} style={{ padding: 10, borderRadius: 10, background: surfaceBg, border: `1px solid ${border}`, fontSize: 13 }}>
                       <strong>#{a.placa} {a.nombre}</strong> · <strong>{p.resultado}</strong> vs {p.oponente} · {p.coliseo} ({p.torneo}) · {p.fecha}
                     </div>
                   ))
@@ -2610,13 +2614,13 @@ export default function TrabaPro() {
         )}
 
         {state.tab === "equipo" && (
-          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
             <div>
               <div style={{ fontWeight: 800, fontSize: 18 }}>Identidad de la Traba, Equipo y Respaldo</div>
               <div style={{ fontSize: 13, color: muted }}>Personaliza el nombre de tu traba, tu usuario activo y los permisos por código</div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, padding: 12, borderRadius: 12, background: surfaceBg, border: `1px solid ${border}` }}>
               <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
                 NOMBRE DE LA TRABA
                 <input
@@ -2643,12 +2647,12 @@ export default function TrabaPro() {
                 value={state.accessCodeInput}
                 onChange={(e) => setState((s) => ({ ...s, accessCodeInput: e.target.value }))}
                 placeholder="Código de 6 dígitos..."
-                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}
               />
               <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                 Cambiar rol
               </button>
-              <button type="button" onClick={handleResetDemo} style={{ padding: "8px 14px", borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text, fontWeight: 700, cursor: "pointer" }}>
+              <button type="button" onClick={handleResetDemo} style={{ padding: "8px 14px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, cursor: "pointer" }}>
                 Restaurar datos demo
               </button>
             </form>
@@ -2661,8 +2665,8 @@ export default function TrabaPro() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(2, 6, 23, 0.72)",
-            backdropFilter: "blur(4px)",
+            background: "rgba(2, 6, 23, 0.76)",
+            backdropFilter: "blur(5px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -2676,11 +2680,11 @@ export default function TrabaPro() {
               width: "100%",
               maxWidth: 680,
               maxHeight: "90vh",
-              background: isDark ? "#0b1220" : "#f8fafc",
+              background: surfaceBg,
               color: text,
               borderRadius: 18,
               border: `1px solid ${border}`,
-              boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+              boxShadow: "0 24px 60px rgba(0,0,0,0.5)",
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
@@ -2708,7 +2712,7 @@ export default function TrabaPro() {
                   padding: "6px 10px",
                   borderRadius: 8,
                   border: `1px solid ${border}`,
-                  background: bg,
+                  background: surfaceBg,
                   color: text,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -2739,7 +2743,7 @@ export default function TrabaPro() {
                         padding: "6px 10px",
                         borderRadius: 8,
                         border: `1px solid ${border}`,
-                        background: bg,
+                        background: surfaceBg,
                         color: text,
                         fontSize: 12,
                         fontWeight: 700,
@@ -2775,7 +2779,7 @@ export default function TrabaPro() {
                     border: `1.5px dashed ${border}`,
                     borderRadius: 12,
                     padding: 12,
-                    background: bg,
+                    background: surfaceBg,
                     display: "flex",
                     alignItems: "center",
                     gap: 12,
@@ -2827,7 +2831,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.colorPlaca}
                       onChange={(e) => setNewAve((p) => ({ ...p, colorPlaca: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="">- Sin Color -</option>
                       <option value="Azul">Azul</option>
@@ -2852,7 +2856,7 @@ export default function TrabaPro() {
                         padding: "10px 12px",
                         borderRadius: 10,
                         border: newAve.placa.trim() ? `1px solid ${border}` : "1px solid rgba(239, 68, 68, 0.65)",
-                        background: bg,
+                        background: surfaceBg,
                         color: text,
                         fontSize: 13,
                         fontWeight: 700,
@@ -2866,7 +2870,7 @@ export default function TrabaPro() {
                       placeholder="Ej. Tornado"
                       value={newAve.nombre}
                       onChange={(e) => setNewAve((p) => ({ ...p, nombre: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
                 </div>
@@ -2895,7 +2899,7 @@ export default function TrabaPro() {
                               padding: "10px 12px",
                               borderRadius: 10,
                               border: selected ? "1.5px solid #2563eb" : `1px solid ${border}`,
-                              background: selected ? "#2563eb" : bg,
+                              background: selected ? "#2563eb" : surfaceBg,
                               color: selected ? "#ffffff" : text,
                               fontWeight: 800,
                               fontSize: 13,
@@ -2921,7 +2925,7 @@ export default function TrabaPro() {
                         padding: "9px 12px",
                         borderRadius: 10,
                         border: `1px solid ${border}`,
-                        background: bg,
+                        background: surfaceBg,
                         color: newAve.fechaNac ? text : muted,
                         fontSize: 13,
                       }}
@@ -2943,7 +2947,7 @@ export default function TrabaPro() {
                       padding: "4px 10px",
                       borderRadius: 999,
                       border: `1px solid ${border}`,
-                      background: newAve.sinMarca ? "#2563eb" : bg,
+                      background: newAve.sinMarca ? "#2563eb" : surfaceBg,
                       color: newAve.sinMarca ? "#fff" : muted,
                       fontSize: 12,
                       fontWeight: 700,
@@ -2968,7 +2972,7 @@ export default function TrabaPro() {
                     placeholder="Ej. 1-2-5"
                     value={newAve.marcaFisica}
                     onChange={(e) => setNewAve((p) => ({ ...p, marcaFisica: e.target.value }))}
-                    style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    style={{ padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                   />
                 )}
 
@@ -2978,7 +2982,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.plumaje}
                       onChange={(e) => setNewAve((p) => ({ ...p, plumaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="Gallino">Gallino</option>
                       <option value="Giro">Giro</option>
@@ -2995,7 +2999,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.cresta}
                       onChange={(e) => setNewAve((p) => ({ ...p, cresta: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="Tusa">Tusa</option>
                       <option value="Pava">Pava</option>
@@ -3009,7 +3013,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.castador}
                       onChange={(e) => setNewAve((p) => ({ ...p, castador: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="PROPIO">PROPIO</option>
                       <option value="Don Tomás">Don Tomás</option>
@@ -3027,7 +3031,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.padreId}
                       onChange={(e) => setNewAve((p) => ({ ...p, padreId: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="">Seleccionar Padre</option>
                       {state.aves
@@ -3045,7 +3049,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.madreId}
                       onChange={(e) => setNewAve((p) => ({ ...p, madreId: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="">Seleccionar Madre</option>
                       {state.aves
@@ -3066,7 +3070,7 @@ export default function TrabaPro() {
                   <select
                     value={newAve.estado}
                     onChange={(e) => setNewAve((p) => ({ ...p, estado: e.target.value }))}
-                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                   >
                     <option value="Activo">Activo</option>
                     <option value="Cuido">Cuido</option>
@@ -3081,7 +3085,7 @@ export default function TrabaPro() {
                   <select
                     value={newAve.ubicacion}
                     onChange={(e) => setNewAve((p) => ({ ...p, ubicacion: e.target.value }))}
-                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                    style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                   >
                     <option value="Galpón A">Galpón A</option>
                     <option value="Galpón B">Galpón B</option>
@@ -3102,7 +3106,7 @@ export default function TrabaPro() {
                       placeholder="Seleccionar Origen / Coliseo"
                       value={newAve.coliseoMarcaje}
                       onChange={(e) => setNewAve((p) => ({ ...p, coliseoMarcaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
 
@@ -3111,7 +3115,7 @@ export default function TrabaPro() {
                     <select
                       value={newAve.tipoMarcaje}
                       onChange={(e) => setNewAve((p) => ({ ...p, tipoMarcaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     >
                       <option value="">- Seleccionar Marcaje -</option>
                       <option value="Anillo">Anillo</option>
@@ -3126,7 +3130,7 @@ export default function TrabaPro() {
                       placeholder="Ej. 042"
                       value={newAve.noPlacaMarcaje}
                       onChange={(e) => setNewAve((p) => ({ ...p, noPlacaMarcaje: e.target.value }))}
-                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
                 </div>
@@ -3182,7 +3186,7 @@ export default function TrabaPro() {
                           max={12}
                           value={newAve.lb}
                           onChange={(e) => setNewAve((p) => ({ ...p, lb: Math.max(0, Number(e.target.value) || 0) }))}
-                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
+                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, textAlign: "center", fontWeight: 700 }}
                         />
                       </label>
                       <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
@@ -3193,7 +3197,7 @@ export default function TrabaPro() {
                           max={15}
                           value={newAve.oz}
                           onChange={(e) => setNewAve((p) => ({ ...p, oz: Math.max(0, Number(e.target.value) || 0) }))}
-                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
+                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, textAlign: "center", fontWeight: 700 }}
                         />
                       </label>
                       <label style={{ fontSize: 12, fontWeight: 700, color: muted, textAlign: "center" }}>
@@ -3204,7 +3208,7 @@ export default function TrabaPro() {
                           max={9}
                           value={newAve.dec}
                           onChange={(e) => setNewAve((p) => ({ ...p, dec: Math.max(0, Number(e.target.value) || 0) }))}
-                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: bg, color: text, textAlign: "center", fontWeight: 700 }}
+                          style={{ width: "100%", marginTop: 4, padding: "9px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, textAlign: "center", fontWeight: 700 }}
                         />
                       </label>
                     </div>
@@ -3258,7 +3262,7 @@ export default function TrabaPro() {
                       padding: "10px 12px",
                       borderRadius: 10,
                       border: `1px solid ${border}`,
-                      background: bg,
+                      background: surfaceBg,
                       color: text,
                       fontSize: 13,
                       resize: "vertical",
@@ -3286,7 +3290,7 @@ export default function TrabaPro() {
                   padding: "9px 14px",
                   borderRadius: 10,
                   border: `1px solid ${border}`,
-                  background: bg,
+                  background: surfaceBg,
                   color: text,
                   fontWeight: 700,
                   cursor: "pointer",
@@ -3316,18 +3320,18 @@ export default function TrabaPro() {
       )}
 
       {state.showPeleaModal && canEdit && activeAve && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
-          <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 14, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(2, 6, 23, 0.72)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}>
+          <form onSubmit={handleAddPelea} style={{ width: "100%", maxWidth: 440, background: cardBg, color: text, borderRadius: 16, padding: 18, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ fontWeight: 800, fontSize: 17 }}>Registrar pelea — #{activeAve.placa}</div>
-            <select value={newPelea.resultado} onChange={(e) => setNewPelea((p) => ({ ...p, resultado: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}>
+            <select value={newPelea.resultado} onChange={(e) => setNewPelea((p) => ({ ...p, resultado: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
               <option value="Ganó">Ganó</option>
               <option value="Perdió">Perdió</option>
               <option value="Tabla">Tabla</option>
               <option value="Nula">Nula</option>
             </select>
-            <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
-            <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }} />
+            <input required placeholder="Oponente / Traba rival" value={newPelea.oponente} onChange={(e) => setNewPelea((p) => ({ ...p, oponente: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }} />
+            <input placeholder="Coliseo" value={newPelea.coliseo} onChange={(e) => setNewPelea((p) => ({ ...p, coliseo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }} />
+            <input placeholder="Torneo o pool" value={newPelea.torneo} onChange={(e) => setNewPelea((p) => ({ ...p, torneo: e.target.value }))} style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }} />
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer" }}>
               <input
                 type="checkbox"
@@ -3347,7 +3351,7 @@ export default function TrabaPro() {
                 placeholder="Monto / Apuesta (ej. $1,000)"
                 value={newPelea.apuesta}
                 onChange={(e) => setNewPelea((p) => ({ ...p, apuesta: e.target.value }))}
-                style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: bg, color: text }}
+                style={{ padding: 9, borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}
               />
             )}
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
@@ -3369,13 +3373,13 @@ export default function TrabaPro() {
           left: "50%",
           transform: "translateX(-50%)",
           width: "min(740px, calc(100% - 20px))",
-          background: isDark ? "rgba(30, 41, 59, 0.92)" : "rgba(255, 255, 255, 0.94)",
+          background: isDark ? "rgba(17, 24, 39, 0.92)" : "rgba(255, 255, 255, 0.94)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           border: `1px solid ${border}`,
           borderRadius: 18,
           boxShadow: isDark
-            ? "0 10px 30px rgba(0, 0, 0, 0.45)"
+            ? "0 12px 32px rgba(0, 0, 0, 0.55)"
             : "0 10px 25px rgba(15, 23, 42, 0.12)",
           padding: 5,
           display: "grid",
@@ -3404,7 +3408,7 @@ export default function TrabaPro() {
                 border: active ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid transparent",
                 background: active
                   ? isDark
-                    ? "rgba(37, 99, 235, 0.22)"
+                    ? "rgba(59, 130, 246, 0.2)"
                     : "rgba(37, 99, 235, 0.12)"
                   : "transparent",
                 color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
