@@ -70,6 +70,10 @@ const INITIAL_DATA = {
   tab: "inicio",
   theme: "dark",
   search: "",
+  searchScope: "TODOS",
+  sortBy: "PLACA",
+  alertaPesoOnly: false,
+  sinGenealogiaOnly: false,
   keypadOpen: false,
   sexoFilter: "TODOS",
   estadoFilter: "TODOS",
@@ -308,7 +312,15 @@ const INITIAL_DATA = {
 };
 
 function totalOz(p) {
+  if (!p) return 0;
   return (Number(p.lb) || 0) * 16 + (Number(p.oz) || 0) + (Number(p.dec) || 0) / 10;
+}
+
+function hasWeightAlert(ave) {
+  if (!ave?.pesos || ave.pesos.length < 2) return false;
+  const prevP = ave.pesos[ave.pesos.length - 2];
+  const currP = ave.pesos[ave.pesos.length - 1];
+  return Math.abs(totalOz(currP) - totalOz(prevP)) >= 1;
 }
 
 function formatPeso(p) {
@@ -686,6 +698,10 @@ export default function TrabaPro() {
       ...INITIAL_DATA,
       tab: "inicio",
       search: "",
+      searchScope: "TODOS",
+      sortBy: "PLACA",
+      alertaPesoOnly: false,
+      sinGenealogiaOnly: false,
       keypadOpen: false,
       sexoFilter: "TODOS",
       estadoFilter: "TODOS",
@@ -931,31 +947,110 @@ export default function TrabaPro() {
 
   const filteredAves = useMemo(() => {
     const q = state.search.trim().toLowerCase();
-    return state.aves.filter((ave) => {
+    const matched = state.aves.filter((ave) => {
       if (state.sexoFilter !== "TODOS" && ave.sexo !== state.sexoFilter) return false;
       if (state.estadoFilter !== "TODOS" && ave.estado.toLowerCase() !== state.estadoFilter.toLowerCase()) return false;
       if (state.galponFilter !== "TODOS" && ave.galpon !== state.galponFilter) return false;
       if (state.marcajeFilter !== "TODOS" && String(ave.marcaje) !== String(state.marcajeFilter)) return false;
       if (state.yearFilter !== "TODOS" && String(ave.anio) !== String(state.yearFilter)) return false;
       if (state.castadorFilter !== "TODOS" && ave.castador !== state.castadorFilter) return false;
+      if (state.alertaPesoOnly && !hasWeightAlert(ave)) return false;
+      if (state.sinGenealogiaOnly && (ave.padreId || ave.madreId)) return false;
 
       if (!q) return true;
       if (q === "cuido") return ave.estado.toLowerCase().includes("cuido");
-      if (q === "ganó" || q === "gano") return ave.peleas.some((p) => p.resultado === "Ganó");
+      if (q === "ganó" || q === "gano") return (ave.peleas || []).some((p) => p.resultado === "Ganó");
       const mMatch = q.match(/^marcados?\s+(\d+)$/);
       if (mMatch) return String(ave.marcaje) === mMatch[1];
 
-      return (
-        ave.placa.toLowerCase().includes(q) ||
-        ave.nombre.toLowerCase().includes(q) ||
-        ave.plumaje.toLowerCase().includes(q) ||
-        ave.estado.toLowerCase().includes(q) ||
-        ave.galpon.toLowerCase().includes(q) ||
-        ave.castador.toLowerCase().includes(q) ||
-        String(ave.marcaje) === q
-      );
+      const placaMatch =
+        String(ave.placa || "").toLowerCase().includes(q) ||
+        String(ave.noPlacaMarcaje || "").toLowerCase().includes(q);
+      const nombreMatch = String(ave.nombre || "").toLowerCase().includes(q);
+      const plumajeMarcaMatch =
+        String(ave.plumaje || "").toLowerCase().includes(q) ||
+        String(ave.marcaFisica || "").toLowerCase().includes(q) ||
+        String(ave.cresta || "").toLowerCase().includes(q) ||
+        String(ave.marcaje) === q;
+      const galponCastadorMatch =
+        String(ave.galpon || "").toLowerCase().includes(q) ||
+        String(ave.castador || "").toLowerCase().includes(q) ||
+        String(ave.estado || "").toLowerCase().includes(q);
+      const padreObj = ave.padreId ? avesMap.get(ave.padreId) : null;
+      const madreObj = ave.madreId ? avesMap.get(ave.madreId) : null;
+      const linajePeleaMatch =
+        String(ave.padreId || "").toLowerCase().includes(q) ||
+        String(ave.madreId || "").toLowerCase().includes(q) ||
+        String(padreObj?.nombre || "").toLowerCase().includes(q) ||
+        String(madreObj?.nombre || "").toLowerCase().includes(q) ||
+        (ave.peleas || []).some(
+          (p) =>
+            String(p.oponente || "").toLowerCase().includes(q) ||
+            String(p.coliseo || "").toLowerCase().includes(q) ||
+            String(p.torneo || "").toLowerCase().includes(q)
+        );
+
+      if (state.searchScope === "PLACA_NOMBRE") return placaMatch || nombreMatch;
+      if (state.searchScope === "PLUMAJE_MARCA") return plumajeMarcaMatch;
+      if (state.searchScope === "GALPON_CASTADOR") return galponCastadorMatch;
+      if (state.searchScope === "LINAJE_PELEA") return linajePeleaMatch;
+
+      return placaMatch || nombreMatch || plumajeMarcaMatch || galponCastadorMatch || linajePeleaMatch;
     });
-  }, [state]);
+
+    return [...matched].sort((a, b) => {
+      if (state.sortBy === "NOMBRE") {
+        return String(a.nombre || "").localeCompare(String(b.nombre || ""), "es");
+      }
+      if (state.sortBy === "VICTORIAS") {
+        const recA = getRecordSummary(a.peleas);
+        const recB = getRecordSummary(b.peleas);
+        return recB.v - recA.v || recB.promedio - recA.promedio;
+      }
+      if (state.sortBy === "PESO") {
+        const ozA = totalOz(a.pesos?.[a.pesos.length - 1]);
+        const ozB = totalOz(b.pesos?.[b.pesos.length - 1]);
+        return ozB - ozA;
+      }
+      if (state.sortBy === "ANIO") {
+        return (Number(b.anio) || 0) - (Number(a.anio) || 0);
+      }
+      const numA = Number(a.placa);
+      const numB = Number(b.placa);
+      if (Number.isFinite(numA) && Number.isFinite(numB)) return numA - numB;
+      return String(a.placa || "").localeCompare(String(b.placa || ""), "es", { numeric: true });
+    });
+  }, [state, avesMap]);
+
+  const hasActiveSearchOrFilters =
+    Boolean(state.search.trim()) ||
+    state.searchScope !== "TODOS" ||
+    state.sortBy !== "PLACA" ||
+    state.alertaPesoOnly ||
+    state.sinGenealogiaOnly ||
+    state.sexoFilter !== "TODOS" ||
+    state.estadoFilter !== "TODOS" ||
+    state.galponFilter !== "TODOS" ||
+    state.marcajeFilter !== "TODOS" ||
+    state.yearFilter !== "TODOS" ||
+    state.castadorFilter !== "TODOS";
+
+  function clearAllSearchFilters() {
+    setState((s) => ({
+      ...s,
+      search: "",
+      searchScope: "TODOS",
+      sortBy: "PLACA",
+      alertaPesoOnly: false,
+      sinGenealogiaOnly: false,
+      sexoFilter: "TODOS",
+      estadoFilter: "TODOS",
+      galponFilter: "TODOS",
+      marcajeFilter: "TODOS",
+      yearFilter: "TODOS",
+      castadorFilter: "TODOS",
+    }));
+  }
 
   const globalStats = useMemo(() => {
     let v = 0, d = 0, t = 0, n = 0;
@@ -1255,6 +1350,10 @@ export default function TrabaPro() {
       ...INITIAL_DATA,
       tab: "inicio",
       search: "",
+      searchScope: "TODOS",
+      sortBy: "PLACA",
+      alertaPesoOnly: false,
+      sinGenealogiaOnly: false,
       keypadOpen: false,
       sexoFilter: "TODOS",
       estadoFilter: "TODOS",
@@ -1917,49 +2016,242 @@ export default function TrabaPro() {
 
         {state.tab === "inventario" && (
           <div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-              <input
-                value={state.search}
-                onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
-                placeholder='Busca placa, o escribe "cuido", "ganó" o "marcados 8"...'
-                style={{ flex: 1, minWidth: 220, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 14 }}
-              />
-              <button
-                type="button"
-                onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
-                style={{ padding: "10px 14px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, cursor: "pointer" }}
-              >
-                123 Placa
-              </button>
-              {canEdit && (
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 16,
+                padding: 14,
+                marginBottom: 14,
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: muted }}>
+                  Mostrando <strong style={{ color: text }}>{filteredAves.length}</strong> de{" "}
+                  <strong style={{ color: text }}>{state.aves.length}</strong> ejemplares
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <span>Buscar en:</span>
+                    <select
+                      value={state.searchScope}
+                      onChange={(e) => setState((s) => ({ ...s, searchScope: e.target.value }))}
+                      style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
+                    >
+                      <option value="TODOS">Todo el registro</option>
+                      <option value="PLACA_NOMBRE">Placa / Nombre</option>
+                      <option value="PLUMAJE_MARCA">Plumaje / Marca</option>
+                      <option value="GALPON_CASTADOR">Galpón / Castador</option>
+                      <option value="LINAJE_PELEA">Padre / Madre / Pelea</option>
+                    </select>
+                  </label>
+
+                  <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <span>Ordenar:</span>
+                    <select
+                      value={state.sortBy}
+                      onChange={(e) => setState((s) => ({ ...s, sortBy: e.target.value }))}
+                      style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
+                    >
+                      <option value="PLACA">Placa</option>
+                      <option value="NOMBRE">Nombre (A-Z)</option>
+                      <option value="VICTORIAS">Más victorias</option>
+                      <option value="PESO">Mayor peso</option>
+                      <option value="ANIO">Año más reciente</option>
+                    </select>
+                  </label>
+
+                  {hasActiveSearchOrFilters && (
+                    <button
+                      type="button"
+                      onClick={clearAllSearchFilters}
+                      style={{
+                        padding: "6px 10px",
+                        borderRadius: 8,
+                        border: "1px solid rgba(239, 68, 68, 0.45)",
+                        background: isDark ? "rgba(239, 68, 68, 0.15)" : "#fef2f2",
+                        color: "#ef4444",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Limpiar filtros
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <div style={{ position: "relative", flex: 1, minWidth: 220, display: "flex", alignItems: "center" }}>
+                  <input
+                    value={state.search}
+                    onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
+                    placeholder='Busca placa, nombre, plumaje, padre (#109), oponente o "cuido"...'
+                    style={{
+                      width: "100%",
+                      padding: state.search ? "10px 34px 10px 12px" : "10px 12px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      background: surfaceBg,
+                      color: text,
+                      fontSize: 14,
+                    }}
+                  />
+                  {state.search && (
+                    <button
+                      type="button"
+                      aria-label="Borrar búsqueda"
+                      onClick={() => setState((s) => ({ ...s, search: "" }))}
+                      style={{
+                        position: "absolute",
+                        right: 8,
+                        width: 22,
+                        height: 22,
+                        borderRadius: "50%",
+                        border: "none",
+                        background: isDark ? "#233047" : "#e2e8f0",
+                        color: text,
+                        fontWeight: 800,
+                        fontSize: 12,
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                  style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+                  onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 10,
+                    border: state.keypadOpen ? "1px solid #3b82f6" : `1px solid ${border}`,
+                    background: state.keypadOpen ? (isDark ? "rgba(59,130,246,0.2)" : "#eff6ff") : surfaceBg,
+                    color: state.keypadOpen ? "#3b82f6" : text,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
                 >
-                  + Nueva Ave
+                  123 Placa
                 </button>
-              )}
-            </div>
 
-            {state.keypadOpen && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12, background: cardBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
+                {canEdit && (
                   <button
-                    key={k}
                     type="button"
-                    onClick={() => {
-                      if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
-                      else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
-                      else setState((s) => ({ ...s, search: s.search + k }));
-                    }}
-                    style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+                    onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+                    style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
                   >
-                    {k}
+                    + Nueva Ave
+                  </button>
+                )}
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {[
+                  {
+                    label: "En Cuido",
+                    active: state.estadoFilter.toLowerCase() === "cuido",
+                    onClick: () =>
+                      setState((s) => ({
+                        ...s,
+                        estadoFilter: s.estadoFilter.toLowerCase() === "cuido" ? "TODOS" : "Cuido",
+                      })),
+                  },
+                  {
+                    label: "Ganaron",
+                    active: state.search.trim().toLowerCase() === "ganó",
+                    onClick: () =>
+                      setState((s) => ({
+                        ...s,
+                        search: s.search.trim().toLowerCase() === "ganó" ? "" : "Ganó",
+                      })),
+                  },
+                  {
+                    label: "Gallos",
+                    active: state.sexoFilter === "Gallo",
+                    onClick: () =>
+                      setState((s) => ({
+                        ...s,
+                        sexoFilter: s.sexoFilter === "Gallo" ? "TODOS" : "Gallo",
+                      })),
+                  },
+                  {
+                    label: "Gallinas",
+                    active: state.sexoFilter === "Gallina",
+                    onClick: () =>
+                      setState((s) => ({
+                        ...s,
+                        sexoFilter: s.sexoFilter === "Gallina" ? "TODOS" : "Gallina",
+                      })),
+                  },
+                  {
+                    label: "Alerta peso ≥1 oz",
+                    active: state.alertaPesoOnly,
+                    onClick: () => setState((s) => ({ ...s, alertaPesoOnly: !s.alertaPesoOnly })),
+                  },
+                  {
+                    label: "Sin genealogía",
+                    active: state.sinGenealogiaOnly,
+                    onClick: () => setState((s) => ({ ...s, sinGenealogiaOnly: !s.sinGenealogiaOnly })),
+                  },
+                  {
+                    label: "Marcaje 8",
+                    active: String(state.marcajeFilter) === "8",
+                    onClick: () =>
+                      setState((s) => ({
+                        ...s,
+                        marcajeFilter: String(s.marcajeFilter) === "8" ? "TODOS" : "8",
+                      })),
+                  },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={chip.onClick}
+                    style={{
+                      padding: "5px 10px",
+                      borderRadius: 999,
+                      border: chip.active ? "1px solid #3b82f6" : `1px solid ${border}`,
+                      background: chip.active ? (isDark ? "rgba(59,130,246,0.22)" : "#dbeafe") : surfaceBg,
+                      color: chip.active ? (isDark ? "#93c5fd" : "#1d4ed8") : muted,
+                      fontSize: 12,
+                      fontWeight: chip.active ? 800 : 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {chip.label}
                   </button>
                 ))}
               </div>
-            )}
+
+              {state.keypadOpen && (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, background: surfaceBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
+                        else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
+                        else setState((s) => ({ ...s, search: s.search + k }));
+                      }}
+                      style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
               <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
@@ -2027,65 +2319,104 @@ export default function TrabaPro() {
               </div>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 12 }}>
-              {filteredAves.map((ave) => {
-                const rec = getRecordSummary(ave.peleas);
-                const lastPeso = ave.pesos?.[ave.pesos.length - 1];
-                const checked = state.selectedIds.includes(ave.id);
-                const birdImgSrc = getBirdImageSrc(ave);
-                return (
-                  <div
-                    key={ave.id}
-                    style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
+            {filteredAves.length === 0 ? (
+              <div
+                style={{
+                  background: cardBg,
+                  border: `1px solid ${border}`,
+                  borderRadius: 16,
+                  padding: 24,
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 10,
+                }}
+              >
+                <div style={{ fontWeight: 800, fontSize: 16 }}>No se encontraron ejemplares con ese criterio</div>
+                <div style={{ fontSize: 13, color: muted }}>
+                  Prueba cambiando el texto de búsqueda, ampliando el alcance o limpiando los filtros activos.
+                </div>
+                {hasActiveSearchOrFilters && (
+                  <button
+                    type="button"
+                    onClick={clearAllSearchFilters}
+                    style={{
+                      padding: "8px 14px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: "#2563eb",
+                      color: "#fff",
+                      fontWeight: 700,
+                      fontSize: 13,
+                      cursor: "pointer",
+                    }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <img
-                          src={birdImgSrc}
-                          alt={`Foto de ${ave.nombre}`}
-                          onError={(e) => {
-                            e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
-                          }}
-                          style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg, flexShrink: 0 }}
-                        />
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
-                          <div style={{ fontSize: 12, color: muted }}>
-                            {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
+                    Restablecer búsqueda y filtros
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 12 }}>
+                {filteredAves.map((ave) => {
+                  const rec = getRecordSummary(ave.peleas);
+                  const lastPeso = ave.pesos?.[ave.pesos.length - 1];
+                  const checked = state.selectedIds.includes(ave.id);
+                  const birdImgSrc = getBirdImageSrc(ave);
+                  return (
+                    <div
+                      key={ave.id}
+                      style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <img
+                            src={birdImgSrc}
+                            alt={`Foto de ${ave.nombre}`}
+                            onError={(e) => {
+                              e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                            }}
+                            style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg, flexShrink: 0 }}
+                          />
+                          <div>
+                            <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
+                            <div style={{ fontSize: 12, color: muted }}>
+                              {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
+                            </div>
                           </div>
                         </div>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setState((s) => ({
+                              ...s,
+                              selectedIds: checked ? s.selectedIds.filter((x) => x !== ave.id) : [...s.selectedIds, ave.id],
+                            }))
+                          }
+                        />
                       </div>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() =>
-                          setState((s) => ({
-                            ...s,
-                            selectedIds: checked ? s.selectedIds.filter((x) => x !== ave.id) : [...s.selectedIds, ave.id],
-                          }))
-                        }
-                      />
-                    </div>
 
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                      <span>Estado: <strong>{ave.estado}</strong></span>
-                      <span>{ave.galpon}</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                        <span>Estado: <strong>{ave.estado}</strong></span>
+                        <span>{ave.galpon}</span>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
+                        <span>Récord: <strong>{rec.textoCorto}</strong></span>
+                        <span>Peso: <strong>{formatPeso(lastPeso)}</strong></span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                        style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, cursor: "pointer" }}
+                      >
+                        Abrir ficha
+                      </button>
                     </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
-                      <span>Récord: <strong>{rec.textoCorto}</strong></span>
-                      <span>Peso: <strong>{formatPeso(lastPeso)}</strong></span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                      style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, cursor: "pointer" }}
-                    >
-                      Abrir ficha
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
