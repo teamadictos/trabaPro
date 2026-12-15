@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const STORAGE_KEY = "trabapro_prototipo_v8";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
@@ -728,6 +728,8 @@ export default function TrabaPro() {
     return cleanDefault;
   });
 
+  const searchInputRef = useRef(null);
+  const [showAdvancedUx, setShowAdvancedUx] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const [editingIdentity, setEditingIdentity] = useState(false);
   const [identityDraft, setIdentityDraft] = useState({
@@ -735,6 +737,19 @@ export default function TrabaPro() {
     usuarioNombre: "",
   });
   const [showMontosDashboard, setShowMontosDashboard] = useState(true);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      const tag = e.target?.tagName?.toLowerCase();
+      const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+      if (e.key === "/" && !isTyping) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const [newAve, setNewAve] = useState({
     placa: "",
@@ -1052,110 +1067,133 @@ export default function TrabaPro() {
     }));
   }
 
-  function renderBuscadorEjemplares(compactInInicio = false) {
+  function renderBuscadorUX(inInicio = false) {
+    const isQueryActive = Boolean(state.search.trim()) || hasActiveSearchOrFilters;
+    const scopeLabels = {
+      TODOS: "Todo",
+      PLACA_NOMBRE: "Placa / Nombre",
+      PLUMAJE_MARCA: "Plumaje / Marca",
+      GALPON_CASTADOR: "Galpón / Castador",
+      LINAJE_PELEA: "Linaje / Pelea",
+    };
+
     return (
-      <div
+      <section
+        aria-label="Buscador de ejemplares"
         style={{
-          background: cardBg,
-          border: `1px solid ${border}`,
+          background: isDark
+            ? "linear-gradient(180deg, rgba(21,30,50,0.96) 0%, rgba(17,24,39,0.96) 100%)"
+            : "#ffffff",
+          border: isQueryActive
+            ? "1.5px solid rgba(59, 130, 246, 0.55)"
+            : `1px solid ${border}`,
           borderRadius: 16,
           padding: 14,
-          marginBottom: compactInInicio ? 0 : 14,
+          marginBottom: inInicio ? 0 : 14,
           display: "flex",
           flexDirection: "column",
           gap: 10,
+          boxShadow: isDark ? "0 10px 26px rgba(0,0,0,0.28)" : "0 6px 18px rgba(15,23,42,0.05)",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: muted }}>
-            {compactInInicio ? "Buscador de Ejemplares · " : ""}
-            Mostrando <strong style={{ color: text }}>{filteredAves.length}</strong> de{" "}
-            <strong style={{ color: text }}>{state.aves.length}</strong> ejemplares
-          </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span>Buscar en:</span>
-              <select
-                value={state.searchScope}
-                onChange={(e) => setState((s) => ({ ...s, searchScope: e.target.value }))}
-                style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
-              >
-                <option value="TODOS">Todo el registro</option>
-                <option value="PLACA_NOMBRE">Placa / Nombre</option>
-                <option value="PLUMAJE_MARCA">Plumaje / Marca</option>
-                <option value="GALPON_CASTADOR">Galpón / Castador</option>
-                <option value="LINAJE_PELEA">Padre / Madre / Pelea</option>
-              </select>
-            </label>
+            <span style={{ fontWeight: 800, fontSize: 14 }}>Buscar ejemplar</span>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: "2px 8px",
+                borderRadius: 999,
+                background: isDark ? "rgba(59, 130, 246, 0.16)" : "#eff6ff",
+                color: isDark ? "#93c5fd" : "#1d4ed8",
+              }}
+            >
+              {filteredAves.length} {filteredAves.length === 1 ? "resultado" : "resultados"} de {state.aves.length}
+            </span>
+          </div>
 
-            <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span>Ordenar:</span>
-              <select
-                value={state.sortBy}
-                onChange={(e) => setState((s) => ({ ...s, sortBy: e.target.value }))}
-                style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
-              >
-                <option value="PLACA">Placa</option>
-                <option value="NOMBRE">Nombre (A-Z)</option>
-                <option value="VICTORIAS">Más victorias</option>
-                <option value="PESO">Mayor peso</option>
-                <option value="ANIO">Año más reciente</option>
-              </select>
-            </label>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={() => setShowAdvancedUx((v) => !v)}
+              style={{
+                padding: "5px 10px",
+                borderRadius: 8,
+                border: `1px solid ${showAdvancedUx ? "#3b82f6" : border}`,
+                background: showAdvancedUx ? (isDark ? "rgba(59,130,246,0.18)" : "#eff6ff") : surfaceBg,
+                color: showAdvancedUx ? "#3b82f6" : muted,
+                fontSize: 11.5,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {showAdvancedUx ? "Ocultar opciones" : `Opciones (${scopeLabels[state.searchScope]})`}
+            </button>
 
             {hasActiveSearchOrFilters && (
               <button
                 type="button"
                 onClick={clearAllSearchFilters}
                 style={{
-                  padding: "6px 10px",
+                  padding: "5px 10px",
                   borderRadius: 8,
-                  border: "1px solid rgba(239, 68, 68, 0.45)",
-                  background: isDark ? "rgba(239, 68, 68, 0.15)" : "#fef2f2",
+                  border: "1px solid rgba(239, 68, 68, 0.4)",
+                  background: isDark ? "rgba(239, 68, 68, 0.14)" : "#fef2f2",
                   color: "#ef4444",
-                  fontSize: 12,
+                  fontSize: 11.5,
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
               >
-                Limpiar filtros
+                Limpiar todo
               </button>
             )}
           </div>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <div style={{ position: "relative", flex: 1, minWidth: 220, display: "flex", alignItems: "center" }}>
             <input
+              ref={searchInputRef}
               value={state.search}
               onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
-              placeholder='Busca placa, nombre, plumaje, padre (#109), oponente o "cuido"...'
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && state.search) {
+                  setState((s) => ({ ...s, search: "" }));
+                }
+                if (e.key === "Enter" && filteredAves.length === 1) {
+                  setState((s) => ({ ...s, activeAveId: filteredAves[0].id, tab: "ficha" }));
+                }
+              }}
+              placeholder='Escribe placa (#641), nombre, plumaje, padre o rival... (atajo "/")'
               style={{
                 width: "100%",
-                padding: state.search ? "10px 34px 10px 12px" : "10px 12px",
-                borderRadius: 10,
-                border: `1px solid ${border}`,
+                padding: state.search ? "11px 36px 11px 13px" : "11px 13px",
+                borderRadius: 12,
+                border: `1px solid ${state.search ? "#3b82f6" : border}`,
                 background: surfaceBg,
                 color: text,
                 fontSize: 14,
+                outline: "none",
               }}
             />
             {state.search && (
               <button
                 type="button"
-                aria-label="Borrar búsqueda"
+                aria-label="Borrar texto de búsqueda"
                 onClick={() => setState((s) => ({ ...s, search: "" }))}
                 style={{
                   position: "absolute",
                   right: 8,
-                  width: 22,
-                  height: 22,
+                  width: 24,
+                  height: 24,
                   borderRadius: "50%",
                   border: "none",
                   background: isDark ? "#233047" : "#e2e8f0",
                   color: text,
                   fontWeight: 800,
-                  fontSize: 12,
+                  fontSize: 13,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -1171,40 +1209,84 @@ export default function TrabaPro() {
             type="button"
             onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
             style={{
-              padding: "10px 14px",
-              borderRadius: 10,
-              border: state.keypadOpen ? "1px solid #3b82f6" : `1px solid ${border}`,
+              padding: "10px 13px",
+              borderRadius: 12,
+              border: state.keypadOpen ? "1.5px solid #3b82f6" : `1px solid ${border}`,
               background: state.keypadOpen ? (isDark ? "rgba(59,130,246,0.2)" : "#eff6ff") : surfaceBg,
               color: state.keypadOpen ? "#3b82f6" : text,
-              fontWeight: 700,
+              fontWeight: 800,
+              fontSize: 12.5,
               cursor: "pointer",
             }}
           >
             123 Placa
           </button>
 
-          {compactInInicio ? (
+          {inInicio && isQueryActive && (
             <button
               type="button"
               onClick={() => setState((s) => ({ ...s, tab: "inventario" }))}
-              style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+              style={{
+                padding: "10px 14px",
+                borderRadius: 12,
+                border: "none",
+                background: "#2563eb",
+                color: "#fff",
+                fontWeight: 800,
+                fontSize: 12.5,
+                cursor: "pointer",
+              }}
             >
-              Ver en Inventario ({filteredAves.length})
+              Ver lista ({filteredAves.length})
             </button>
-          ) : (
-            canEdit && (
-              <button
-                type="button"
-                onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-              >
-                + Nueva Ave
-              </button>
-            )
           )}
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {showAdvancedUx && (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+              gap: 8,
+              padding: 10,
+              borderRadius: 12,
+              background: surfaceBg,
+              border: `1px solid ${border}`,
+            }}
+          >
+            <label style={{ fontSize: 11.5, fontWeight: 700, color: muted }}>
+              CAMPO DE BÚSQUEDA
+              <select
+                value={state.searchScope}
+                onChange={(e) => setState((s) => ({ ...s, searchScope: e.target.value }))}
+                style={{ width: "100%", marginTop: 4, padding: "7px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
+              >
+                <option value="TODOS">Todo el registro</option>
+                <option value="PLACA_NOMBRE">Placa / Nombre</option>
+                <option value="PLUMAJE_MARCA">Plumaje / Marca / Cresta</option>
+                <option value="GALPON_CASTADOR">Galpón / Castador / Estado</option>
+                <option value="LINAJE_PELEA">Padre / Madre / Pelea</option>
+              </select>
+            </label>
+
+            <label style={{ fontSize: 11.5, fontWeight: 700, color: muted }}>
+              ORDENAR POR
+              <select
+                value={state.sortBy}
+                onChange={(e) => setState((s) => ({ ...s, sortBy: e.target.value }))}
+                style={{ width: "100%", marginTop: 4, padding: "7px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
+              >
+                <option value="PLACA">Número de placa</option>
+                <option value="NOMBRE">Nombre (A–Z)</option>
+                <option value="VICTORIAS">Más victorias</option>
+                <option value="PESO">Mayor peso</option>
+                <option value="ANIO">Año más reciente</option>
+              </select>
+            </label>
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
           {[
             {
               label: "En Cuido",
@@ -1225,6 +1307,11 @@ export default function TrabaPro() {
                 })),
             },
             {
+              label: "Alerta peso",
+              active: state.alertaPesoOnly,
+              onClick: () => setState((s) => ({ ...s, alertaPesoOnly: !s.alertaPesoOnly })),
+            },
+            {
               label: "Gallos",
               active: state.sexoFilter === "Gallo",
               onClick: () =>
@@ -1240,25 +1327,6 @@ export default function TrabaPro() {
                 setState((s) => ({
                   ...s,
                   sexoFilter: s.sexoFilter === "Gallina" ? "TODOS" : "Gallina",
-                })),
-            },
-            {
-              label: "Alerta peso ≥1 oz",
-              active: state.alertaPesoOnly,
-              onClick: () => setState((s) => ({ ...s, alertaPesoOnly: !s.alertaPesoOnly })),
-            },
-            {
-              label: "Sin genealogía",
-              active: state.sinGenealogiaOnly,
-              onClick: () => setState((s) => ({ ...s, sinGenealogiaOnly: !s.sinGenealogiaOnly })),
-            },
-            {
-              label: "Marcaje 8",
-              active: String(state.marcajeFilter) === "8",
-              onClick: () =>
-                setState((s) => ({
-                  ...s,
-                  marcajeFilter: String(s.marcajeFilter) === "8" ? "TODOS" : "8",
                 })),
             },
           ].map((chip) => (
@@ -1280,6 +1348,31 @@ export default function TrabaPro() {
               {chip.label}
             </button>
           ))}
+
+          {!isQueryActive && (
+            <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginLeft: 4 }}>
+              <span style={{ fontSize: 11, color: muted }}>Rápidos:</span>
+              {state.aves.slice(0, 3).map((ave) => (
+                <button
+                  key={ave.id}
+                  type="button"
+                  onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                  style={{
+                    padding: "4px 9px",
+                    borderRadius: 999,
+                    border: `1px solid ${border}`,
+                    background: "transparent",
+                    color: text,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  #{ave.placa} {ave.nombre}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {state.keypadOpen && (
@@ -1293,7 +1386,7 @@ export default function TrabaPro() {
                   else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
                   else setState((s) => ({ ...s, search: s.search + k }));
                 }}
-                style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+                style={{ padding: "11px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 15, cursor: "pointer" }}
               >
                 {k}
               </button>
@@ -1301,47 +1394,60 @@ export default function TrabaPro() {
           </div>
         )}
 
-        {compactInInicio && (state.search.trim() || hasActiveSearchOrFilters) && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8, paddingTop: 4 }}>
-            {filteredAves.slice(0, 6).map((ave) => {
-              const rec = getRecordSummary(ave.peleas);
-              return (
-                <div
-                  key={ave.id}
-                  onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                  style={{
-                    padding: 10,
-                    borderRadius: 10,
-                    background: surfaceBg,
-                    border: `1px solid ${border}`,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    cursor: "pointer",
-                  }}
-                >
-                  <img
-                    src={getBirdImageSrc(ave)}
-                    alt={ave.nombre}
-                    onError={(e) => {
-                      e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+        {inInicio && isQueryActive && (
+          filteredAves.length > 0 ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(225px, 1fr))", gap: 8, paddingTop: 2 }}>
+              {filteredAves.slice(0, 6).map((ave) => {
+                const rec = getRecordSummary(ave.peleas);
+                return (
+                  <div
+                    key={ave.id}
+                    onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                    style={{
+                      padding: 10,
+                      borderRadius: 12,
+                      background: surfaceBg,
+                      border: `1px solid ${border}`,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      cursor: "pointer",
                     }}
-                    style={{ width: 38, height: 38, borderRadius: 8, objectFit: "cover", border: `1px solid ${border}`, flexShrink: 0 }}
-                  />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      #{ave.placa} · {ave.nombre}
-                    </div>
-                    <div style={{ fontSize: 11, color: muted }}>
-                      {ave.estado} · {rec.textoCorto}
+                  >
+                    <img
+                      src={getBirdImageSrc(ave)}
+                      alt={ave.nombre}
+                      onError={(e) => {
+                        e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                      }}
+                      style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, flexShrink: 0 }}
+                    />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontWeight: 800, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        #{ave.placa} · {ave.nombre}
+                      </div>
+                      <div style={{ fontSize: 11.5, color: muted }}>
+                        {ave.estado} · {ave.galpon} · {rec.textoCorto}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div style={{ padding: 12, borderRadius: 12, background: surfaceBg, border: `1px solid ${border}`, fontSize: 12.5, color: muted, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span>Sin ejemplares que coincidan con tu búsqueda actual.</span>
+              <button
+                type="button"
+                onClick={clearAllSearchFilters}
+                style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, fontSize: 11.5, cursor: "pointer" }}
+              >
+                Restablecer
+              </button>
+            </div>
+          )
         )}
-      </div>
+      </section>
     );
   }
 
@@ -1660,7 +1766,6 @@ export default function TrabaPro() {
   }
 
   const isDark = state.theme === "dark";
-  const bg = isDark ? "#090d16" : "#f3f5f9";
   const surfaceBg = isDark ? "#111827" : "#f8fafc";
   const cardBg = isDark ? "#151e32" : "#ffffff";
   const text = isDark ? "#f8fafc" : "#0f172a";
@@ -2061,6 +2166,8 @@ export default function TrabaPro() {
               </div>
             </section>
 
+            {renderBuscadorUX(true)}
+
             <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
                 <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Plantel Total</div>
@@ -2120,8 +2227,6 @@ export default function TrabaPro() {
                 </div>
               </div>
             </section>
-
-            {renderBuscadorEjemplares(true)}
 
             <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
@@ -2311,7 +2416,7 @@ export default function TrabaPro() {
 
         {state.tab === "inventario" && (
           <div>
-            {renderBuscadorEjemplares(false)}
+            {renderBuscadorUX(false)}
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
               <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
