@@ -66,7 +66,7 @@ function EstadoBadge({ estado, border, surfaceBg, text }) {
         display: "inline-flex",
         alignItems: "center",
         gap: 6,
-        padding: "3px 9px",
+        padding: "4px 10px",
         borderRadius: 999,
         border: `1px solid ${border || "#233047"}`,
         background: surfaceBg || "transparent",
@@ -74,6 +74,7 @@ function EstadoBadge({ estado, border, surfaceBg, text }) {
         fontSize: 12,
         fontWeight: 700,
         lineHeight: 1.2,
+        fontVariantNumeric: "tabular-nums",
       }}
     >
       <span
@@ -1040,7 +1041,6 @@ function ArbolGenealogicoInteractivo({
         </form>
       )}
 
-      {/* 1. Padre y 2. Madre */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
         <PedigreeNodeCard
           roleLabel="Padre"
@@ -1072,7 +1072,6 @@ function ArbolGenealogicoInteractivo({
         />
       </div>
 
-      {/* 3. Abuelo Paterno, 4. Abuela Paterna, 5. Abuelo Materno y 6. Abuela Materna */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
         <PedigreeNodeCard
           roleLabel="Abuelo Paterno"
@@ -1498,6 +1497,7 @@ export default function TrabaPro() {
 
   const searchInputRef = useRef(null);
   const [showAdvancedUx, setShowAdvancedUx] = useState(false);
+  const [showMoreInventoryFilters, setShowMoreInventoryFilters] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const [editingIdentity, setEditingIdentity] = useState(false);
   const [identityDraft, setIdentityDraft] = useState({
@@ -1914,6 +1914,12 @@ export default function TrabaPro() {
     state.yearFilter !== "TODOS" ||
     state.castadorFilter !== "TODOS";
 
+  const activeSecondaryFiltersCount = [
+    state.marcajeFilter !== "TODOS",
+    state.yearFilter !== "TODOS",
+    state.castadorFilter !== "TODOS",
+  ].filter(Boolean).length;
+
   function clearAllSearchFilters() {
     setState((s) => ({
       ...s,
@@ -1952,42 +1958,44 @@ export default function TrabaPro() {
             ? "1.5px solid rgba(59, 130, 246, 0.55)"
             : `1px solid ${border}`,
           borderRadius: 16,
-          padding: 14,
-          marginBottom: inInicio ? 0 : 14,
+          padding: 16,
+          marginBottom: inInicio ? 0 : 4,
           display: "flex",
           flexDirection: "column",
-          gap: 10,
+          gap: 12,
           boxShadow: isDark ? "0 10px 26px rgba(0,0,0,0.28)" : "0 6px 18px rgba(15,23,42,0.05)",
+          fontVariantNumeric: "tabular-nums",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontWeight: 800, fontSize: 14 }}>Buscar ejemplar</span>
+            <span style={{ fontWeight: 800, fontSize: 14.5 }}>Buscar ejemplar</span>
             <span
               style={{
-                fontSize: 11,
+                fontSize: 11.5,
                 fontWeight: 700,
-                padding: "2px 8px",
+                padding: "3px 9px",
                 borderRadius: 999,
                 background: isDark ? "rgba(59, 130, 246, 0.16)" : "#eff6ff",
                 color: isDark ? "#93c5fd" : "#1d4ed8",
               }}
             >
-              {filteredAves.length} {filteredAves.length === 1 ? "resultado" : "resultados"} de {state.aves.length}
+              {filteredAves.length} de {state.aves.length}
             </span>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={() => setShowAdvancedUx((v) => !v)}
               style={{
-                padding: "5px 10px",
-                borderRadius: 8,
+                minHeight: 34,
+                padding: "5px 11px",
+                borderRadius: 9,
                 border: `1px solid ${showAdvancedUx ? "#3b82f6" : border}`,
                 background: showAdvancedUx ? (isDark ? "rgba(59,130,246,0.18)" : "#eff6ff") : surfaceBg,
                 color: showAdvancedUx ? "#3b82f6" : muted,
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -2000,12 +2008,13 @@ export default function TrabaPro() {
                 type="button"
                 onClick={clearAllSearchFilters}
                 style={{
-                  padding: "5px 10px",
-                  borderRadius: 8,
-                  border: "1px solid rgba(239, 68, 68, 0.4)",
+                  minHeight: 34,
+                  padding: "5px 11px",
+                  borderRadius: 9,
+                  border: "1px solid rgba(239, 68, 68, 0.45)",
                   background: isDark ? "rgba(239, 68, 68, 0.14)" : "#fef2f2",
-                  color: "#ef4444",
-                  fontSize: 11.5,
+                  color: "#dc2626",
+                  fontSize: 12,
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
@@ -2030,12 +2039,13 @@ export default function TrabaPro() {
                   setState((s) => ({ ...s, activeAveId: filteredAves[0].id, tab: "ficha" }));
                 }
               }}
-              placeholder='Escribe placa (#641), nombre, plumaje, padre o rival... (atajo "/")'
+              placeholder='Placa (#641), nombre, plumaje o rival... (atajo "/")'
               style={{
                 width: "100%",
-                padding: state.search ? "11px 36px 11px 13px" : "11px 13px",
+                minHeight: 42,
+                padding: state.search ? "10px 38px 10px 13px" : "10px 13px",
                 borderRadius: 12,
-                border: `1px solid ${state.search ? "#3b82f6" : border}`,
+                border: `1.5px solid ${state.search ? "#3b82f6" : border}`,
                 background: surfaceBg,
                 color: text,
                 fontSize: 14,
@@ -2050,14 +2060,14 @@ export default function TrabaPro() {
                 style={{
                   position: "absolute",
                   right: 8,
-                  width: 24,
-                  height: 24,
+                  width: 26,
+                  height: 26,
                   borderRadius: "50%",
                   border: "none",
                   background: isDark ? "#233047" : "#e2e8f0",
                   color: text,
                   fontWeight: 800,
-                  fontSize: 13,
+                  fontSize: 14,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -2073,7 +2083,8 @@ export default function TrabaPro() {
             type="button"
             onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
             style={{
-              padding: "10px 13px",
+              minHeight: 42,
+              padding: "10px 14px",
               borderRadius: 12,
               border: state.keypadOpen ? "1.5px solid #3b82f6" : `1px solid ${border}`,
               background: state.keypadOpen ? (isDark ? "rgba(59,130,246,0.2)" : "#eff6ff") : surfaceBg,
@@ -2091,7 +2102,8 @@ export default function TrabaPro() {
               type="button"
               onClick={() => setState((s) => ({ ...s, tab: "inventario" }))}
               style={{
-                padding: "10px 14px",
+                minHeight: 42,
+                padding: "10px 15px",
                 borderRadius: 12,
                 border: "none",
                 background: "#2563eb",
@@ -2111,8 +2123,8 @@ export default function TrabaPro() {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
-              gap: 8,
-              padding: 10,
+              gap: 10,
+              padding: 12,
               borderRadius: 12,
               background: surfaceBg,
               border: `1px solid ${border}`,
@@ -2123,7 +2135,7 @@ export default function TrabaPro() {
               <select
                 value={state.searchScope}
                 onChange={(e) => setState((s) => ({ ...s, searchScope: e.target.value }))}
-                style={{ width: "100%", marginTop: 4, padding: "7px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
+                style={{ width: "100%", marginTop: 4, minHeight: 38, padding: "7px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
               >
                 <option value="TODOS">Todo el registro</option>
                 <option value="PLACA_NOMBRE">Placa / Nombre</option>
@@ -2138,7 +2150,7 @@ export default function TrabaPro() {
               <select
                 value={state.sortBy}
                 onChange={(e) => setState((s) => ({ ...s, sortBy: e.target.value }))}
-                style={{ width: "100%", marginTop: 4, padding: "7px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
+                style={{ width: "100%", marginTop: 4, minHeight: 38, padding: "7px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
               >
                 <option value="PLACA">Número de placa</option>
                 <option value="NOMBRE">Nombre (A–Z)</option>
@@ -2150,10 +2162,10 @@ export default function TrabaPro() {
           </div>
         )}
 
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
           {[
             {
-              label: "En Entrenamiento",
+              label: "Entrenamiento",
               color: "#2563eb",
               active: getEstadoMeta(state.estadoFilter).value === "Entrenamiento" && state.estadoFilter !== "TODOS",
               onClick: () =>
@@ -2203,10 +2215,11 @@ export default function TrabaPro() {
               type="button"
               onClick={chip.onClick}
               style={{
+                minHeight: 34,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                padding: "5px 10px",
+                padding: "5px 11px",
                 borderRadius: 999,
                 border: chip.active ? "1px solid #3b82f6" : `1px solid ${border}`,
                 background: chip.active ? (isDark ? "rgba(59,130,246,0.22)" : "#dbeafe") : surfaceBg,
@@ -2232,15 +2245,16 @@ export default function TrabaPro() {
           ))}
 
           {!isQueryActive && (
-            <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginLeft: 4 }}>
-              <span style={{ fontSize: 11, color: muted }}>Rápidos:</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginLeft: 4 }}>
+              <span style={{ fontSize: 11.5, color: muted }}>Rápidos:</span>
               {state.aves.slice(0, 3).map((ave) => (
                 <button
                   key={ave.id}
                   type="button"
                   onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
                   style={{
-                    padding: "4px 9px",
+                    minHeight: 32,
+                    padding: "4px 10px",
                     borderRadius: 999,
                     border: `1px solid ${border}`,
                     background: "transparent",
@@ -2268,7 +2282,7 @@ export default function TrabaPro() {
                   else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
                   else setState((s) => ({ ...s, search: s.search + k }));
                 }}
-                style={{ padding: "11px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 15, cursor: "pointer" }}
+                style={{ minHeight: 42, padding: "10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 15, cursor: "pointer" }}
               >
                 {k}
               </button>
@@ -2278,7 +2292,7 @@ export default function TrabaPro() {
 
         {inInicio && isQueryActive && (
           filteredAves.length > 0 ? (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(225px, 1fr))", gap: 8, paddingTop: 2 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(235px, 1fr))", gap: 10, paddingTop: 2 }}>
               {filteredAves.slice(0, 6).map((ave) => {
                 const rec = getRecordSummary(ave.peleas);
                 const estMeta = getEstadoMeta(ave.estado);
@@ -2287,7 +2301,7 @@ export default function TrabaPro() {
                     key={ave.id}
                     onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
                     style={{
-                      padding: 10,
+                      padding: 12,
                       borderRadius: 12,
                       background: surfaceBg,
                       border: `1px solid ${border}`,
@@ -2303,13 +2317,13 @@ export default function TrabaPro() {
                       onError={(e) => {
                         e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
                       }}
-                      style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, flexShrink: 0 }}
+                      style={{ width: 44, height: 44, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, flexShrink: 0 }}
                     />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontWeight: 800, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         #{ave.placa} · {ave.nombre}
                       </div>
-                      <div style={{ fontSize: 11.5, color: muted, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 2 }}>
+                      <div style={{ fontSize: 11.5, color: muted, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 3 }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: text, fontWeight: 700 }}>
                           <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: estMeta.color }} />
                           {estMeta.label}
@@ -2327,7 +2341,7 @@ export default function TrabaPro() {
               <button
                 type="button"
                 onClick={clearAllSearchFilters}
-                style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, fontSize: 11.5, cursor: "pointer" }}
+                style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
               >
                 Restablecer
               </button>
@@ -2687,22 +2701,23 @@ export default function TrabaPro() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: pageBackdrop, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 104 }}>
+    <div style={{ minHeight: "100vh", background: pageBackdrop, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 108 }}>
       <header
         style={{
           position: "sticky",
           top: 0,
           zIndex: 20,
-          background: isDark ? "rgba(17, 24, 39, 0.88)" : "rgba(255, 255, 255, 0.9)",
+          background: isDark ? "rgba(17, 24, 39, 0.9)" : "rgba(255, 255, 255, 0.92)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
           borderBottom: `1px solid ${border}`,
-          padding: "10px 16px",
+          padding: "11px 16px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
           flexWrap: "wrap",
+          fontVariantNumeric: "tabular-nums",
         }}
       >
         <div
@@ -2793,7 +2808,7 @@ export default function TrabaPro() {
           <button
             type="button"
             onClick={() => setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }))}
-            style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
+            style={{ minHeight: 34, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, cursor: "pointer", fontSize: 12, fontWeight: 600 }}
           >
             {isDark ? "Claro" : "Oscuro"}
           </button>
@@ -2801,11 +2816,12 @@ export default function TrabaPro() {
             type="button"
             onClick={() => setState((s) => ({ ...s, online: !s.online }))}
             style={{
+              minHeight: 34,
               padding: "6px 10px",
               borderRadius: 999,
               border: "none",
               cursor: "pointer",
-              fontSize: 11,
+              fontSize: 11.5,
               fontWeight: 700,
               background: state.online ? "#16a34a" : "#d97706",
               color: "#ffffff",
@@ -2816,24 +2832,24 @@ export default function TrabaPro() {
         </div>
       </header>
 
-      <main style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
+      <main style={{ maxWidth: 960, margin: "0 auto", padding: "18px 16px" }}>
         {state.tab === "inicio" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18, fontVariantNumeric: "tabular-nums" }}>
             <section
               style={{
                 background: isDark
                   ? "linear-gradient(135deg, #172238 0%, #101827 100%)"
-                  : "linear-gradient(135deg, #ffffff 0%, #eff6ff 100%)",
+                  : "linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)",
                 border: `1px solid ${border}`,
                 borderRadius: 18,
-                padding: 18,
+                padding: 20,
                 display: "flex",
                 flexDirection: "column",
-                gap: 14,
+                gap: 16,
                 boxShadow: isDark ? "0 14px 32px rgba(0,0,0,0.36)" : "0 8px 24px rgba(15,23,42,0.06)",
               }}
             >
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                   {!logoError ? (
                     <img
@@ -2841,8 +2857,8 @@ export default function TrabaPro() {
                       alt={state.trabaNombre}
                       onError={() => setLogoError(true)}
                       style={{
-                        width: 62,
-                        height: 62,
+                        width: 60,
+                        height: 60,
                         borderRadius: 16,
                         objectFit: "cover",
                         border: `1.5px solid ${border}`,
@@ -2853,8 +2869,8 @@ export default function TrabaPro() {
                   ) : (
                     <div
                       style={{
-                        width: 62,
-                        height: 62,
+                        width: 60,
+                        height: 60,
                         borderRadius: 16,
                         background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
                         color: "#fff",
@@ -2870,50 +2886,63 @@ export default function TrabaPro() {
                     </div>
                   )}
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                      Panel Principal de la Gallera
+                    <div style={{ fontSize: 11.5, fontWeight: 800, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                      Panel de Operación · {state.activeRoleLabel}
                     </div>
-                    <h1 style={{ margin: "2px 0 4px", fontSize: 24, fontWeight: 900, letterSpacing: "-0.02em" }}>
+                    <h1 style={{ margin: "3px 0 4px", fontSize: 24, fontWeight: 900, letterSpacing: "-0.02em" }}>
                       {state.trabaNombre}
                     </h1>
-                    <div style={{ fontSize: 13, color: muted }}>
-                      Bienvenido, <strong style={{ color: text }}>{state.usuarioNombre}</strong> · Rol activo: <strong>{state.activeRoleLabel}</strong>
+                    <div style={{ fontSize: 13.5, color: muted }}>
+                      Hola, <strong style={{ color: text }}>{state.usuarioNombre}</strong> · {dashboardReport.totalAves} aves en registro
                     </div>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    background: cardBg,
-                    border: `1px solid ${border}`,
-                    borderRadius: 14,
-                    padding: "10px 14px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    minWidth: 220,
-                  }}
-                >
-                  <div
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+                      style={{
+                        minHeight: 42,
+                        padding: "10px 16px",
+                        borderRadius: 12,
+                        border: "none",
+                        background: "#2563eb",
+                        color: "#fff",
+                        fontWeight: 800,
+                        fontSize: 13,
+                        cursor: "pointer",
+                      }}
+                    >
+                      + Nueva Ave
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setState((s) => ({
+                        ...s,
+                        tab: "inventario",
+                        sexoFilter: "TODOS",
+                        estadoFilter: "TODOS",
+                        galponFilter: "TODOS",
+                      }))
+                    }
                     style={{
-                      width: 38,
-                      height: 38,
+                      minHeight: 42,
+                      padding: "10px 16px",
                       borderRadius: 12,
-                      background: isDark ? "rgba(59, 130, 246, 0.2)" : "#dbeafe",
-                      color: isDark ? "#60a5fa" : "#1d4ed8",
-                      fontWeight: 900,
-                      fontSize: 14,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      border: `1px solid ${border}`,
+                      background: cardBg,
+                      color: text,
+                      fontWeight: 700,
+                      fontSize: 13,
+                      cursor: "pointer",
                     }}
                   >
-                    {userInitials || "US"}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 11, color: muted, fontWeight: 600 }}>Usuario conectado</div>
-                    <div style={{ fontSize: 14, fontWeight: 800 }}>{state.usuarioNombre}</div>
-                  </div>
+                    Ver Inventario ({dashboardReport.totalAves})
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -2924,17 +2953,18 @@ export default function TrabaPro() {
                       setEditingIdentity((v) => !v);
                     }}
                     style={{
-                      padding: "6px 10px",
-                      borderRadius: 8,
+                      minHeight: 42,
+                      padding: "10px 14px",
+                      borderRadius: 12,
                       border: `1px solid ${border}`,
-                      background: surfaceBg,
-                      color: text,
-                      fontSize: 11,
+                      background: cardBg,
+                      color: muted,
                       fontWeight: 700,
+                      fontSize: 12.5,
                       cursor: "pointer",
                     }}
                   >
-                    Editar
+                    Editar identidad
                   </button>
                 </div>
               </div>
@@ -2943,7 +2973,7 @@ export default function TrabaPro() {
                 <form
                   onSubmit={handleSaveIdentity}
                   style={{
-                    padding: 12,
+                    padding: 14,
                     borderRadius: 12,
                     background: cardBg,
                     border: "1px solid #2563eb",
@@ -2959,7 +2989,7 @@ export default function TrabaPro() {
                       value={identityDraft.trabaNombre}
                       onChange={(e) => setIdentityDraft((p) => ({ ...p, trabaNombre: e.target.value }))}
                       placeholder="Ej. Traba La Fortaleza"
-                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 4, minHeight: 38, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
                   <label style={{ fontSize: 12, fontWeight: 700, color: muted }}>
@@ -2968,148 +2998,77 @@ export default function TrabaPro() {
                       value={identityDraft.usuarioNombre}
                       onChange={(e) => setIdentityDraft((p) => ({ ...p, usuarioNombre: e.target.value }))}
                       placeholder="Ej. Joel Reyes"
-                      style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
+                      style={{ width: "100%", marginTop: 4, minHeight: 38, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                     />
                   </label>
                   <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                     <button
                       type="button"
                       onClick={() => setEditingIdentity(false)}
-                      style={{ padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+                      style={{ minHeight: 38, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
                     >
                       Cancelar
                     </button>
                     <button
                       type="submit"
-                      style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}
+                      style={{ minHeight: 38, padding: "8px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}
                     >
                       Guardar nombres
                     </button>
                   </div>
                 </form>
               )}
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                    style={{
-                      padding: "10px 15px",
-                      borderRadius: 10,
-                      border: "none",
-                      background: "#2563eb",
-                      color: "#fff",
-                      fontWeight: 800,
-                      fontSize: 13,
-                      cursor: "pointer",
-                    }}
-                  >
-                    + Registrar Nueva Ave
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setState((s) => ({
-                      ...s,
-                      tab: "inventario",
-                      sexoFilter: "TODOS",
-                      estadoFilter: "TODOS",
-                      galponFilter: "TODOS",
-                    }))
-                  }
-                  style={{
-                    padding: "10px 15px",
-                    borderRadius: 10,
-                    border: `1px solid ${border}`,
-                    background: cardBg,
-                    color: text,
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: "pointer",
-                  }}
-                >
-                  Ver Inventario Completo ({dashboardReport.totalAves})
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setState((s) => ({
-                      ...s,
-                      tab: "inventario",
-                      estadoFilter: "Entrenamiento",
-                    }))
-                  }
-                  style={{
-                    padding: "10px 15px",
-                    borderRadius: 10,
-                    border: `1px solid ${border}`,
-                    background: cardBg,
-                    color: text,
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 7,
-                  }}
-                >
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#2563eb" }} />
-                  <span>En Entrenamiento ({dashboardReport.enEntrenamientoCount})</span>
-                </button>
-              </div>
             </section>
 
             {renderBuscadorUX(true)}
 
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Plantel Total</div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0" }}>{dashboardReport.totalAves}</div>
-                <div style={{ fontSize: 12, color: muted }}>
+            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(205px, 1fr))", gap: 14 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Plantel Total</div>
+                <div style={{ fontSize: 30, fontWeight: 900, margin: "6px 0 4px" }}>{dashboardReport.totalAves}</div>
+                <div style={{ fontSize: 12.5, color: muted }}>
                   <strong>{dashboardReport.machosCount}</strong> machos · <strong>{dashboardReport.hembrasCount}</strong> hembras
                 </div>
               </div>
 
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: muted, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#2563eb" }} />
-                  <span>En Entrenamiento</span>
+                  <span>Entrenamiento</span>
                 </div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#2563eb" }}>{dashboardReport.enEntrenamientoCount}</div>
-                <div style={{ fontSize: 12, color: muted }}>
+                <div style={{ fontSize: 30, fontWeight: 900, margin: "6px 0 4px", color: "#2563eb" }}>{dashboardReport.enEntrenamientoCount}</div>
+                <div style={{ fontSize: 12.5, color: muted }}>
                   {dashboardReport.alertasPeso.length > 0 ? (
-                    <span style={{ color: "#ef4444", fontWeight: 700 }}>
-                      {dashboardReport.alertasPeso.length} alerta(s) de peso (&ge;1 oz)
+                    <span style={{ color: "#dc2626", fontWeight: 700 }}>
+                      {dashboardReport.alertasPeso.length} variación(&ge;1 oz)
                     </span>
                   ) : (
-                    "Pesos estables sin alertas"
+                    "Sin alertas de peso"
                   )}
                 </div>
               </div>
 
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Promedio Oficial</div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#16a34a" }}>{dashboardReport.promedio}</div>
-                <div style={{ fontSize: 12, color: muted }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Promedio Oficial</div>
+                <div style={{ fontSize: 30, fontWeight: 900, margin: "6px 0 4px", color: "#16a34a" }}>{dashboardReport.promedio}</div>
+                <div style={{ fontSize: 12.5, color: muted }}>
                   <strong>{dashboardReport.v}V</strong> · <strong>{dashboardReport.d}D</strong> · <strong>{dashboardReport.t}T</strong> · {dashboardReport.n}N
                 </div>
               </div>
 
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Montos Registrados</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 800, color: muted, textTransform: "uppercase" }}>Montos</span>
                   <button
                     type="button"
                     onClick={() => setShowMontosDashboard((v) => !v)}
                     style={{
-                      padding: "2px 7px",
-                      borderRadius: 6,
+                      padding: "3px 8px",
+                      borderRadius: 7,
                       border: `1px solid ${border}`,
                       background: surfaceBg,
                       color: muted,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: 700,
                       cursor: "pointer",
                     }}
@@ -3117,21 +3076,21 @@ export default function TrabaPro() {
                     {showMontosDashboard ? "Ocultar" : "Mostrar"}
                   </button>
                 </div>
-                <div style={{ fontSize: 26, fontWeight: 900, margin: "4px 0" }}>
+                <div style={{ fontSize: 28, fontWeight: 900, margin: "6px 0 4px" }}>
                   {showMontosDashboard ? formatMoneyTotal(dashboardReport.totalMontos) : "••••••"}
                 </div>
-                <div style={{ fontSize: 12, color: muted, display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ fontSize: 12.5, color: muted, display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "#8b5cf6" }} />
-                  <span>Cría: <strong>{dashboardReport.criasCount}</strong></span>
+                  <span>Cría: <strong>{dashboardReport.criasCount}</strong> aves</span>
                 </div>
               </div>
             </section>
 
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Reporte por Estado del Ave</div>
-                <div style={{ fontSize: 12, color: muted, marginBottom: 12 }}>Toca un estado para filtrar el inventario</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 14 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 18 }}>
+                <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Estado del Plantel</div>
+                <div style={{ fontSize: 12.5, color: muted, marginBottom: 14 }}>Filtra el inventario por estado operativo</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {dashboardReport.porEstado.map((item) => (
                     <div
                       key={item.estado}
@@ -3145,7 +3104,7 @@ export default function TrabaPro() {
                       }
                       style={{ cursor: "pointer" }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginBottom: 4 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginBottom: 5 }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontWeight: 700 }}>
                           <span
                             aria-hidden="true"
@@ -3160,7 +3119,7 @@ export default function TrabaPro() {
                           <span>{item.label}</span>
                         </span>
                         <span style={{ color: muted }}>
-                          {item.count} aves ({item.pct}%)
+                          {item.count} ({item.pct}%)
                         </span>
                       </div>
                       <div style={{ height: 8, borderRadius: 999, background: surfaceBg, overflow: "hidden" }}>
@@ -3178,10 +3137,10 @@ export default function TrabaPro() {
                 </div>
               </div>
 
-              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
+              <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 18 }}>
                 <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Ocupación por Galpón</div>
-                <div style={{ fontSize: 12, color: muted, marginBottom: 12 }}>Toca un galpón para ver sus aves asignadas</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ fontSize: 12.5, color: muted, marginBottom: 14 }}>Filtra el inventario por ubicación</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {dashboardReport.porGalpon.map((item) => (
                     <div
                       key={item.galpon}
@@ -3195,10 +3154,10 @@ export default function TrabaPro() {
                       }
                       style={{ cursor: "pointer" }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 5 }}>
                         <strong>{item.galpon}</strong>
                         <span style={{ color: muted }}>
-                          {item.count} aves ({item.pct}%)
+                          {item.count} ({item.pct}%)
                         </span>
                       </div>
                       <div style={{ height: 8, borderRadius: 999, background: surfaceBg, overflow: "hidden" }}>
@@ -3218,18 +3177,18 @@ export default function TrabaPro() {
             </section>
 
             {dashboardReport.alertasPeso.length > 0 && (
-              <section style={{ background: cardBg, border: "1px solid rgba(220, 38, 38, 0.5)", borderRadius: 14, padding: 16 }}>
-                <div style={{ fontWeight: 800, fontSize: 15, color: "#ef4444", marginBottom: 8 }}>
+              <section style={{ background: cardBg, border: "1px solid rgba(220, 38, 38, 0.5)", borderRadius: 16, padding: 18 }}>
+                <div style={{ fontWeight: 800, fontSize: 15, color: "#dc2626", marginBottom: 10 }}>
                   Alertas de Variación de Peso (&ge; 1 oz)
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 8 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
                   {dashboardReport.alertasPeso.map(({ ave, diffOz, ultimoPeso }) => (
                     <div
                       key={ave.id}
                       onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
                       style={{
-                        padding: 10,
-                        borderRadius: 10,
+                        padding: 12,
+                        borderRadius: 12,
                         background: surfaceBg,
                         border: `1px solid ${border}`,
                         display: "flex",
@@ -3243,7 +3202,7 @@ export default function TrabaPro() {
                         <strong>#{ave.placa} · {ave.nombre}</strong>
                         <div style={{ fontSize: 12, color: muted }}>Último: {ultimoPeso}</div>
                       </div>
-                      <span style={{ padding: "3px 8px", borderRadius: 999, background: "#dc2626", color: "#fff", fontWeight: 800, fontSize: 11 }}>
+                      <span style={{ padding: "4px 9px", borderRadius: 999, background: "#dc2626", color: "#fff", fontWeight: 800, fontSize: 11.5 }}>
                         {diffOz > 0 ? `+${diffOz.toFixed(1)}` : diffOz.toFixed(1)} oz
                       </span>
                     </div>
@@ -3252,18 +3211,19 @@ export default function TrabaPro() {
               </section>
             )}
 
-            <section style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+            <section style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 18 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 16 }}>Reporte de Nuestros Gallos</div>
-                  <div style={{ fontSize: 12, color: muted }}>Rendimiento, peso actual y estado de preparación</div>
+                  <div style={{ fontSize: 12.5, color: muted }}>Rendimiento, peso actual y estado de preparación</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setState((s) => ({ ...s, tab: "inventario", sexoFilter: "Gallo" }))}
                   style={{
+                    minHeight: 36,
                     padding: "7px 12px",
-                    borderRadius: 8,
+                    borderRadius: 10,
                     border: `1px solid ${border}`,
                     background: surfaceBg,
                     color: text,
@@ -3276,7 +3236,7 @@ export default function TrabaPro() {
                 </button>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(255px, 1fr))", gap: 12 }}>
                 {dashboardReport.topGallos.map(({ ave, rec, ultimoPeso }) => {
                   const estMeta = getEstadoMeta(ave.estado);
                   return (
@@ -3284,13 +3244,13 @@ export default function TrabaPro() {
                       key={ave.id}
                       onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
                       style={{
-                        padding: 12,
-                        borderRadius: 12,
+                        padding: 14,
+                        borderRadius: 14,
                         background: surfaceBg,
                         border: `1px solid ${border}`,
                         display: "flex",
                         alignItems: "center",
-                        gap: 10,
+                        gap: 12,
                         cursor: "pointer",
                       }}
                     >
@@ -3303,17 +3263,17 @@ export default function TrabaPro() {
                         style={{ width: 52, height: 52, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: cardBg, flexShrink: 0 }}
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 800, fontSize: 14 }}>
+                        <div style={{ fontWeight: 800, fontSize: 14.5 }}>
                           #{ave.placa} · {ave.nombre}
                         </div>
-                        <div style={{ fontSize: 12, color: muted, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 2 }}>
+                        <div style={{ fontSize: 12, color: muted, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 3 }}>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: text, fontWeight: 700 }}>
                             <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: estMeta.color }} />
                             {estMeta.label}
                           </span>
                           <span>· {ave.galpon}</span>
                         </div>
-                        <div style={{ fontSize: 12, marginTop: 3 }}>
+                        <div style={{ fontSize: 12, marginTop: 4 }}>
                           <strong>{rec.textoCorto}</strong> · Prom. <strong>{rec.promedio}</strong> · {formatPeso(ultimoPeso)}
                         </div>
                       </div>
@@ -3326,63 +3286,106 @@ export default function TrabaPro() {
         )}
 
         {state.tab === "inventario" && (
-          <div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 14, fontVariantNumeric: "tabular-nums" }}>
             {renderBuscadorUX(false)}
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-              <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+              <select
+                value={state.sexoFilter}
+                onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))}
+                style={{ minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+              >
                 <option value="TODOS">Sexo: Todos</option>
                 <option value="Gallo">Gallo</option>
                 <option value="Pollo">Pollo</option>
                 <option value="Gallina">Gallina</option>
                 <option value="Polla">Polla</option>
               </select>
-              <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+
+              <select
+                value={state.estadoFilter}
+                onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))}
+                style={{ minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+              >
                 <option value="TODOS">Estado: Todos</option>
                 {ESTADOS_AVE.map((st) => (
                   <option key={st.value} value={st.value}>
-                    ● {st.label}
+                    {st.label}
                   </option>
                 ))}
               </select>
-              <select value={state.galponFilter} onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
+
+              <select
+                value={state.galponFilter}
+                onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))}
+                style={{ minHeight: 40, padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 13 }}
+              >
                 <option value="TODOS">Galpón: Todos</option>
                 <option value="Galpón A">Galpón A</option>
                 <option value="Galpón B">Galpón B</option>
                 <option value="Galpón C">Galpón C</option>
                 <option value="Galpón D">Galpón D</option>
               </select>
-              <select value={state.marcajeFilter} onChange={(e) => setState((s) => ({ ...s, marcajeFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
-                <option value="TODOS">Marcaje: Todos</option>
-                {Array.from({ length: 16 }, (_, idx) => (
-                  <option key={idx} value={String(idx)}>Marcaje {idx}</option>
-                ))}
-              </select>
-              <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
-                <option value="TODOS">Año: Todos</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-                <option value="2023">2023</option>
-              </select>
-              <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
-                <option value="TODOS">Castador: Todos</option>
-                <option value="PROPIO">PROPIO</option>
-                <option value="Don Tomás">Don Tomás</option>
-                <option value="Reyes">Reyes</option>
-              </select>
+
+              <button
+                type="button"
+                onClick={() => setShowMoreInventoryFilters((v) => !v)}
+                style={{
+                  minHeight: 40,
+                  padding: "8px 13px",
+                  borderRadius: 10,
+                  border: `1px solid ${showMoreInventoryFilters || activeSecondaryFiltersCount > 0 ? "#2563eb" : border}`,
+                  background: showMoreInventoryFilters || activeSecondaryFiltersCount > 0
+                    ? (isDark ? "rgba(37,99,235,0.18)" : "#eff6ff")
+                    : cardBg,
+                  color: showMoreInventoryFilters || activeSecondaryFiltersCount > 0 ? "#2563eb" : text,
+                  fontWeight: 700,
+                  fontSize: 13,
+                  cursor: "pointer",
+                }}
+              >
+                {showMoreInventoryFilters
+                  ? "Menos filtros"
+                  : activeSecondaryFiltersCount > 0
+                  ? `Más filtros (${activeSecondaryFiltersCount})`
+                  : "Más filtros"}
+              </button>
             </div>
 
+            {showMoreInventoryFilters && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, padding: 12, borderRadius: 14, background: cardBg, border: `1px solid ${border}` }}>
+                <select value={state.marcajeFilter} onChange={(e) => setState((s) => ({ ...s, marcajeFilter: e.target.value }))} style={{ minHeight: 38, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
+                  <option value="TODOS">Marcaje: Todos</option>
+                  {Array.from({ length: 16 }, (_, idx) => (
+                    <option key={idx} value={String(idx)}>Marcaje {idx}</option>
+                  ))}
+                </select>
+                <select value={state.yearFilter} onChange={(e) => setState((s) => ({ ...s, yearFilter: e.target.value }))} style={{ minHeight: 38, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
+                  <option value="TODOS">Año: Todos</option>
+                  <option value="2026">2026</option>
+                  <option value="2025">2025</option>
+                  <option value="2024">2024</option>
+                  <option value="2023">2023</option>
+                </select>
+                <select value={state.castadorFilter} onChange={(e) => setState((s) => ({ ...s, castadorFilter: e.target.value }))} style={{ minHeight: 38, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
+                  <option value="TODOS">Castador: Todos</option>
+                  <option value="PROPIO">PROPIO</option>
+                  <option value="Don Tomás">Don Tomás</option>
+                  <option value="Reyes">Reyes</option>
+                </select>
+              </div>
+            )}
+
             {canEdit && state.selectedIds.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, background: cardBg, border: "1px solid #2563eb", marginBottom: 14 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, background: cardBg, border: "1px solid #2563eb" }}>
                 <strong>{state.selectedIds.length} aves seleccionadas</strong>
-                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
+                <select value={bulkGalpon} onChange={(e) => setBulkGalpon(e.target.value)} style={{ minHeight: 36, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                   <option value="Galpón A">Galpón A</option>
                   <option value="Galpón B">Galpón B</option>
                   <option value="Galpón C">Galpón C</option>
                   <option value="Galpón D">Galpón D</option>
                 </select>
-                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
+                <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ minHeight: 36, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                   <option value="">Mantener estado</option>
                   {ESTADOS_AVE.map((st) => (
                     <option key={st.value} value={st.value}>
@@ -3390,7 +3393,7 @@ export default function TrabaPro() {
                     </option>
                   ))}
                 </select>
-                <button type="button" onClick={handleBulkMove} style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                <button type="button" onClick={handleBulkMove} style={{ minHeight: 36, padding: "7px 14px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                   Mover aves
                 </button>
               </div>
@@ -3419,6 +3422,7 @@ export default function TrabaPro() {
                     type="button"
                     onClick={clearAllSearchFilters}
                     style={{
+                      minHeight: 38,
                       padding: "8px 14px",
                       borderRadius: 10,
                       border: "none",
@@ -3434,7 +3438,7 @@ export default function TrabaPro() {
                 )}
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 14 }}>
                 {filteredAves.map((ave) => {
                   const rec = getRecordSummary(ave.peleas);
                   const lastPeso = ave.pesos?.[ave.pesos.length - 1];
@@ -3443,10 +3447,18 @@ export default function TrabaPro() {
                   return (
                     <div
                       key={ave.id}
-                      style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}
+                      style={{
+                        background: cardBg,
+                        border: `1px solid ${border}`,
+                        borderRadius: 16,
+                        padding: 16,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 12,
+                      }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                           <img
                             src={birdImgSrc}
                             alt={`Foto de ${ave.nombre}`}
@@ -3457,8 +3469,8 @@ export default function TrabaPro() {
                           />
                           <div>
                             <div style={{ fontWeight: 800, fontSize: 16 }}>#{ave.placa} · {ave.nombre}</div>
-                            <div style={{ fontSize: 12, color: muted }}>
-                              {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje} · {ave.anio}
+                            <div style={{ fontSize: 12.5, color: muted, marginTop: 2 }}>
+                              {ave.sexo} · {ave.plumaje} · Marcaje {ave.marcaje}
                             </div>
                           </div>
                         </div>
@@ -3474,18 +3486,30 @@ export default function TrabaPro() {
                         />
                       </div>
 
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 13 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                         <EstadoBadge estado={ave.estado} border={border} surfaceBg={surfaceBg} text={text} />
-                        <span>{ave.galpon}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: muted }}>{ave.galpon}</span>
                       </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
+
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, paddingTop: 6, borderTop: `1px solid ${border}` }}>
                         <span>Récord: <strong>{rec.textoCorto}</strong></span>
                         <span>Peso: <strong>{formatPeso(lastPeso)}</strong></span>
                       </div>
+
                       <button
                         type="button"
                         onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                        style={{ marginTop: 4, padding: "8px 12px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontWeight: 700, cursor: "pointer" }}
+                        style={{
+                          minHeight: 40,
+                          padding: "9px 12px",
+                          borderRadius: 10,
+                          border: `1px solid ${border}`,
+                          background: surfaceBg,
+                          color: text,
+                          fontWeight: 700,
+                          fontSize: 13,
+                          cursor: "pointer",
+                        }}
                       >
                         Abrir ficha
                       </button>
@@ -3504,6 +3528,7 @@ export default function TrabaPro() {
                 type="button"
                 onClick={() => setState((s) => ({ ...s, tab: "inventario" }))}
                 style={{
+                  minHeight: 38,
                   padding: "7px 12px",
                   borderRadius: 10,
                   border: `1px solid ${border}`,
@@ -3551,6 +3576,7 @@ export default function TrabaPro() {
                       type="button"
                       onClick={() => setIsEditingAve((v) => !v)}
                       style={{
+                        minHeight: 36,
                         padding: "7px 12px",
                         borderRadius: 8,
                         border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
@@ -3672,7 +3698,7 @@ export default function TrabaPro() {
                       >
                         {ESTADOS_AVE.map((st) => (
                           <option key={st.value} value={st.value}>
-                            ● {st.label}
+                            {st.label}
                           </option>
                         ))}
                       </select>
@@ -4509,7 +4535,7 @@ export default function TrabaPro() {
                   >
                     {ESTADOS_AVE.map((st) => (
                       <option key={st.value} value={st.value}>
-                        ● {st.label}
+                        {st.label}
                       </option>
                     ))}
                   </select>
