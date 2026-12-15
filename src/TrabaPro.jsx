@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const STORAGE_KEY = "trabapro_state_v1";
-const LOGO_SRC = "/logo-trabapro.png";
+const LOGO_SRC = "/logo.png";
 
 const ESTADOS_AVE = [
   { value: "Entrenamiento", label: "Entrenamiento", color: "#2563eb" },
@@ -352,16 +352,19 @@ function makeBirdSvgDataUrl(plumaje = "Giro", sexo = "Gallo") {
     Negro: "#1e293b",
   };
   const accent = palette[plumaje] || "#2563eb";
-  const badge = sexo === "Gallina" || sexo === "Polla" ? "H" : "M";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#0f172a"/><circle cx="60" cy="60" r="36" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3"/><text x="60" y="68" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="28" font-weight="800">${badge}</text></svg>`;
+  const isFemale = sexo === "Gallina" || sexo === "Polla";
+  const badge = isFemale ? "H" : "M";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="26" fill="#0f172a"/><circle cx="64" cy="64" r="42" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3.5"/><path d="M40 76c8-18 24-28 42-26-4 12-14 22-28 26l-14 8z" fill="${accent}" fill-opacity="0.45"/><text x="64" y="73" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="900">${badge}</text></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function getBirdImageSrc(ave) {
-  if (ave?.fotoUrl && String(ave.fotoUrl).trim()) {
-    return String(ave.fotoUrl).trim();
+  if (!ave) return makeBirdSvgDataUrl("Giro", "Gallo");
+  const customPhoto = ave.fotoUrl || ave.foto || ave.imagen || "";
+  if (typeof customPhoto === "string" && customPhoto.trim().length > 0) {
+    return customPhoto.trim();
   }
-  return makeBirdSvgDataUrl(ave?.plumaje, ave?.sexo);
+  return makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
 }
 
 function estimateInbreedingPct(ave, avesMap) {
@@ -1649,7 +1652,7 @@ export default function TrabaPro() {
     castador: activeAve?.castador || "PROPIO",
     estado: activeAve?.estado || "Entrenamiento",
     galpon: activeAve?.galpon || "Galpón A",
-    fotoUrl: activeAve?.fotoUrl || "",
+    fotoUrl: activeAve?.fotoUrl || activeAve?.foto || activeAve?.imagen || "",
   }));
 
   useEffect(() => {
@@ -1663,7 +1666,7 @@ export default function TrabaPro() {
       castador: activeAve.castador || "PROPIO",
       estado: activeAve.estado || "Entrenamiento",
       galpon: activeAve.galpon || "Galpón A",
-      fotoUrl: activeAve.fotoUrl || "",
+      fotoUrl: activeAve.fotoUrl || activeAve.foto || activeAve.imagen || "",
     });
     const last = activeAve.pesos?.[activeAve.pesos.length - 1];
     setCuidoForm((prev) => ({
@@ -1970,6 +1973,7 @@ export default function TrabaPro() {
               estado: editAveForm.estado,
               galpon: editAveForm.galpon,
               fotoUrl: editAveForm.fotoUrl,
+              foto: editAveForm.fotoUrl,
             }
       ),
     }));
@@ -2099,6 +2103,7 @@ export default function TrabaPro() {
       galpon: newAveForm.galpon,
       anio: String(newAveForm.anio || "2026").trim(),
       fotoUrl: newAveForm.fotoUrl || "",
+      foto: newAveForm.fotoUrl || "",
       padreId: newAveForm.padreId || "",
       madreId: newAveForm.madreId || "",
       abueloPaternoId: "",
@@ -4329,6 +4334,33 @@ export default function TrabaPro() {
                   <option value="Galpón C">Galpón C</option>
                   <option value="Galpón D">Galpón D</option>
                 </select>
+              </label>
+              <label style={{ fontSize: 12, color: muted, gridColumn: "1 / -1" }}>
+                Foto del ejemplar (archivo o URL)
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4, alignItems: "center" }}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === "string") {
+                          setNewAveForm((p) => ({ ...p, fotoUrl: reader.result }));
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    style={{ fontSize: 12 }}
+                  />
+                  <input
+                    value={newAveForm.fotoUrl}
+                    onChange={(e) => setNewAveForm((p) => ({ ...p, fotoUrl: e.target.value }))}
+                    placeholder="O pega URL / ruta de imagen..."
+                    style={{ flex: 1, minWidth: 180, minHeight: 40, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}
+                  />
+                </div>
               </label>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
