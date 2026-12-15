@@ -3,6 +3,21 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 const STORAGE_KEY = "trabapro_state_v1";
 const LOGO_SRC = "/logo.png";
 
+const DEFAULT_AVE_PHOTOS = {
+  "ave-109": "/aves/109.jpg",
+  "ave-202": "/aves/202.jpg",
+  "ave-219": "/aves/219.jpg",
+  "ave-528": "/aves/528.jpg",
+  "ave-641": "/aves/641.jpg",
+  "ave-712": "/aves/712.jpg",
+  "109": "/aves/109.jpg",
+  "202": "/aves/202.jpg",
+  "219": "/aves/219.jpg",
+  "528": "/aves/528.jpg",
+  "641": "/aves/641.jpg",
+  "712": "/aves/712.jpg",
+};
+
 const ESTADOS_AVE = [
   { value: "Entrenamiento", label: "Entrenamiento", color: "#2563eb" },
   { value: "Cuido", label: "Cuido", color: "#16a34a" },
@@ -23,13 +38,13 @@ const INITIAL_AVES = [
     estado: "Entrenamiento",
     galpon: "Galpón A",
     anio: "2025",
-    fotoUrl: "",
-    padreId: "ave-502",
-    madreId: "ave-318",
-    abueloPaternoId: "ave-410",
-    abuelaPaternaId: "ave-209",
-    abueloMaternoId: "ave-415",
-    abuelaMaternaId: "ave-220",
+    fotoUrl: "/aves/641.jpg",
+    padreId: "ave-528",
+    madreId: "ave-219",
+    abueloPaternoId: "ave-712",
+    abuelaPaternaId: "ave-202",
+    abueloMaternoId: "ave-109",
+    abuelaMaternaId: "",
     pesos: [
       { fecha: "2026-11-28", lb: 4, oz: 2, dec: 0, nota: "Inicio de cuido" },
       { fecha: "2026-12-05", lb: 4, oz: 1, dec: 5, nota: "Topón suave" },
@@ -63,8 +78,8 @@ const INITIAL_AVES = [
     ],
   },
   {
-    id: "ave-502",
-    placa: "502",
+    id: "ave-528",
+    placa: "528",
     nombre: "Titán Gallino",
     sexo: "Gallo",
     plumaje: "Gallino",
@@ -73,9 +88,9 @@ const INITIAL_AVES = [
     estado: "Cría",
     galpon: "Galpón B",
     anio: "2024",
-    fotoUrl: "",
-    padreId: "ave-410",
-    madreId: "ave-209",
+    fotoUrl: "/aves/528.jpg",
+    padreId: "ave-712",
+    madreId: "ave-202",
     abueloPaternoId: "",
     abuelaPaternaId: "",
     abueloMaternoId: "",
@@ -106,8 +121,8 @@ const INITIAL_AVES = [
     chat: [{ autor: "Joel Reyes", hora: "07:30", texto: "Buena fertilidad en lote de reproductoras." }],
   },
   {
-    id: "ave-318",
-    placa: "318",
+    id: "ave-219",
+    placa: "219",
     nombre: "Dama Ceniza",
     sexo: "Gallina",
     plumaje: "Cenizo",
@@ -116,9 +131,9 @@ const INITIAL_AVES = [
     estado: "Cría",
     galpon: "Galpón C",
     anio: "2024",
-    fotoUrl: "",
-    padreId: "ave-415",
-    madreId: "ave-220",
+    fotoUrl: "/aves/219.jpg",
+    padreId: "ave-109",
+    madreId: "",
     abueloPaternoId: "",
     abuelaPaternaId: "",
     abueloMaternoId: "",
@@ -128,8 +143,8 @@ const INITIAL_AVES = [
     chat: [{ autor: "Don Tomás", hora: "09:00", texto: "Excelente línea materna de corte rápido." }],
   },
   {
-    id: "ave-410",
-    placa: "410",
+    id: "ave-712",
+    placa: "712",
     nombre: "Trueno Indio",
     sexo: "Gallo",
     plumaje: "Indio",
@@ -138,7 +153,7 @@ const INITIAL_AVES = [
     estado: "Descanso",
     galpon: "Galpón B",
     anio: "2023",
-    fotoUrl: "",
+    fotoUrl: "/aves/712.jpg",
     padreId: "",
     madreId: "",
     abueloPaternoId: "",
@@ -171,8 +186,8 @@ const INITIAL_AVES = [
     chat: [],
   },
   {
-    id: "ave-209",
-    placa: "209",
+    id: "ave-202",
+    placa: "202",
     nombre: "Perla Giro",
     sexo: "Gallina",
     plumaje: "Giro",
@@ -181,7 +196,7 @@ const INITIAL_AVES = [
     estado: "Cría",
     galpon: "Galpón C",
     anio: "2023",
-    fotoUrl: "",
+    fotoUrl: "/aves/202.jpg",
     padreId: "",
     madreId: "",
     abueloPaternoId: "",
@@ -193,8 +208,8 @@ const INITIAL_AVES = [
     chat: [],
   },
   {
-    id: "ave-415",
-    placa: "415",
+    id: "ave-109",
+    placa: "109",
     nombre: "Cometa Jabao",
     sexo: "Gallo",
     plumaje: "Jabao",
@@ -203,7 +218,7 @@ const INITIAL_AVES = [
     estado: "Entrenamiento",
     galpon: "Galpón A",
     anio: "2024",
-    fotoUrl: "",
+    fotoUrl: "/aves/109.jpg",
     padreId: "",
     madreId: "",
     abueloPaternoId: "",
@@ -223,28 +238,6 @@ const INITIAL_AVES = [
         apuesta: "",
       },
     ],
-    chat: [],
-  },
-  {
-    id: "ave-220",
-    placa: "220",
-    nombre: "Luna Negra",
-    sexo: "Gallina",
-    plumaje: "Negro",
-    marcaje: 7,
-    castador: "PROPIO",
-    estado: "Cría",
-    galpon: "Galpón D",
-    anio: "2023",
-    fotoUrl: "",
-    padreId: "",
-    madreId: "",
-    abueloPaternoId: "",
-    abuelaPaternaId: "",
-    abueloMaternoId: "",
-    abuelaMaternaId: "",
-    pesos: [{ fecha: "2026-11-30", lb: 3, oz: 11, dec: 0, nota: "Reproductora activa" }],
-    peleas: [],
     chat: [],
   },
 ];
@@ -364,6 +357,12 @@ function getBirdImageSrc(ave) {
   if (typeof customPhoto === "string" && customPhoto.trim().length > 0) {
     return customPhoto.trim();
   }
+  const byId = ave.id ? DEFAULT_AVE_PHOTOS[String(ave.id).trim()] : "";
+  if (byId) return byId;
+  const cleanPlaca = ave.placa ? String(ave.placa).trim() : "";
+  const byPlaca = cleanPlaca ? DEFAULT_AVE_PHOTOS[cleanPlaca] : "";
+  if (byPlaca) return byPlaca;
+  if (cleanPlaca) return `/aves/${cleanPlaca}.jpg`;
   return makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
 }
 
@@ -1531,7 +1530,23 @@ export default function TrabaPro() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return { ...INITIAL_STATE, ...parsed, aves: Array.isArray(parsed.aves) && parsed.aves.length ? parsed.aves : INITIAL_AVES };
+        const normalizedAves = (Array.isArray(parsed.aves) && parsed.aves.length ? parsed.aves : INITIAL_AVES).map(
+          (a) => {
+            const cleanPlaca = a.placa ? String(a.placa).trim() : "";
+            const fallbackPhoto =
+              DEFAULT_AVE_PHOTOS[String(a.id || "").trim()] ||
+              DEFAULT_AVE_PHOTOS[cleanPlaca] ||
+              (cleanPlaca ? `/aves/${cleanPlaca}.jpg` : "");
+            return {
+              ...a,
+              fotoUrl:
+                typeof a.fotoUrl === "string" && a.fotoUrl.trim().length > 0
+                  ? a.fotoUrl.trim()
+                  : fallbackPhoto,
+            };
+          }
+        );
+        return { ...INITIAL_STATE, ...parsed, aves: normalizedAves };
       }
     } catch {
       // ignore storage error
@@ -1652,7 +1667,7 @@ export default function TrabaPro() {
     castador: activeAve?.castador || "PROPIO",
     estado: activeAve?.estado || "Entrenamiento",
     galpon: activeAve?.galpon || "Galpón A",
-    fotoUrl: activeAve?.fotoUrl || activeAve?.foto || activeAve?.imagen || "",
+    fotoUrl: activeAve ? getBirdImageSrc(activeAve) : "",
   }));
 
   useEffect(() => {
@@ -1666,7 +1681,7 @@ export default function TrabaPro() {
       castador: activeAve.castador || "PROPIO",
       estado: activeAve.estado || "Entrenamiento",
       galpon: activeAve.galpon || "Galpón A",
-      fotoUrl: activeAve.fotoUrl || activeAve.foto || activeAve.imagen || "",
+      fotoUrl: getBirdImageSrc(activeAve),
     });
     const last = activeAve.pesos?.[activeAve.pesos.length - 1];
     setCuidoForm((prev) => ({
@@ -2091,6 +2106,10 @@ export default function TrabaPro() {
     if (!canEdit) return;
     const cleanPlaca = String(newAveForm.placa || "").trim();
     if (!cleanPlaca) return;
+    const resolvedPhoto =
+      (newAveForm.fotoUrl || "").trim() ||
+      DEFAULT_AVE_PHOTOS[cleanPlaca] ||
+      `/aves/${cleanPlaca}.jpg`;
     const created = {
       id: `ave-${Date.now()}`,
       placa: cleanPlaca,
@@ -2102,8 +2121,8 @@ export default function TrabaPro() {
       estado: newAveForm.estado,
       galpon: newAveForm.galpon,
       anio: String(newAveForm.anio || "2026").trim(),
-      fotoUrl: newAveForm.fotoUrl || "",
-      foto: newAveForm.fotoUrl || "",
+      fotoUrl: resolvedPhoto,
+      foto: resolvedPhoto,
       padreId: newAveForm.padreId || "",
       madreId: newAveForm.madreId || "",
       abueloPaternoId: "",
