@@ -440,6 +440,82 @@ function getSiblingsAndChildren(targetAve, allAves = []) {
   return { fullSiblings, halfSiblings, children };
 }
 
+function AncestorSelectorField({
+  label,
+  value,
+  onChange,
+  candidates,
+  placeholder,
+  border,
+  cardBg,
+  bg,
+  text,
+  muted,
+  disabled = false,
+}) {
+  const matchedInPlantel = candidates.some((c) => c.id === value);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 5, opacity: disabled ? 0.65 : 1 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+        <label style={{ fontSize: 11, fontWeight: 800, color: muted }}>{label}</label>
+        {value && !disabled && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            style={{
+              border: "none",
+              background: "transparent",
+              color: "#ef4444",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              padding: 0,
+            }}
+          >
+            Quitar
+          </button>
+        )}
+      </div>
+      <select
+        disabled={disabled}
+        value={matchedInPlantel ? value : ""}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          padding: "7px 9px",
+          borderRadius: 8,
+          border: `1px solid ${border}`,
+          background: cardBg,
+          color: text,
+          fontSize: 12,
+          cursor: disabled ? "not-allowed" : "pointer",
+        }}
+      >
+        <option value="">— Sin registro / Externo —</option>
+        {candidates.map((cand) => (
+          <option key={cand.id} value={cand.id}>
+            #{cand.placa} · {cand.nombre} ({cand.plumaje})
+          </option>
+        ))}
+      </select>
+      <input
+        disabled={disabled}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        style={{
+          padding: "6px 9px",
+          borderRadius: 8,
+          border: `1px solid ${border}`,
+          background: cardBg,
+          color: text,
+          fontSize: 11.5,
+        }}
+      />
+    </div>
+  );
+}
+
 function PedigreeNodeCard({
   roleLabel,
   ave,
@@ -564,8 +640,14 @@ function ArbolGenealogicoInteractivo({
   const [focusedId, setFocusedId] = useState(rootAve?.id || "");
   const [compareTargetId, setCompareTargetId] = useState("");
   const [isEditingLineage, setIsEditingLineage] = useState(false);
-  const [padreDraft, setPadreDraft] = useState("");
-  const [madreDraft, setMadreDraft] = useState("");
+  const [lineageDraft, setLineageDraft] = useState({
+    padreId: "",
+    madreId: "",
+    abueloPaternoId: "",
+    abuelaPaternaId: "",
+    abueloMaternoId: "",
+    abuelaMaternaId: "",
+  });
   const [childToLinkId, setChildToLinkId] = useState("");
 
   useEffect(() => {
@@ -575,13 +657,25 @@ function ArbolGenealogicoInteractivo({
 
   const currentAve = avesMap.get(focusedId) || rootAve;
 
+  function buildDraftFromAve(targetAve) {
+    const pObj = targetAve?.padreId ? avesMap.get(targetAve.padreId) : null;
+    const mObj = targetAve?.madreId ? avesMap.get(targetAve.madreId) : null;
+    return {
+      padreId: targetAve?.padreId || "",
+      madreId: targetAve?.madreId || "",
+      abueloPaternoId: pObj?.padreId || "",
+      abuelaPaternaId: pObj?.madreId || "",
+      abueloMaternoId: mObj?.padreId || "",
+      abuelaMaternaId: mObj?.madreId || "",
+    };
+  }
+
   useEffect(() => {
     if (currentAve) {
-      setPadreDraft(currentAve.padreId || "");
-      setMadreDraft(currentAve.madreId || "");
+      setLineageDraft(buildDraftFromAve(currentAve));
       setChildToLinkId("");
     }
-  }, [currentAve?.id, currentAve?.padreId, currentAve?.madreId]);
+  }, [currentAve?.id, currentAve?.padreId, currentAve?.madreId, avesMap]);
 
   if (!currentAve) return null;
 
@@ -619,10 +713,20 @@ function ArbolGenealogicoInteractivo({
       a.madreId !== currentAve.id
   );
 
+  const draftPadreObj = lineageDraft.padreId ? avesMap.get(lineageDraft.padreId.trim()) : null;
+  const draftMadreObj = lineageDraft.madreId ? avesMap.get(lineageDraft.madreId.trim()) : null;
+
   function handleSaveLineage(e) {
     e.preventDefault();
     if (!canEdit || !onUpdateParentesco) return;
-    onUpdateParentesco(currentAve.id, padreDraft.trim(), madreDraft.trim());
+    onUpdateParentesco(currentAve.id, {
+      padreId: lineageDraft.padreId.trim(),
+      madreId: lineageDraft.madreId.trim(),
+      abueloPaternoId: lineageDraft.abueloPaternoId.trim(),
+      abuelaPaternaId: lineageDraft.abuelaPaternaId.trim(),
+      abueloMaternoId: lineageDraft.abueloMaternoId.trim(),
+      abuelaMaternaId: lineageDraft.abuelaMaternaId.trim(),
+    });
     setIsEditingLineage(false);
   }
 
@@ -640,8 +744,7 @@ function ArbolGenealogicoInteractivo({
             <button
               type="button"
               onClick={() => {
-                setPadreDraft(currentAve.padreId || "");
-                setMadreDraft(currentAve.madreId || "");
+                setLineageDraft(buildDraftFromAve(currentAve));
                 setIsEditingLineage((v) => !v);
               }}
               style={{
@@ -688,74 +791,109 @@ function ArbolGenealogicoInteractivo({
               Editar linaje de #{currentAve.placa} · {currentAve.nombre}
             </strong>
             <span style={{ fontSize: 11.5, color: muted }}>
-              Puedes elegir del plantel o escribir un ID/placa externo
+              Elige del plantel o escribe ID/placa externo para padres y abuelos
             </span>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <label style={{ fontSize: 11.5, fontWeight: 800, color: muted }}>PADRE (SEMENTAL)</label>
-                {padreDraft && (
-                  <button
-                    type="button"
-                    onClick={() => setPadreDraft("")}
-                    style={{ border: "none", background: "transparent", color: "#ef4444", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: 0 }}
-                  >
-                    Quitar padre
-                  </button>
-                )}
-              </div>
-              <select
-                value={maleCandidates.some((m) => m.id === padreDraft) ? padreDraft : ""}
-                onChange={(e) => setPadreDraft(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
-              >
-                <option value="">— Sin padre / Externo —</option>
-                {maleCandidates.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    #{m.placa} · {m.nombre} ({m.plumaje})
-                  </option>
-                ))}
-              </select>
-              <input
-                value={padreDraft}
-                onChange={(e) => setPadreDraft(e.target.value)}
-                placeholder="ID o placa del padre (ej. 109)"
-                style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12 }}
-              />
+            <AncestorSelectorField
+              label="PADRE (SEMENTAL)"
+              value={lineageDraft.padreId}
+              onChange={(val) => setLineageDraft((p) => ({ ...p, padreId: val }))}
+              candidates={maleCandidates}
+              placeholder="ID o placa del padre (ej. 109)"
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+            />
+
+            <AncestorSelectorField
+              label="MADRE (GALLINA)"
+              value={lineageDraft.madreId}
+              onChange={(val) => setLineageDraft((p) => ({ ...p, madreId: val }))}
+              candidates={femaleCandidates}
+              placeholder="ID o placa de la madre (ej. 204)"
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+            />
+          </div>
+
+          <div style={{ borderTop: `1px solid ${border}`, paddingTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 800, color: muted }}>
+                ABUELOS PATERNOS Y MATERNOS
+              </span>
+              {(!draftPadreObj || !draftMadreObj) && (
+                <span style={{ fontSize: 11, color: "#d97706" }}>
+                  {!draftPadreObj && !draftMadreObj
+                    ? "Asigna Padre y Madre del plantel para guardar sus abuelos."
+                    : !draftPadreObj
+                    ? "Asigna un Padre del plantel para guardar Abuelo/Abuela Paternos."
+                    : "Asigna una Madre del plantel para guardar Abuelo/Abuela Maternos."}
+                </span>
+              )}
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <label style={{ fontSize: 11.5, fontWeight: 800, color: muted }}>MADRE (GALLINA)</label>
-                {madreDraft && (
-                  <button
-                    type="button"
-                    onClick={() => setMadreDraft("")}
-                    style={{ border: "none", background: "transparent", color: "#ef4444", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: 0 }}
-                  >
-                    Quitar madre
-                  </button>
-                )}
-              </div>
-              <select
-                value={femaleCandidates.some((h) => h.id === madreDraft) ? madreDraft : ""}
-                onChange={(e) => setMadreDraft(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
-              >
-                <option value="">— Sin madre / Externa —</option>
-                {femaleCandidates.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    #{h.placa} · {h.nombre} ({h.plumaje})
-                  </option>
-                ))}
-              </select>
-              <input
-                value={madreDraft}
-                onChange={(e) => setMadreDraft(e.target.value)}
-                placeholder="ID o placa de la madre (ej. 204)"
-                style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12 }}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 10 }}>
+              <AncestorSelectorField
+                label="ABUELO PATERNO"
+                value={lineageDraft.abueloPaternoId}
+                onChange={(val) => setLineageDraft((p) => ({ ...p, abueloPaternoId: val }))}
+                candidates={maleCandidates}
+                placeholder="ID/placa abuelo paterno"
+                border={border}
+                cardBg={cardBg}
+                bg={bg}
+                text={text}
+                muted={muted}
+                disabled={!draftPadreObj}
+              />
+
+              <AncestorSelectorField
+                label="ABUELA PATERNA"
+                value={lineageDraft.abuelaPaternaId}
+                onChange={(val) => setLineageDraft((p) => ({ ...p, abuelaPaternaId: val }))}
+                candidates={femaleCandidates}
+                placeholder="ID/placa abuela paterna"
+                border={border}
+                cardBg={cardBg}
+                bg={bg}
+                text={text}
+                muted={muted}
+                disabled={!draftPadreObj}
+              />
+
+              <AncestorSelectorField
+                label="ABUELO MATERNO"
+                value={lineageDraft.abueloMaternoId}
+                onChange={(val) => setLineageDraft((p) => ({ ...p, abueloMaternoId: val }))}
+                candidates={maleCandidates}
+                placeholder="ID/placa abuelo materno"
+                border={border}
+                cardBg={cardBg}
+                bg={bg}
+                text={text}
+                muted={muted}
+                disabled={!draftMadreObj}
+              />
+
+              <AncestorSelectorField
+                label="ABUELA MATERNA"
+                value={lineageDraft.abuelaMaternaId}
+                onChange={(val) => setLineageDraft((p) => ({ ...p, abuelaMaternaId: val }))}
+                candidates={femaleCandidates}
+                placeholder="ID/placa abuela materna"
+                border={border}
+                cardBg={cardBg}
+                bg={bg}
+                text={text}
+                muted={muted}
+                disabled={!draftMadreObj}
               />
             </div>
           </div>
@@ -779,10 +917,62 @@ function ArbolGenealogicoInteractivo({
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
-        <PedigreeNodeCard roleLabel="Abuelo Paterno" ave={abueloPaterno} aveIdFallback={padre?.padreId} avesMap={avesMap} isCommonAncestor={commonIds.has(padre?.padreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Abuela Paterna" ave={abuelaPaterna} aveIdFallback={padre?.madreId} avesMap={avesMap} isCommonAncestor={commonIds.has(padre?.madreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Abuelo Materno" ave={abueloMaterno} aveIdFallback={madre?.padreId} avesMap={avesMap} isCommonAncestor={commonIds.has(madre?.padreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
-        <PedigreeNodeCard roleLabel="Abuela Materna" ave={abuelaMaterna} aveIdFallback={madre?.madreId} avesMap={avesMap} isCommonAncestor={commonIds.has(madre?.madreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
+        <PedigreeNodeCard
+          roleLabel="Abuelo Paterno"
+          ave={abueloPaterno}
+          aveIdFallback={padre?.padreId}
+          avesMap={avesMap}
+          isCommonAncestor={commonIds.has(padre?.padreId)}
+          border={border}
+          cardBg={bg}
+          bg={cardBg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Abuela Paterna"
+          ave={abuelaPaterna}
+          aveIdFallback={padre?.madreId}
+          avesMap={avesMap}
+          isCommonAncestor={commonIds.has(padre?.madreId)}
+          border={border}
+          cardBg={bg}
+          bg={cardBg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Abuelo Materno"
+          ave={abueloMaterno}
+          aveIdFallback={madre?.padreId}
+          avesMap={avesMap}
+          isCommonAncestor={commonIds.has(madre?.padreId)}
+          border={border}
+          cardBg={bg}
+          bg={cardBg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
+        <PedigreeNodeCard
+          roleLabel="Abuela Materna"
+          ave={abuelaMaterna}
+          aveIdFallback={madre?.madreId}
+          avesMap={avesMap}
+          isCommonAncestor={commonIds.has(madre?.madreId)}
+          border={border}
+          cardBg={bg}
+          bg={cardBg}
+          text={text}
+          muted={muted}
+          onFocusAve={setFocusedId}
+          onOpenFicha={onSelectFicha}
+        />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
@@ -1114,19 +1304,46 @@ export default function TrabaPro() {
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
 
-  function handleUpdateParentesco(targetAveId, nextPadreId, nextMadreId) {
+  function handleUpdateParentesco(targetAveId, lineagePayload) {
     if (!canEdit || !targetAveId) return;
+    const {
+      padreId = "",
+      madreId = "",
+      abueloPaternoId = "",
+      abuelaPaternaId = "",
+      abueloMaternoId = "",
+      abuelaMaternaId = "",
+    } = lineagePayload || {};
+
+    const cleanPadre = padreId === targetAveId ? "" : padreId;
+    const cleanMadre = madreId === targetAveId ? "" : madreId;
+
     setState((s) => ({
       ...s,
-      aves: s.aves.map((a) =>
-        a.id === targetAveId
-          ? {
-              ...a,
-              padreId: nextPadreId === targetAveId ? "" : nextPadreId,
-              madreId: nextMadreId === targetAveId ? "" : nextMadreId,
-            }
-          : a
-      ),
+      aves: s.aves.map((a) => {
+        if (a.id === targetAveId) {
+          return {
+            ...a,
+            padreId: cleanPadre,
+            madreId: cleanMadre,
+          };
+        }
+        if (cleanPadre && a.id === cleanPadre) {
+          return {
+            ...a,
+            padreId: abueloPaternoId === a.id ? "" : abueloPaternoId,
+            madreId: abuelaPaternaId === a.id ? "" : abuelaPaternaId,
+          };
+        }
+        if (cleanMadre && a.id === cleanMadre) {
+          return {
+            ...a,
+            padreId: abueloMaternoId === a.id ? "" : abueloMaternoId,
+            madreId: abuelaMaternaId === a.id ? "" : abuelaMaternaId,
+          };
+        }
+        return a;
+      }),
     }));
   }
 
