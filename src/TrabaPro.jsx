@@ -551,6 +551,9 @@ function ArbolGenealogicoInteractivo({
   aves,
   avesMap,
   consanguinidad,
+  canEdit = true,
+  onUpdateParentesco,
+  onToggleChildLink,
   border,
   cardBg,
   bg,
@@ -560,12 +563,26 @@ function ArbolGenealogicoInteractivo({
 }) {
   const [focusedId, setFocusedId] = useState(rootAve?.id || "");
   const [compareTargetId, setCompareTargetId] = useState("");
+  const [isEditingLineage, setIsEditingLineage] = useState(false);
+  const [padreDraft, setPadreDraft] = useState("");
+  const [madreDraft, setMadreDraft] = useState("");
+  const [childToLinkId, setChildToLinkId] = useState("");
 
   useEffect(() => {
     setFocusedId(rootAve?.id || "");
+    setIsEditingLineage(false);
   }, [rootAve?.id]);
 
   const currentAve = avesMap.get(focusedId) || rootAve;
+
+  useEffect(() => {
+    if (currentAve) {
+      setPadreDraft(currentAve.padreId || "");
+      setMadreDraft(currentAve.madreId || "");
+      setChildToLinkId("");
+    }
+  }, [currentAve?.id, currentAve?.padreId, currentAve?.madreId]);
+
   if (!currentAve) return null;
 
   const padre = currentAve.padreId ? avesMap.get(currentAve.padreId) : null;
@@ -589,6 +606,26 @@ function ArbolGenealogicoInteractivo({
     ? calculateConsanguinidad({ id: "cmp", padreId: currentAve.id, madreId: compareAve.id }, avesMap)
     : null;
 
+  const maleCandidates = aves.filter(
+    (a) => a.id !== currentAve.id && (a.sexo === "Gallo" || a.sexo === "Pollo")
+  );
+  const femaleCandidates = aves.filter(
+    (a) => a.id !== currentAve.id && (a.sexo === "Gallina" || a.sexo === "Polla")
+  );
+  const childCandidates = aves.filter(
+    (a) =>
+      a.id !== currentAve.id &&
+      a.padreId !== currentAve.id &&
+      a.madreId !== currentAve.id
+  );
+
+  function handleSaveLineage(e) {
+    e.preventDefault();
+    if (!canEdit || !onUpdateParentesco) return;
+    onUpdateParentesco(currentAve.id, padreDraft.trim(), madreDraft.trim());
+    setIsEditingLineage(false);
+  }
+
   return (
     <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
@@ -598,16 +635,148 @@ function ArbolGenealogicoInteractivo({
             Toca cualquier ancestro para centrar el linaje · Consanguinidad: <strong>{currentCons?.pct ?? 0}%</strong>
           </div>
         </div>
-        {currentAve.id !== rootAve?.id && (
-          <button
-            type="button"
-            onClick={() => setFocusedId(rootAve.id)}
-            style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
-          >
-            Volver a #{rootAve.placa}
-          </button>
-        )}
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => {
+                setPadreDraft(currentAve.padreId || "");
+                setMadreDraft(currentAve.madreId || "");
+                setIsEditingLineage((v) => !v);
+              }}
+              style={{
+                padding: "6px 12px",
+                borderRadius: 8,
+                border: `1px solid ${isEditingLineage ? "#2563eb" : border}`,
+                background: isEditingLineage ? "#2563eb" : bg,
+                color: isEditingLineage ? "#fff" : text,
+                fontWeight: 700,
+                fontSize: 12,
+                cursor: "pointer",
+              }}
+            >
+              {isEditingLineage ? "Cerrar edición" : "Editar parentesco"}
+            </button>
+          )}
+          {currentAve.id !== rootAve?.id && (
+            <button
+              type="button"
+              onClick={() => setFocusedId(rootAve.id)}
+              style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+            >
+              Volver a #{rootAve.placa}
+            </button>
+          )}
+        </div>
       </div>
+
+      {isEditingLineage && canEdit && (
+        <form
+          onSubmit={handleSaveLineage}
+          style={{
+            padding: 14,
+            borderRadius: 12,
+            background: bg,
+            border: "1px solid #2563eb",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 13.5 }}>
+              Editar linaje de #{currentAve.placa} · {currentAve.nombre}
+            </strong>
+            <span style={{ fontSize: 11.5, color: muted }}>
+              Puedes elegir del plantel o escribir un ID/placa externo
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <label style={{ fontSize: 11.5, fontWeight: 800, color: muted }}>PADRE (SEMENTAL)</label>
+                {padreDraft && (
+                  <button
+                    type="button"
+                    onClick={() => setPadreDraft("")}
+                    style={{ border: "none", background: "transparent", color: "#ef4444", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: 0 }}
+                  >
+                    Quitar padre
+                  </button>
+                )}
+              </div>
+              <select
+                value={maleCandidates.some((m) => m.id === padreDraft) ? padreDraft : ""}
+                onChange={(e) => setPadreDraft(e.target.value)}
+                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
+              >
+                <option value="">— Sin padre / Externo —</option>
+                {maleCandidates.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    #{m.placa} · {m.nombre} ({m.plumaje})
+                  </option>
+                ))}
+              </select>
+              <input
+                value={padreDraft}
+                onChange={(e) => setPadreDraft(e.target.value)}
+                placeholder="ID o placa del padre (ej. 109)"
+                style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12 }}
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <label style={{ fontSize: 11.5, fontWeight: 800, color: muted }}>MADRE (GALLINA)</label>
+                {madreDraft && (
+                  <button
+                    type="button"
+                    onClick={() => setMadreDraft("")}
+                    style={{ border: "none", background: "transparent", color: "#ef4444", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: 0 }}
+                  >
+                    Quitar madre
+                  </button>
+                )}
+              </div>
+              <select
+                value={femaleCandidates.some((h) => h.id === madreDraft) ? madreDraft : ""}
+                onChange={(e) => setMadreDraft(e.target.value)}
+                style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12.5 }}
+              >
+                <option value="">— Sin madre / Externa —</option>
+                {femaleCandidates.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    #{h.placa} · {h.nombre} ({h.plumaje})
+                  </option>
+                ))}
+              </select>
+              <input
+                value={madreDraft}
+                onChange={(e) => setMadreDraft(e.target.value)}
+                placeholder="ID o placa de la madre (ej. 204)"
+                style={{ padding: "7px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12 }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setIsEditingLineage(false)}
+              style={{ padding: "7px 12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}
+            >
+              Guardar parentesco
+            </button>
+          </div>
+        </form>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
         <PedigreeNodeCard roleLabel="Abuelo Paterno" ave={abueloPaterno} aveIdFallback={padre?.padreId} avesMap={avesMap} isCommonAncestor={commonIds.has(padre?.padreId)} border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onFocusAve={setFocusedId} onOpenFicha={onSelectFicha} />
@@ -644,17 +813,91 @@ function ArbolGenealogicoInteractivo({
           )}
         </div>
 
-        <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}` }}>
-          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Descendencia / Hijos ({children.length})</div>
+        <div style={{ padding: 12, borderRadius: 12, background: bg, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontWeight: 800, fontSize: 13 }}>Descendencia / Hijos ({children.length})</div>
           {children.length === 0 ? (
             <div style={{ fontSize: 12, color: muted }}>Sin crías registradas aún.</div>
           ) : (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {children.map((c) => (
-                <button key={c.id} type="button" onClick={() => onSelectFicha(c.id)} style={{ padding: "5px 9px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
-                  #{c.placa} {c.nombre}
-                </button>
+                <div
+                  key={c.id}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    padding: "3px 6px 3px 9px",
+                    borderRadius: 8,
+                    border: `1px solid ${border}`,
+                    background: cardBg,
+                    fontSize: 12,
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectFicha(c.id)}
+                    style={{ border: "none", background: "transparent", color: text, fontWeight: 700, fontSize: 12, cursor: "pointer", padding: 0 }}
+                  >
+                    #{c.placa} {c.nombre}
+                  </button>
+                  {isEditingLineage && canEdit && onToggleChildLink && (
+                    <button
+                      type="button"
+                      title="Desvincular hijo"
+                      onClick={() => onToggleChildLink(currentAve.id, c.id, "unlink")}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: "#ef4444",
+                        fontWeight: 800,
+                        fontSize: 12,
+                        cursor: "pointer",
+                        padding: "0 3px",
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               ))}
+            </div>
+          )}
+
+          {isEditingLineage && canEdit && onToggleChildLink && childCandidates.length > 0 && (
+            <div style={{ display: "flex", gap: 6, marginTop: 2 }}>
+              <select
+                value={childToLinkId}
+                onChange={(e) => setChildToLinkId(e.target.value)}
+                style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontSize: 11.5 }}
+              >
+                <option value="">Vincular hijo/a...</option>
+                {childCandidates.map((cand) => (
+                  <option key={cand.id} value={cand.id}>
+                    #{cand.placa} · {cand.nombre} ({cand.sexo})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={!childToLinkId}
+                onClick={() => {
+                  if (!childToLinkId) return;
+                  onToggleChildLink(currentAve.id, childToLinkId, "link");
+                  setChildToLinkId("");
+                }}
+                style={{
+                  padding: "6px 10px",
+                  borderRadius: 8,
+                  border: "none",
+                  background: childToLinkId ? "#2563eb" : border,
+                  color: "#fff",
+                  fontWeight: 700,
+                  fontSize: 11.5,
+                  cursor: childToLinkId ? "pointer" : "not-allowed",
+                }}
+              >
+                + Hijo
+              </button>
             </div>
           )}
         </div>
@@ -870,6 +1113,46 @@ export default function TrabaPro() {
 
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
+
+  function handleUpdateParentesco(targetAveId, nextPadreId, nextMadreId) {
+    if (!canEdit || !targetAveId) return;
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) =>
+        a.id === targetAveId
+          ? {
+              ...a,
+              padreId: nextPadreId === targetAveId ? "" : nextPadreId,
+              madreId: nextMadreId === targetAveId ? "" : nextMadreId,
+            }
+          : a
+      ),
+    }));
+  }
+
+  function handleToggleChildLink(parentAveId, childAveId, action) {
+    if (!canEdit || !parentAveId || !childAveId) return;
+    const parentObj = avesMap.get(parentAveId);
+    const isFemaleParent =
+      parentObj?.sexo === "Gallina" || parentObj?.sexo === "Polla";
+
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => {
+        if (a.id !== childAveId) return a;
+        if (action === "link") {
+          return isFemaleParent
+            ? { ...a, madreId: parentAveId }
+            : { ...a, padreId: parentAveId };
+        }
+        return {
+          ...a,
+          padreId: a.padreId === parentAveId ? "" : a.padreId,
+          madreId: a.madreId === parentAveId ? "" : a.madreId,
+        };
+      }),
+    }));
+  }
 
   const dashboardReport = useMemo(() => {
     const totalAves = state.aves.length;
@@ -2807,6 +3090,9 @@ export default function TrabaPro() {
               aves={state.aves}
               avesMap={avesMap}
               consanguinidad={activeCons}
+              canEdit={canEdit}
+              onUpdateParentesco={handleUpdateParentesco}
+              onToggleChildLink={handleToggleChildLink}
               border={border}
               cardBg={cardBg}
               bg={surfaceBg}
