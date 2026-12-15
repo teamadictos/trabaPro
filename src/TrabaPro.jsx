@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-
+ 
 const STORAGE_KEY = "trabapro_prototipo_v8";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 
