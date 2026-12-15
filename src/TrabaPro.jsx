@@ -1125,6 +1125,189 @@ function ArbolGenealogicoInteractivo({
   );
 }
 
+function BottomNavBar({
+  tab,
+  onSelectTab,
+  activeAve,
+  isDark,
+  border,
+  muted,
+  text,
+}) {
+  const navItems = [
+    {
+      id: "inicio",
+      label: "Inicio",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20h14V9.5" />
+        </svg>
+      ),
+    },
+    {
+      id: "inventario",
+      label: "Inventario",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 6h16" />
+          <path d="M4 12h16" />
+          <path d="M4 18h16" />
+        </svg>
+      ),
+    },
+    {
+      id: "cruces",
+      label: "Cruces",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="8" cy="8" r="3" />
+          <circle cx="16" cy="16" r="3" />
+          <path d="M10.5 10.5l3 3" />
+        </svg>
+      ),
+    },
+    {
+      id: "coliseo",
+      label: "Coliseo",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      ),
+    },
+    {
+      id: "equipo",
+      label: "Equipo",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      ),
+    },
+  ];
+
+  const showFichaChip = Boolean(activeAve) && tab !== "inicio" && tab !== "ficha";
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        bottom: 12,
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "min(680px, calc(100% - 20px))",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 6,
+        zIndex: 25,
+        pointerEvents: "none",
+      }}
+    >
+      {showFichaChip && (
+        <button
+          type="button"
+          onClick={() => onSelectTab("ficha")}
+          style={{
+            pointerEvents: "auto",
+            padding: "5px 12px",
+            borderRadius: 999,
+            border: "1px solid rgba(59, 130, 246, 0.45)",
+            background: isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.96)",
+            color: text,
+            fontSize: 11.5,
+            fontWeight: 700,
+            boxShadow: "0 6px 18px rgba(0, 0, 0, 0.22)",
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+          }}
+        >
+          <span style={{ color: "#3b82f6", fontWeight: 800 }}>Ficha activa:</span>
+          <span>#{activeAve.placa} · {activeAve.nombre}</span>
+        </button>
+      )}
+
+      <nav
+        aria-label="Navegación principal"
+        style={{
+          pointerEvents: "auto",
+          width: "100%",
+          background: isDark ? "rgba(17, 24, 39, 0.94)" : "rgba(255, 255, 255, 0.95)",
+          backdropFilter: "blur(14px)",
+          WebkitBackdropFilter: "blur(14px)",
+          border: `1px solid ${border}`,
+          borderRadius: 20,
+          boxShadow: isDark
+            ? "0 12px 32px rgba(0, 0, 0, 0.55)"
+            : "0 10px 25px rgba(15, 23, 42, 0.12)",
+          padding: "5px 6px",
+          display: "grid",
+          gridTemplateColumns: "repeat(5, 1fr)",
+          gap: 4,
+        }}
+      >
+        {navItems.map((item) => {
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              style={{
+                minHeight: 50,
+                padding: "7px 4px",
+                borderRadius: 14,
+                border: active ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid transparent",
+                background: active
+                  ? isDark
+                    ? "rgba(59, 130, 246, 0.2)"
+                    : "rgba(37, 99, 235, 0.12)"
+                  : "transparent",
+                color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
+                fontWeight: active ? 800 : 600,
+                fontSize: 11,
+                letterSpacing: "0.01em",
+                cursor: "pointer",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 3,
+                transition: "all 0.16s ease",
+              }}
+            >
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 18 }}>
+                {item.icon}
+              </span>
+              <span style={{ whiteSpace: "nowrap" }}>{item.label}</span>
+              <span
+                style={{
+                  width: active ? 16 : 0,
+                  height: 2.5,
+                  borderRadius: 999,
+                  background: active ? (isDark ? "#60a5fa" : "#2563eb") : "transparent",
+                  transition: "all 0.16s ease",
+                }}
+              />
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
 export default function TrabaPro() {
   const [state, setState] = useState(() => {
     const cleanDefault = {
@@ -1475,7 +1658,7 @@ export default function TrabaPro() {
       if (!q) return true;
       if (q === "cuido") return ave.estado.toLowerCase().includes("cuido");
       if (q === "ganó" || q === "gano") return (ave.peleas || []).some((p) => p.resultado === "Ganó");
-      const mMatch = q.match(/^marcados?\s+(\d+)$/);
+      const mMatch = q.match(/^marcados? (\d+)$/);
       if (mMatch) return String(ave.marcaje) === mMatch[1];
 
       const placaMatch =
@@ -2296,7 +2479,7 @@ export default function TrabaPro() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: pageBackdrop, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 88 }}>
+    <div style={{ minHeight: "100vh", background: pageBackdrop, color: text, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 104 }}>
       <header
         style={{
           position: "sticky",
@@ -3087,6 +3270,28 @@ export default function TrabaPro() {
 
         {state.tab === "ficha" && activeAve && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, tab: "inventario" }))}
+                style={{
+                  padding: "7px 12px",
+                  borderRadius: 10,
+                  border: `1px solid ${border}`,
+                  background: cardBg,
+                  color: text,
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <span>← Volver al inventario</span>
+              </button>
+            </div>
+
             <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -4365,78 +4570,15 @@ export default function TrabaPro() {
         </div>
       )}
 
-      <nav
-        style={{
-          position: "fixed",
-          bottom: 10,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "min(740px, calc(100% - 20px))",
-          background: isDark ? "rgba(17, 24, 39, 0.92)" : "rgba(255, 255, 255, 0.94)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          border: `1px solid ${border}`,
-          borderRadius: 18,
-          boxShadow: isDark
-            ? "0 12px 32px rgba(0, 0, 0, 0.55)"
-            : "0 10px 25px rgba(15, 23, 42, 0.12)",
-          padding: 5,
-          display: "grid",
-          gridTemplateColumns: "repeat(6, 1fr)",
-          gap: 4,
-          zIndex: 25,
-        }}
-      >
-        {[
-          { id: "inicio", label: "Inicio" },
-          { id: "inventario", label: "Inventario" },
-          { id: "ficha", label: "Ficha" },
-          { id: "cruces", label: "Cruces" },
-          { id: "coliseo", label: "Coliseo" },
-          { id: "equipo", label: "Equipo" },
-        ].map((item) => {
-          const active = state.tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setState((s) => ({ ...s, tab: item.id }))}
-              style={{
-                padding: "9px 4px",
-                borderRadius: 13,
-                border: active ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid transparent",
-                background: active
-                  ? isDark
-                    ? "rgba(59, 130, 246, 0.2)"
-                    : "rgba(37, 99, 235, 0.12)"
-                  : "transparent",
-                color: active ? (isDark ? "#60a5fa" : "#2563eb") : muted,
-                fontWeight: active ? 800 : 600,
-                fontSize: 11.5,
-                letterSpacing: "0.01em",
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-                transition: "all 0.18s ease",
-              }}
-            >
-              <span>{item.label}</span>
-              <span
-                style={{
-                  width: active ? 18 : 5,
-                  height: 3,
-                  borderRadius: 999,
-                  background: active ? (isDark ? "#60a5fa" : "#2563eb") : "transparent",
-                  transition: "all 0.18s ease",
-                }}
-              />
-            </button>
-          );
-        })}
-      </nav>
+      <BottomNavBar
+        tab={state.tab}
+        onSelectTab={(nextTab) => setState((s) => ({ ...s, tab: nextTab }))}
+        activeAve={activeAve}
+        isDark={isDark}
+        border={border}
+        muted={muted}
+        text={text}
+      />
     </div>
   );
 }
