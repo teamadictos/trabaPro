@@ -4,18 +4,18 @@ const STORAGE_KEY = "trabapro_state_v1";
 const LOGO_SRC = "/logo.png";
 
 const DEFAULT_AVE_PHOTOS = {
-  "ave-109": "/aves/109.jpg",
-  "ave-202": "/aves/202.jpg",
-  "ave-219": "/aves/219.jpg",
-  "ave-528": "/aves/528.jpg",
-  "ave-641": "/aves/641.jpg",
-  "ave-712": "/aves/712.jpg",
-  "109": "/aves/109.jpg",
-  "202": "/aves/202.jpg",
-  "219": "/aves/219.jpg",
-  "528": "/aves/528.jpg",
-  "641": "/aves/641.jpg",
-  "712": "/aves/712.jpg",
+  "ave-109": "/aves/109.png",
+  "ave-202": "/aves/202.png",
+  "ave-219": "/aves/219.png",
+  "ave-528": "/aves/528.png",
+  "ave-641": "/aves/641.png",
+  "ave-712": "/aves/712.png",
+  "109": "/aves/109.png",
+  "202": "/aves/202.png",
+  "219": "/aves/219.png",
+  "528": "/aves/528.png",
+  "641": "/aves/641.png",
+  "712": "/aves/712.png",
 };
 
 const ESTADOS_AVE = [
@@ -38,7 +38,7 @@ const INITIAL_AVES = [
     estado: "Entrenamiento",
     galpon: "Galpón A",
     anio: "2025",
-    fotoUrl: "/aves/641.jpg",
+    fotoUrl: "/aves/641.png",
     padreId: "ave-528",
     madreId: "ave-219",
     abueloPaternoId: "ave-712",
@@ -88,7 +88,7 @@ const INITIAL_AVES = [
     estado: "Cría",
     galpon: "Galpón B",
     anio: "2024",
-    fotoUrl: "/aves/528.jpg",
+    fotoUrl: "/aves/528.png",
     padreId: "ave-712",
     madreId: "ave-202",
     abueloPaternoId: "",
@@ -131,7 +131,7 @@ const INITIAL_AVES = [
     estado: "Cría",
     galpon: "Galpón C",
     anio: "2024",
-    fotoUrl: "/aves/219.jpg",
+    fotoUrl: "/aves/219.png",
     padreId: "ave-109",
     madreId: "",
     abueloPaternoId: "",
@@ -153,7 +153,7 @@ const INITIAL_AVES = [
     estado: "Descanso",
     galpon: "Galpón B",
     anio: "2023",
-    fotoUrl: "/aves/712.jpg",
+    fotoUrl: "/aves/712.png",
     padreId: "",
     madreId: "",
     abueloPaternoId: "",
@@ -196,7 +196,7 @@ const INITIAL_AVES = [
     estado: "Cría",
     galpon: "Galpón C",
     anio: "2023",
-    fotoUrl: "/aves/202.jpg",
+    fotoUrl: "/aves/202.png",
     padreId: "",
     madreId: "",
     abueloPaternoId: "",
@@ -218,7 +218,7 @@ const INITIAL_AVES = [
     estado: "Entrenamiento",
     galpon: "Galpón A",
     anio: "2024",
-    fotoUrl: "/aves/109.jpg",
+    fotoUrl: "/aves/109.png",
     padreId: "",
     madreId: "",
     abueloPaternoId: "",
@@ -362,7 +362,7 @@ function getBirdImageSrc(ave) {
   const cleanPlaca = ave.placa ? String(ave.placa).trim() : "";
   const byPlaca = cleanPlaca ? DEFAULT_AVE_PHOTOS[cleanPlaca] : "";
   if (byPlaca) return byPlaca;
-  if (cleanPlaca) return `/aves/${cleanPlaca}.jpg`;
+  if (cleanPlaca) return `/aves/${cleanPlaca}.png`;
   return makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
 }
 
@@ -1536,7 +1536,7 @@ export default function TrabaPro() {
             const fallbackPhoto =
               DEFAULT_AVE_PHOTOS[String(a.id || "").trim()] ||
               DEFAULT_AVE_PHOTOS[cleanPlaca] ||
-              (cleanPlaca ? `/aves/${cleanPlaca}.jpg` : "");
+              (cleanPlaca ? `/aves/${cleanPlaca}.png` : "");
             return {
               ...a,
               fotoUrl:
@@ -2109,7 +2109,7 @@ export default function TrabaPro() {
     const resolvedPhoto =
       (newAveForm.fotoUrl || "").trim() ||
       DEFAULT_AVE_PHOTOS[cleanPlaca] ||
-      `/aves/${cleanPlaca}.jpg`;
+      `/aves/${cleanPlaca}.png`;
     const created = {
       id: `ave-${Date.now()}`,
       placa: cleanPlaca,
