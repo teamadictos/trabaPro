@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
- 
+
 const STORAGE_KEY = "trabapro_prototipo_v8";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 
@@ -1052,6 +1052,299 @@ export default function TrabaPro() {
     }));
   }
 
+  function renderBuscadorEjemplares(compactInInicio = false) {
+    return (
+      <div
+        style={{
+          background: cardBg,
+          border: `1px solid ${border}`,
+          borderRadius: 16,
+          padding: 14,
+          marginBottom: compactInInicio ? 0 : 14,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: muted }}>
+            {compactInInicio ? "Buscador de Ejemplares · " : ""}
+            Mostrando <strong style={{ color: text }}>{filteredAves.length}</strong> de{" "}
+            <strong style={{ color: text }}>{state.aves.length}</strong> ejemplares
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span>Buscar en:</span>
+              <select
+                value={state.searchScope}
+                onChange={(e) => setState((s) => ({ ...s, searchScope: e.target.value }))}
+                style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
+              >
+                <option value="TODOS">Todo el registro</option>
+                <option value="PLACA_NOMBRE">Placa / Nombre</option>
+                <option value="PLUMAJE_MARCA">Plumaje / Marca</option>
+                <option value="GALPON_CASTADOR">Galpón / Castador</option>
+                <option value="LINAJE_PELEA">Padre / Madre / Pelea</option>
+              </select>
+            </label>
+
+            <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span>Ordenar:</span>
+              <select
+                value={state.sortBy}
+                onChange={(e) => setState((s) => ({ ...s, sortBy: e.target.value }))}
+                style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
+              >
+                <option value="PLACA">Placa</option>
+                <option value="NOMBRE">Nombre (A-Z)</option>
+                <option value="VICTORIAS">Más victorias</option>
+                <option value="PESO">Mayor peso</option>
+                <option value="ANIO">Año más reciente</option>
+              </select>
+            </label>
+
+            {hasActiveSearchOrFilters && (
+              <button
+                type="button"
+                onClick={clearAllSearchFilters}
+                style={{
+                  padding: "6px 10px",
+                  borderRadius: 8,
+                  border: "1px solid rgba(239, 68, 68, 0.45)",
+                  background: isDark ? "rgba(239, 68, 68, 0.15)" : "#fef2f2",
+                  color: "#ef4444",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Limpiar filtros
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div style={{ position: "relative", flex: 1, minWidth: 220, display: "flex", alignItems: "center" }}>
+            <input
+              value={state.search}
+              onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
+              placeholder='Busca placa, nombre, plumaje, padre (#109), oponente o "cuido"...'
+              style={{
+                width: "100%",
+                padding: state.search ? "10px 34px 10px 12px" : "10px 12px",
+                borderRadius: 10,
+                border: `1px solid ${border}`,
+                background: surfaceBg,
+                color: text,
+                fontSize: 14,
+              }}
+            />
+            {state.search && (
+              <button
+                type="button"
+                aria-label="Borrar búsqueda"
+                onClick={() => setState((s) => ({ ...s, search: "" }))}
+                style={{
+                  position: "absolute",
+                  right: 8,
+                  width: 22,
+                  height: 22,
+                  borderRadius: "50%",
+                  border: "none",
+                  background: isDark ? "#233047" : "#e2e8f0",
+                  color: text,
+                  fontWeight: 800,
+                  fontSize: 12,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
+            style={{
+              padding: "10px 14px",
+              borderRadius: 10,
+              border: state.keypadOpen ? "1px solid #3b82f6" : `1px solid ${border}`,
+              background: state.keypadOpen ? (isDark ? "rgba(59,130,246,0.2)" : "#eff6ff") : surfaceBg,
+              color: state.keypadOpen ? "#3b82f6" : text,
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            123 Placa
+          </button>
+
+          {compactInInicio ? (
+            <button
+              type="button"
+              onClick={() => setState((s) => ({ ...s, tab: "inventario" }))}
+              style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+            >
+              Ver en Inventario ({filteredAves.length})
+            </button>
+          ) : (
+            canEdit && (
+              <button
+                type="button"
+                onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
+                style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
+              >
+                + Nueva Ave
+              </button>
+            )
+          )}
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {[
+            {
+              label: "En Cuido",
+              active: state.estadoFilter.toLowerCase() === "cuido",
+              onClick: () =>
+                setState((s) => ({
+                  ...s,
+                  estadoFilter: s.estadoFilter.toLowerCase() === "cuido" ? "TODOS" : "Cuido",
+                })),
+            },
+            {
+              label: "Ganaron",
+              active: state.search.trim().toLowerCase() === "ganó",
+              onClick: () =>
+                setState((s) => ({
+                  ...s,
+                  search: s.search.trim().toLowerCase() === "ganó" ? "" : "Ganó",
+                })),
+            },
+            {
+              label: "Gallos",
+              active: state.sexoFilter === "Gallo",
+              onClick: () =>
+                setState((s) => ({
+                  ...s,
+                  sexoFilter: s.sexoFilter === "Gallo" ? "TODOS" : "Gallo",
+                })),
+            },
+            {
+              label: "Gallinas",
+              active: state.sexoFilter === "Gallina",
+              onClick: () =>
+                setState((s) => ({
+                  ...s,
+                  sexoFilter: s.sexoFilter === "Gallina" ? "TODOS" : "Gallina",
+                })),
+            },
+            {
+              label: "Alerta peso ≥1 oz",
+              active: state.alertaPesoOnly,
+              onClick: () => setState((s) => ({ ...s, alertaPesoOnly: !s.alertaPesoOnly })),
+            },
+            {
+              label: "Sin genealogía",
+              active: state.sinGenealogiaOnly,
+              onClick: () => setState((s) => ({ ...s, sinGenealogiaOnly: !s.sinGenealogiaOnly })),
+            },
+            {
+              label: "Marcaje 8",
+              active: String(state.marcajeFilter) === "8",
+              onClick: () =>
+                setState((s) => ({
+                  ...s,
+                  marcajeFilter: String(s.marcajeFilter) === "8" ? "TODOS" : "8",
+                })),
+            },
+          ].map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={chip.onClick}
+              style={{
+                padding: "5px 10px",
+                borderRadius: 999,
+                border: chip.active ? "1px solid #3b82f6" : `1px solid ${border}`,
+                background: chip.active ? (isDark ? "rgba(59,130,246,0.22)" : "#dbeafe") : surfaceBg,
+                color: chip.active ? (isDark ? "#93c5fd" : "#1d4ed8") : muted,
+                fontSize: 12,
+                fontWeight: chip.active ? 800 : 600,
+                cursor: "pointer",
+              }}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
+        {state.keypadOpen && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, background: surfaceBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
+                  else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
+                  else setState((s) => ({ ...s, search: s.search + k }));
+                }}
+                style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {compactInInicio && (state.search.trim() || hasActiveSearchOrFilters) && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8, paddingTop: 4 }}>
+            {filteredAves.slice(0, 6).map((ave) => {
+              const rec = getRecordSummary(ave.peleas);
+              return (
+                <div
+                  key={ave.id}
+                  onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                  style={{
+                    padding: 10,
+                    borderRadius: 10,
+                    background: surfaceBg,
+                    border: `1px solid ${border}`,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    cursor: "pointer",
+                  }}
+                >
+                  <img
+                    src={getBirdImageSrc(ave)}
+                    alt={ave.nombre}
+                    onError={(e) => {
+                      e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                    }}
+                    style={{ width: 38, height: 38, borderRadius: 8, objectFit: "cover", border: `1px solid ${border}`, flexShrink: 0 }}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      #{ave.placa} · {ave.nombre}
+                    </div>
+                    <div style={{ fontSize: 11, color: muted }}>
+                      {ave.estado} · {rec.textoCorto}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const globalStats = useMemo(() => {
     let v = 0, d = 0, t = 0, n = 0;
     for (const ave of state.aves) {
@@ -1828,6 +2121,8 @@ export default function TrabaPro() {
               </div>
             </section>
 
+            {renderBuscadorEjemplares(true)}
+
             <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 12 }}>
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 16 }}>
                 <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Reporte por Estado del Ave</div>
@@ -2016,242 +2311,7 @@ export default function TrabaPro() {
 
         {state.tab === "inventario" && (
           <div>
-            <div
-              style={{
-                background: cardBg,
-                border: `1px solid ${border}`,
-                borderRadius: 16,
-                padding: 14,
-                marginBottom: 14,
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-              }}
-            >
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: muted }}>
-                  Mostrando <strong style={{ color: text }}>{filteredAves.length}</strong> de{" "}
-                  <strong style={{ color: text }}>{state.aves.length}</strong> ejemplares
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <span>Buscar en:</span>
-                    <select
-                      value={state.searchScope}
-                      onChange={(e) => setState((s) => ({ ...s, searchScope: e.target.value }))}
-                      style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
-                    >
-                      <option value="TODOS">Todo el registro</option>
-                      <option value="PLACA_NOMBRE">Placa / Nombre</option>
-                      <option value="PLUMAJE_MARCA">Plumaje / Marca</option>
-                      <option value="GALPON_CASTADOR">Galpón / Castador</option>
-                      <option value="LINAJE_PELEA">Padre / Madre / Pelea</option>
-                    </select>
-                  </label>
-
-                  <label style={{ fontSize: 12, fontWeight: 700, color: muted, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <span>Ordenar:</span>
-                    <select
-                      value={state.sortBy}
-                      onChange={(e) => setState((s) => ({ ...s, sortBy: e.target.value }))}
-                      style={{ padding: "6px 8px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 12 }}
-                    >
-                      <option value="PLACA">Placa</option>
-                      <option value="NOMBRE">Nombre (A-Z)</option>
-                      <option value="VICTORIAS">Más victorias</option>
-                      <option value="PESO">Mayor peso</option>
-                      <option value="ANIO">Año más reciente</option>
-                    </select>
-                  </label>
-
-                  {hasActiveSearchOrFilters && (
-                    <button
-                      type="button"
-                      onClick={clearAllSearchFilters}
-                      style={{
-                        padding: "6px 10px",
-                        borderRadius: 8,
-                        border: "1px solid rgba(239, 68, 68, 0.45)",
-                        background: isDark ? "rgba(239, 68, 68, 0.15)" : "#fef2f2",
-                        color: "#ef4444",
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      Limpiar filtros
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <div style={{ position: "relative", flex: 1, minWidth: 220, display: "flex", alignItems: "center" }}>
-                  <input
-                    value={state.search}
-                    onChange={(e) => setState((s) => ({ ...s, search: e.target.value }))}
-                    placeholder='Busca placa, nombre, plumaje, padre (#109), oponente o "cuido"...'
-                    style={{
-                      width: "100%",
-                      padding: state.search ? "10px 34px 10px 12px" : "10px 12px",
-                      borderRadius: 10,
-                      border: `1px solid ${border}`,
-                      background: surfaceBg,
-                      color: text,
-                      fontSize: 14,
-                    }}
-                  />
-                  {state.search && (
-                    <button
-                      type="button"
-                      aria-label="Borrar búsqueda"
-                      onClick={() => setState((s) => ({ ...s, search: "" }))}
-                      style={{
-                        position: "absolute",
-                        right: 8,
-                        width: 22,
-                        height: 22,
-                        borderRadius: "50%",
-                        border: "none",
-                        background: isDark ? "#233047" : "#e2e8f0",
-                        color: text,
-                        fontWeight: 800,
-                        fontSize: 12,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setState((s) => ({ ...s, keypadOpen: !s.keypadOpen }))}
-                  style={{
-                    padding: "10px 14px",
-                    borderRadius: 10,
-                    border: state.keypadOpen ? "1px solid #3b82f6" : `1px solid ${border}`,
-                    background: state.keypadOpen ? (isDark ? "rgba(59,130,246,0.2)" : "#eff6ff") : surfaceBg,
-                    color: state.keypadOpen ? "#3b82f6" : text,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  123 Placa
-                </button>
-
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => ({ ...s, showNewAveModal: true }))}
-                    style={{ padding: "10px 14px", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-                  >
-                    + Nueva Ave
-                  </button>
-                )}
-              </div>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {[
-                  {
-                    label: "En Cuido",
-                    active: state.estadoFilter.toLowerCase() === "cuido",
-                    onClick: () =>
-                      setState((s) => ({
-                        ...s,
-                        estadoFilter: s.estadoFilter.toLowerCase() === "cuido" ? "TODOS" : "Cuido",
-                      })),
-                  },
-                  {
-                    label: "Ganaron",
-                    active: state.search.trim().toLowerCase() === "ganó",
-                    onClick: () =>
-                      setState((s) => ({
-                        ...s,
-                        search: s.search.trim().toLowerCase() === "ganó" ? "" : "Ganó",
-                      })),
-                  },
-                  {
-                    label: "Gallos",
-                    active: state.sexoFilter === "Gallo",
-                    onClick: () =>
-                      setState((s) => ({
-                        ...s,
-                        sexoFilter: s.sexoFilter === "Gallo" ? "TODOS" : "Gallo",
-                      })),
-                  },
-                  {
-                    label: "Gallinas",
-                    active: state.sexoFilter === "Gallina",
-                    onClick: () =>
-                      setState((s) => ({
-                        ...s,
-                        sexoFilter: s.sexoFilter === "Gallina" ? "TODOS" : "Gallina",
-                      })),
-                  },
-                  {
-                    label: "Alerta peso ≥1 oz",
-                    active: state.alertaPesoOnly,
-                    onClick: () => setState((s) => ({ ...s, alertaPesoOnly: !s.alertaPesoOnly })),
-                  },
-                  {
-                    label: "Sin genealogía",
-                    active: state.sinGenealogiaOnly,
-                    onClick: () => setState((s) => ({ ...s, sinGenealogiaOnly: !s.sinGenealogiaOnly })),
-                  },
-                  {
-                    label: "Marcaje 8",
-                    active: String(state.marcajeFilter) === "8",
-                    onClick: () =>
-                      setState((s) => ({
-                        ...s,
-                        marcajeFilter: String(s.marcajeFilter) === "8" ? "TODOS" : "8",
-                      })),
-                  },
-                ].map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    onClick={chip.onClick}
-                    style={{
-                      padding: "5px 10px",
-                      borderRadius: 999,
-                      border: chip.active ? "1px solid #3b82f6" : `1px solid ${border}`,
-                      background: chip.active ? (isDark ? "rgba(59,130,246,0.22)" : "#dbeafe") : surfaceBg,
-                      color: chip.active ? (isDark ? "#93c5fd" : "#1d4ed8") : muted,
-                      fontSize: 12,
-                      fontWeight: chip.active ? 800 : 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-
-              {state.keypadOpen && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, background: surfaceBg, padding: 12, borderRadius: 12, border: `1px solid ${border}` }}>
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Listo"].map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => {
-                        if (k === "Borrar") setState((s) => ({ ...s, search: s.search.slice(0, -1) }));
-                        else if (k === "Listo") setState((s) => ({ ...s, keypadOpen: false }));
-                        else setState((s) => ({ ...s, search: s.search + k }));
-                      }}
-                      style={{ padding: "12px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 700, fontSize: 16, cursor: "pointer" }}
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {renderBuscadorEjemplares(false)}
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
               <select value={state.sexoFilter} onChange={(e) => setState((s) => ({ ...s, sexoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
