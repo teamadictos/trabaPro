@@ -3,6 +3,94 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 const STORAGE_KEY = "trabapro_prototipo_v8";
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.png`;
 
+const ESTADOS_AVE = [
+  { value: "Activo", label: "Activo", color: "#16a34a" },
+  { value: "Entrenamiento", label: "Entrenamiento", color: "#2563eb" },
+  { value: "Cría", label: "Cría", color: "#8b5cf6" },
+  { value: "Vendido", label: "Vendido", color: "#d97706" },
+  { value: "Donado", label: "Donado", color: "#0d9488" },
+  { value: "Fallecido", label: "Fallecido", color: "#ef4444" },
+];
+
+function getEstadoMeta(estado) {
+  const raw = String(estado || "").trim();
+  const clean = raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const found = ESTADOS_AVE.find((item) => {
+    const itemNorm = item.value
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    return itemNorm === clean;
+  });
+
+  if (found) return found;
+  if (clean === "cuido") {
+    return { value: "Entrenamiento", label: "Entrenamiento", color: "#2563eb" };
+  }
+  if (clean === "reproductor") {
+    return { value: "Cría", label: "Cría", color: "#8b5cf6" };
+  }
+  if (clean === "descanso" || clean === "gano" || clean === "ganó") {
+    return { value: "Activo", label: "Activo", color: "#16a34a" };
+  }
+  return {
+    value: raw || "Activo",
+    label: raw || "Activo",
+    color: "#64748b",
+  };
+}
+
+function isEstadoEntrenamiento(estado) {
+  const clean = String(estado || "").trim().toLowerCase();
+  return clean === "entrenamiento" || clean === "cuido";
+}
+
+function isEstadoCria(estado) {
+  const clean = String(estado || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return clean === "cria" || clean === "reproductor";
+}
+
+function EstadoBadge({ estado, border, surfaceBg, text }) {
+  const meta = getEstadoMeta(estado);
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        padding: "3px 9px",
+        borderRadius: 999,
+        border: `1px solid ${border || "#233047"}`,
+        background: surfaceBg || "transparent",
+        color: text || "inherit",
+        fontSize: 12,
+        fontWeight: 700,
+        lineHeight: 1.2,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: "50%",
+          backgroundColor: meta.color,
+          flexShrink: 0,
+        }}
+      />
+      <span>{meta.label}</span>
+    </span>
+  );
+}
+
 function makeBirdSvgDataUrl(plumaje = "Gallino", sexo = "Gallo") {
   const palette = {
     Gallino: { body: "#b91c1c", accent: "#f59e0b", wing: "#7f1d1d" },
@@ -94,7 +182,7 @@ const INITIAL_DATA = {
       nombre: "Relámpago",
       plumaje: "Gallino",
       sexo: "Gallo",
-      estado: "Cuido",
+      estado: "Entrenamiento",
       galpon: "Galpón A",
       marcaje: 8,
       anio: 2025,
@@ -103,13 +191,13 @@ const INITIAL_DATA = {
       madreId: "204",
       fotoUrl: "/aves/641.png",
       pesos: [
-        { fecha: "02 Dic", lb: 4, oz: 2, dec: 0, nota: "Entrada a cuido" },
+        { fecha: "02 Dic", lb: 4, oz: 2, dec: 0, nota: "Entrada a entrenamiento" },
         { fecha: "05 Dic", lb: 4, oz: 1, dec: 5, nota: "Trabajo suave" },
         { fecha: "08 Dic", lb: 4, oz: 1, dec: 0, nota: "Tope 1" },
-        { fecha: "10 Dic", lb: 4, oz: 0, dec: 8, nota: "Cuido estable" },
+        { fecha: "10 Dic", lb: 4, oz: 0, dec: 8, nota: "Peso estable" },
       ],
       trabajos: [
-        { fecha: "10 Dic", tipo: "Cuido", detalle: "Sol 20m + caminadora + vitamina B12" },
+        { fecha: "10 Dic", tipo: "Entrenamiento", detalle: "Sol 20m + caminadora + vitamina B12" },
         { fecha: "08 Dic", tipo: "Tope", detalle: "Tope de 3 min con sparring #690 · buena espuela" },
       ],
       peleas: [
@@ -137,7 +225,7 @@ const INITIAL_DATA = {
       nombre: "Sombra Negra",
       plumaje: "Negro",
       sexo: "Gallo",
-      estado: "Ganó",
+      estado: "Activo",
       galpon: "Galpón A",
       marcaje: 8,
       anio: 2025,
@@ -180,7 +268,7 @@ const INITIAL_DATA = {
         },
       ],
       chat: [
-        { autor: "Carlos (Cuido)", hora: "06:40 AM", texto: "Hoy marcó 1.2 oz menos que en el primer control." },
+        { autor: "Carlos (Entrenamiento)", hora: "06:40 AM", texto: "Hoy marcó 1.2 oz menos que en el primer control." },
       ],
     },
     {
@@ -189,7 +277,7 @@ const INITIAL_DATA = {
       nombre: "Giro Real",
       plumaje: "Giro",
       sexo: "Gallo",
-      estado: "Descanso",
+      estado: "Activo",
       galpon: "Galpón B",
       marcaje: 4,
       anio: 2024,
@@ -268,7 +356,7 @@ const INITIAL_DATA = {
       nombre: "El Padrino",
       plumaje: "Indio",
       sexo: "Gallo",
-      estado: "Reproductor",
+      estado: "Cría",
       galpon: "Galpón D",
       marcaje: 8,
       anio: 2023,
@@ -1418,19 +1506,6 @@ export default function TrabaPro() {
   });
   const [showMontosDashboard, setShowMontosDashboard] = useState(true);
 
-  useEffect(() => {
-    function onKeyDown(e) {
-      const tag = e.target?.tagName?.toLowerCase();
-      const isTyping = tag === "input" || tag === "textarea" || tag === "select";
-      if (e.key === "/" && !isTyping) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
   const [newAve, setNewAve] = useState({
     placa: "",
     colorPlaca: "",
@@ -1479,13 +1554,42 @@ export default function TrabaPro() {
     oz: 0,
     dec: 0,
     notaPeso: "Control diario",
-    tipoTrabajo: "Cuido",
+    tipoTrabajo: "Entrenamiento",
     detalleTrabajo: "Sol + ejercicio + agua fresca",
     chatMsg: "",
   });
 
   const [bulkGalpon, setBulkGalpon] = useState("Galpón B");
   const [bulkEstado, setBulkEstado] = useState("");
+
+  const [isEditingAve, setIsEditingAve] = useState(false);
+  const [editAveForm, setEditAveForm] = useState({
+    placa: "",
+    nombre: "",
+    plumaje: "Gallino",
+    sexo: "Gallo",
+    estado: "Activo",
+    galpon: "Galpón A",
+    marcaje: 0,
+    anio: 2025,
+    castador: "Don Tomás",
+    padreId: "",
+    madreId: "",
+    fotoUrl: "",
+  });
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      const tag = e.target?.tagName?.toLowerCase();
+      const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+      if (e.key === "/" && !isTyping) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     try {
@@ -1510,7 +1614,7 @@ export default function TrabaPro() {
         nombre: activeAve.nombre || "",
         plumaje: activeAve.plumaje || "Gallino",
         sexo: activeAve.sexo || "Gallo",
-        estado: activeAve.estado || "Cuido",
+        estado: getEstadoMeta(activeAve.estado).value,
         galpon: activeAve.galpon || "Galpón A",
         marcaje: activeAve.marcaje ?? 0,
         anio: activeAve.anio || 2025,
@@ -1532,22 +1636,6 @@ export default function TrabaPro() {
     }
   }, [activeAve?.id]);
 
-  const [isEditingAve, setIsEditingAve] = useState(false);
-  const [editAveForm, setEditAveForm] = useState({
-    placa: "",
-    nombre: "",
-    plumaje: "Gallino",
-    sexo: "Gallo",
-    estado: "Cuido",
-    galpon: "Galpón A",
-    marcaje: 0,
-    anio: 2025,
-    castador: "Don Tomás",
-    padreId: "",
-    madreId: "",
-    fotoUrl: "",
-  });
-
   const canEdit = state.role === "administrador" || state.role === "cuido" || state.role === "personalizado";
   const canEditPlaca = state.role === "administrador";
 
@@ -1562,8 +1650,23 @@ export default function TrabaPro() {
       abuelaMaternaId = "",
     } = lineagePayload || {};
 
-    const cleanPadre = padreId === targetAveId ? "" : padreId;
-    const cleanMadre = madreId === targetAveId ? "" : madreId;
+    let cleanPadre = padreId === targetAveId ? "" : padreId;
+    let cleanMadre = madreId === targetAveId ? "" : madreId;
+    if (cleanPadre && cleanMadre && cleanPadre === cleanMadre) {
+      cleanMadre = "";
+    }
+
+    let cleanAbPat = abueloPaternoId === cleanPadre ? "" : abueloPaternoId;
+    let cleanAbMat = abuelaPaternaId === cleanPadre ? "" : abuelaPaternaId;
+    if (cleanAbPat && cleanAbMat && cleanAbPat === cleanAbMat) {
+      cleanAbMat = "";
+    }
+
+    let cleanAbMatPadre = abueloMaternoId === cleanMadre ? "" : abueloMaternoId;
+    let cleanAbMatMadre = abuelaMaternaId === cleanMadre ? "" : abuelaMaternaId;
+    if (cleanAbMatPadre && cleanAbMatMadre && cleanAbMatPadre === cleanAbMatMadre) {
+      cleanAbMatMadre = "";
+    }
 
     setState((s) => ({
       ...s,
@@ -1578,15 +1681,15 @@ export default function TrabaPro() {
         if (cleanPadre && a.id === cleanPadre) {
           return {
             ...a,
-            padreId: abueloPaternoId === a.id ? "" : abueloPaternoId,
-            madreId: abuelaPaternaId === a.id ? "" : abuelaPaternaId,
+            padreId: cleanAbPat,
+            madreId: cleanAbMat,
           };
         }
         if (cleanMadre && a.id === cleanMadre) {
           return {
             ...a,
-            padreId: abueloMaternoId === a.id ? "" : abueloMaternoId,
-            madreId: abuelaMaternaId === a.id ? "" : abuelaMaternaId,
+            padreId: cleanAbMatPadre,
+            madreId: cleanAbMatMadre,
           };
         }
         return a;
@@ -1622,8 +1725,8 @@ export default function TrabaPro() {
     const totalAves = state.aves.length;
     const machos = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo");
     const hembras = state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla");
-    const enCuido = state.aves.filter((a) => a.estado === "Cuido");
-    const reproductores = state.aves.filter((a) => a.estado === "Reproductor" || a.estado === "Cría");
+    const enEntrenamiento = state.aves.filter((a) => isEstadoEntrenamiento(a.estado));
+    const crias = state.aves.filter((a) => isEstadoCria(a.estado));
 
     let v = 0, d = 0, t = 0, n = 0, totalMontos = 0;
     const alertasPeso = [];
@@ -1654,16 +1757,25 @@ export default function TrabaPro() {
     const promedio = v + d > 0 ? Math.round((v / (v + d)) * 1000) : 0;
 
     const estadoCountsMap = {};
+    for (const meta of ESTADOS_AVE) {
+      estadoCountsMap[meta.value] = 0;
+    }
     for (const ave of state.aves) {
-      const key = ave.estado || "Activo";
+      const meta = getEstadoMeta(ave.estado);
+      const key = meta.value || "Activo";
       estadoCountsMap[key] = (estadoCountsMap[key] || 0) + 1;
     }
     const porEstado = Object.entries(estadoCountsMap)
-      .map(([estado, count]) => ({
-        estado,
-        count,
-        pct: totalAves > 0 ? Math.round((count / totalAves) * 100) : 0,
-      }))
+      .map(([estado, count]) => {
+        const meta = getEstadoMeta(estado);
+        return {
+          estado: meta.value,
+          label: meta.label,
+          color: meta.color,
+          count,
+          pct: totalAves > 0 ? Math.round((count / totalAves) * 100) : 0,
+        };
+      })
       .sort((a, b) => b.count - a.count);
 
     const galponCountsMap = {};
@@ -1692,8 +1804,8 @@ export default function TrabaPro() {
       totalAves,
       machosCount: machos.length,
       hembrasCount: hembras.length,
-      enCuidoCount: enCuido.length,
-      reproductoresCount: reproductores.length,
+      enEntrenamientoCount: enEntrenamiento.length,
+      criasCount: crias.length,
       v,
       d,
       t,
@@ -1711,7 +1823,11 @@ export default function TrabaPro() {
     const q = state.search.trim().toLowerCase();
     const matched = state.aves.filter((ave) => {
       if (state.sexoFilter !== "TODOS" && ave.sexo !== state.sexoFilter) return false;
-      if (state.estadoFilter !== "TODOS" && ave.estado.toLowerCase() !== state.estadoFilter.toLowerCase()) return false;
+      if (state.estadoFilter !== "TODOS") {
+        const aveMeta = getEstadoMeta(ave.estado);
+        const filterMeta = getEstadoMeta(state.estadoFilter);
+        if (aveMeta.value.toLowerCase() !== filterMeta.value.toLowerCase()) return false;
+      }
       if (state.galponFilter !== "TODOS" && ave.galpon !== state.galponFilter) return false;
       if (state.marcajeFilter !== "TODOS" && String(ave.marcaje) !== String(state.marcajeFilter)) return false;
       if (state.yearFilter !== "TODOS" && String(ave.anio) !== String(state.yearFilter)) return false;
@@ -1720,7 +1836,7 @@ export default function TrabaPro() {
       if (state.sinGenealogiaOnly && (ave.padreId || ave.madreId)) return false;
 
       if (!q) return true;
-      if (q === "cuido") return ave.estado.toLowerCase().includes("cuido");
+      if (q === "cuido" || q === "entrenamiento") return isEstadoEntrenamiento(ave.estado);
       if (q === "ganó" || q === "gano") return (ave.peleas || []).some((p) => p.resultado === "Ganó");
       const mMatch = q.match(/^marcados? (\d+)$/);
       if (mMatch) return String(ave.marcaje) === mMatch[1];
@@ -1737,7 +1853,8 @@ export default function TrabaPro() {
       const galponCastadorMatch =
         String(ave.galpon || "").toLowerCase().includes(q) ||
         String(ave.castador || "").toLowerCase().includes(q) ||
-        String(ave.estado || "").toLowerCase().includes(q);
+        String(ave.estado || "").toLowerCase().includes(q) ||
+        getEstadoMeta(ave.estado).label.toLowerCase().includes(q);
       const padreObj = ave.padreId ? avesMap.get(ave.padreId) : null;
       const madreObj = ave.madreId ? avesMap.get(ave.madreId) : null;
       const linajePeleaMatch =
@@ -2036,12 +2153,16 @@ export default function TrabaPro() {
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
           {[
             {
-              label: "En Cuido",
-              active: state.estadoFilter.toLowerCase() === "cuido",
+              label: "En Entrenamiento",
+              color: "#2563eb",
+              active: getEstadoMeta(state.estadoFilter).value === "Entrenamiento" && state.estadoFilter !== "TODOS",
               onClick: () =>
                 setState((s) => ({
                   ...s,
-                  estadoFilter: s.estadoFilter.toLowerCase() === "cuido" ? "TODOS" : "Cuido",
+                  estadoFilter:
+                    getEstadoMeta(s.estadoFilter).value === "Entrenamiento" && s.estadoFilter !== "TODOS"
+                      ? "TODOS"
+                      : "Entrenamiento",
                 })),
             },
             {
@@ -2082,6 +2203,9 @@ export default function TrabaPro() {
               type="button"
               onClick={chip.onClick}
               style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
                 padding: "5px 10px",
                 borderRadius: 999,
                 border: chip.active ? "1px solid #3b82f6" : `1px solid ${border}`,
@@ -2092,7 +2216,18 @@ export default function TrabaPro() {
                 cursor: "pointer",
               }}
             >
-              {chip.label}
+              {chip.color && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: "50%",
+                    backgroundColor: chip.color,
+                  }}
+                />
+              )}
+              <span>{chip.label}</span>
             </button>
           ))}
 
@@ -2146,6 +2281,7 @@ export default function TrabaPro() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(225px, 1fr))", gap: 8, paddingTop: 2 }}>
               {filteredAves.slice(0, 6).map((ave) => {
                 const rec = getRecordSummary(ave.peleas);
+                const estMeta = getEstadoMeta(ave.estado);
                 return (
                   <div
                     key={ave.id}
@@ -2173,8 +2309,12 @@ export default function TrabaPro() {
                       <div style={{ fontWeight: 800, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         #{ave.placa} · {ave.nombre}
                       </div>
-                      <div style={{ fontSize: 11.5, color: muted }}>
-                        {ave.estado} · {ave.galpon} · {rec.textoCorto}
+                      <div style={{ fontSize: 11.5, color: muted, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 2 }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: text, fontWeight: 700 }}>
+                          <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: estMeta.color }} />
+                          {estMeta.label}
+                        </span>
+                        <span>· {ave.galpon} · {rec.textoCorto}</span>
                       </div>
                     </div>
                   </div>
@@ -2250,8 +2390,8 @@ export default function TrabaPro() {
       setState((s) => ({
         ...s,
         role: "cuido",
-        usuarioNombre: s.usuarioNombre || "Carlos (Cuido)",
-        activeRoleLabel: "Cuido (Código 482910)",
+        usuarioNombre: s.usuarioNombre || "Carlos (Entrenamiento)",
+        activeRoleLabel: "Entrenamiento (Código 482910)",
       }));
     } else if (clean === "915004") {
       setState((s) => ({
@@ -2320,7 +2460,7 @@ export default function TrabaPro() {
           nombre: editAveForm.nombre.trim() || `Ave #${cleanPlaca}`,
           plumaje: editAveForm.plumaje,
           sexo: editAveForm.sexo,
-          estado: editAveForm.estado,
+          estado: getEstadoMeta(editAveForm.estado).value,
           galpon: editAveForm.galpon,
           marcaje: Number(editAveForm.marcaje) || 0,
           anio: Number(editAveForm.anio) || a.anio,
@@ -2373,7 +2513,7 @@ export default function TrabaPro() {
       fechaNac: newAve.fechaNac || "",
       sinMarca: Boolean(newAve.sinMarca),
       marcaFisica: newAve.sinMarca ? "" : newAve.marcaFisica.trim(),
-      estado: newAve.estado || "Activo",
+      estado: getEstadoMeta(newAve.estado).value,
       galpon: newAve.ubicacion || "Galpón A",
       coliseoMarcaje: newAve.coliseoMarcaje || "",
       tipoMarcaje: newAve.tipoMarcaje || "",
@@ -2435,7 +2575,11 @@ export default function TrabaPro() {
       ...s,
       aves: s.aves.map((a) =>
         s.selectedIds.includes(a.id)
-          ? { ...a, galpon: bulkGalpon || a.galpon, estado: bulkEstado || a.estado }
+          ? {
+              ...a,
+              galpon: bulkGalpon || a.galpon,
+              estado: bulkEstado ? getEstadoMeta(bulkEstado).value : a.estado,
+            }
           : a
       ),
       selectedIds: [],
@@ -2894,7 +3038,7 @@ export default function TrabaPro() {
                     setState((s) => ({
                       ...s,
                       tab: "inventario",
-                      estadoFilter: "Cuido",
+                      estadoFilter: "Entrenamiento",
                     }))
                   }
                   style={{
@@ -2906,9 +3050,13 @@ export default function TrabaPro() {
                     fontWeight: 700,
                     fontSize: 13,
                     cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 7,
                   }}
                 >
-                  Gallos en Cuido ({dashboardReport.enCuidoCount})
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#2563eb" }} />
+                  <span>En Entrenamiento ({dashboardReport.enEntrenamientoCount})</span>
                 </button>
               </div>
             </section>
@@ -2925,8 +3073,11 @@ export default function TrabaPro() {
               </div>
 
               <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 14, padding: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase" }}>En Cuido Activo</div>
-                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#3b82f6" }}>{dashboardReport.enCuidoCount}</div>
+                <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#2563eb" }} />
+                  <span>En Entrenamiento</span>
+                </div>
+                <div style={{ fontSize: 28, fontWeight: 900, margin: "4px 0", color: "#2563eb" }}>{dashboardReport.enEntrenamientoCount}</div>
                 <div style={{ fontSize: 12, color: muted }}>
                   {dashboardReport.alertasPeso.length > 0 ? (
                     <span style={{ color: "#ef4444", fontWeight: 700 }}>
@@ -2969,8 +3120,9 @@ export default function TrabaPro() {
                 <div style={{ fontSize: 26, fontWeight: 900, margin: "4px 0" }}>
                   {showMontosDashboard ? formatMoneyTotal(dashboardReport.totalMontos) : "••••••"}
                 </div>
-                <div style={{ fontSize: 12, color: muted }}>
-                  Cría / Reproductores: <strong>{dashboardReport.reproductoresCount}</strong>
+                <div style={{ fontSize: 12, color: muted, display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "#8b5cf6" }} />
+                  <span>Cría: <strong>{dashboardReport.criasCount}</strong></span>
                 </div>
               </div>
             </section>
@@ -2993,8 +3145,20 @@ export default function TrabaPro() {
                       }
                       style={{ cursor: "pointer" }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 }}>
-                        <strong>{item.estado}</strong>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginBottom: 4 }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontWeight: 700 }}>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: "50%",
+                              backgroundColor: item.color,
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span>{item.label}</span>
+                        </span>
                         <span style={{ color: muted }}>
                           {item.count} aves ({item.pct}%)
                         </span>
@@ -3002,17 +3166,10 @@ export default function TrabaPro() {
                       <div style={{ height: 8, borderRadius: 999, background: surfaceBg, overflow: "hidden" }}>
                         <div
                           style={{
-                            width: `${Math.max(8, item.pct)}%`,
+                            width: `${item.count > 0 ? Math.max(8, item.pct) : 0}%`,
                             height: "100%",
                             borderRadius: 999,
-                            background:
-                              item.estado === "Cuido"
-                                ? "#2563eb"
-                                : item.estado === "Ganó"
-                                ? "#16a34a"
-                                : item.estado === "Descanso"
-                                ? "#d97706"
-                                : "#6366f1",
+                            background: item.color,
                           }}
                         />
                       </div>
@@ -3120,42 +3277,49 @@ export default function TrabaPro() {
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 10 }}>
-                {dashboardReport.topGallos.map(({ ave, rec, ultimoPeso }) => (
-                  <div
-                    key={ave.id}
-                    onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
-                    style={{
-                      padding: 12,
-                      borderRadius: 12,
-                      background: surfaceBg,
-                      border: `1px solid ${border}`,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <img
-                      src={getBirdImageSrc(ave)}
-                      alt={ave.nombre}
-                      onError={(e) => {
-                        e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                {dashboardReport.topGallos.map(({ ave, rec, ultimoPeso }) => {
+                  const estMeta = getEstadoMeta(ave.estado);
+                  return (
+                    <div
+                      key={ave.id}
+                      onClick={() => setState((s) => ({ ...s, activeAveId: ave.id, tab: "ficha" }))}
+                      style={{
+                        padding: 12,
+                        borderRadius: 12,
+                        background: surfaceBg,
+                        border: `1px solid ${border}`,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        cursor: "pointer",
                       }}
-                      style={{ width: 52, height: 52, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: cardBg, flexShrink: 0 }}
-                    />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 800, fontSize: 14 }}>
-                        #{ave.placa} · {ave.nombre}
-                      </div>
-                      <div style={{ fontSize: 12, color: muted }}>
-                        {ave.estado} · {ave.galpon}
-                      </div>
-                      <div style={{ fontSize: 12, marginTop: 3 }}>
-                        <strong>{rec.textoCorto}</strong> · Prom. <strong>{rec.promedio}</strong> · {formatPeso(ultimoPeso)}
+                    >
+                      <img
+                        src={getBirdImageSrc(ave)}
+                        alt={ave.nombre}
+                        onError={(e) => {
+                          e.currentTarget.src = makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
+                        }}
+                        style={{ width: 52, height: 52, borderRadius: 12, objectFit: "cover", border: `1px solid ${border}`, background: cardBg, flexShrink: 0 }}
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 800, fontSize: 14 }}>
+                          #{ave.placa} · {ave.nombre}
+                        </div>
+                        <div style={{ fontSize: 12, color: muted, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 2 }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: text, fontWeight: 700 }}>
+                            <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: estMeta.color }} />
+                            {estMeta.label}
+                          </span>
+                          <span>· {ave.galpon}</span>
+                        </div>
+                        <div style={{ fontSize: 12, marginTop: 3 }}>
+                          <strong>{rec.textoCorto}</strong> · Prom. <strong>{rec.promedio}</strong> · {formatPeso(ultimoPeso)}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -3175,12 +3339,11 @@ export default function TrabaPro() {
               </select>
               <select value={state.estadoFilter} onChange={(e) => setState((s) => ({ ...s, estadoFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
                 <option value="TODOS">Estado: Todos</option>
-                <option value="Activo">Activo</option>
-                <option value="Cuido">Cuido</option>
-                <option value="Ganó">Ganó</option>
-                <option value="Descanso">Descanso</option>
-                <option value="Cría">Cría</option>
-                <option value="Reproductor">Reproductor</option>
+                {ESTADOS_AVE.map((st) => (
+                  <option key={st.value} value={st.value}>
+                    ● {st.label}
+                  </option>
+                ))}
               </select>
               <select value={state.galponFilter} onChange={(e) => setState((s) => ({ ...s, galponFilter: e.target.value }))} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text }}>
                 <option value="TODOS">Galpón: Todos</option>
@@ -3221,9 +3384,11 @@ export default function TrabaPro() {
                 </select>
                 <select value={bulkEstado} onChange={(e) => setBulkEstado(e.target.value)} style={{ padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}>
                   <option value="">Mantener estado</option>
-                  <option value="Cuido">Cuido</option>
-                  <option value="Descanso">Descanso</option>
-                  <option value="Cría">Cría</option>
+                  {ESTADOS_AVE.map((st) => (
+                    <option key={st.value} value={st.value}>
+                      {st.label}
+                    </option>
+                  ))}
                 </select>
                 <button type="button" onClick={handleBulkMove} style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#2563eb", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
                   Mover aves
@@ -3309,8 +3474,8 @@ export default function TrabaPro() {
                         />
                       </div>
 
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                        <span>Estado: <strong>{ave.estado}</strong></span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 13 }}>
+                        <EstadoBadge estado={ave.estado} border={border} surfaceBg={surfaceBg} text={text} />
                         <span>{ave.galpon}</span>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: muted }}>
@@ -3368,8 +3533,11 @@ export default function TrabaPro() {
                     style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg }}
                   />
                   <div>
-                    <div style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</div>
-                    <div style={{ fontSize: 13, color: muted }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</span>
+                      <EstadoBadge estado={activeAve.estado} border={border} surfaceBg={surfaceBg} text={text} />
+                    </div>
+                    <div style={{ fontSize: 13, color: muted, marginTop: 4 }}>
                       {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
                     </div>
                   </div>
@@ -3502,12 +3670,11 @@ export default function TrabaPro() {
                         onChange={(e) => setEditAveForm((p) => ({ ...p, estado: e.target.value }))}
                         style={{ width: "100%", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                       >
-                        <option value="Activo">Activo</option>
-                        <option value="Cuido">Cuido</option>
-                        <option value="Ganó">Ganó</option>
-                        <option value="Descanso">Descanso</option>
-                        <option value="Cría">Cría</option>
-                        <option value="Reproductor">Reproductor</option>
+                        {ESTADOS_AVE.map((st) => (
+                          <option key={st.value} value={st.value}>
+                            ● {st.label}
+                          </option>
+                        ))}
                       </select>
                     </label>
                     <label style={{ fontSize: 12, color: muted }}>
@@ -3589,7 +3756,7 @@ export default function TrabaPro() {
 
             <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <strong>Cuido y Pesos (Lb · Oz · Décimas)</strong>
+                <strong>Entrenamiento y Pesos (Lb · Oz · Décimas)</strong>
                 {pesoAlerta1Oz && (
                   <span style={{ background: "#dc2626", color: "#fff", padding: "4px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700 }}>
                     Alerta: variación de {pesoAlerta1Oz} oz (&ge; 1 oz)
@@ -3908,7 +4075,7 @@ export default function TrabaPro() {
             </div>
 
             <div style={{ fontSize: 13, color: muted }}>
-              Códigos de acceso rápido: <strong>482910</strong> (Cuido) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro código (Administrador)
+              Códigos de acceso rápido: <strong>482910</strong> (Entrenamiento) · <strong>915004</strong> (Solo lectura) · <strong>770123</strong> (Personalizado) · Cualquier otro código (Administrador)
             </div>
             <form onSubmit={handleCodeUnlock} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <input
@@ -4340,11 +4507,11 @@ export default function TrabaPro() {
                     onChange={(e) => setNewAve((p) => ({ ...p, estado: e.target.value }))}
                     style={{ width: "100%", marginTop: 5, padding: "10px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text, fontSize: 13 }}
                   >
-                    <option value="Activo">Activo</option>
-                    <option value="Cuido">Cuido</option>
-                    <option value="Descanso">Descanso</option>
-                    <option value="Cría">Cría</option>
-                    <option value="Reproductor">Reproductor</option>
+                    {ESTADOS_AVE.map((st) => (
+                      <option key={st.value} value={st.value}>
+                        ● {st.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
 
