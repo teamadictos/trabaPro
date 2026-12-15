@@ -631,33 +631,33 @@ function PedigreeNodeCard({
   const placaValue = resolvedAve?.placa || aveIdFallback || "";
 
   const boxBackground = isCenter
-    ? "rgba(59, 130, 246, 0.14)"
+    ? "rgba(37, 99, 235, 0.14)"
     : useParentColor
     ? isFemaleRole
-      ? "#ff89c4"
-      : "#b3e5fc"
+      ? "#fbcfe8"
+      : "#bae6fd"
     : cardBg;
 
   const boxBorder = isCommonAncestor
-    ? "2px solid #f59e0b"
+    ? "2px solid #d97706"
     : isCenter
-    ? "1.5px solid #3b82f6"
+    ? "1.5px solid #2563eb"
     : useParentColor
-    ? `2px solid ${isFemaleRole ? "#ff2190" : "#64b5f6"}`
+    ? `2px solid ${isFemaleRole ? "#db2777" : "#0284c7"}`
     : `1px solid ${border}`;
 
   const boxTextColor = useParentColor
     ? isFemaleRole
-      ? "#2e061b"
-      : "#0d2b3e"
+      ? "#500724"
+      : "#082f49"
     : text;
 
   const labelColor = isCenter
-    ? "#60a5fa"
+    ? "#3b82f6"
     : useParentColor
     ? isFemaleRole
-      ? "#5c0d36"
-      : "#103a54"
+      ? "#831843"
+      : "#0369a1"
     : muted;
 
   const canClick = Boolean(resolvedAve);
@@ -669,29 +669,30 @@ function PedigreeNodeCard({
         background: boxBackground,
         border: boxBorder,
         color: boxTextColor,
-        borderRadius: 12,
-        padding: 10,
+        borderRadius: 14,
+        padding: 12,
         display: "flex",
         flexDirection: "column",
-        gap: 6,
+        gap: 8,
         cursor: canClick ? "pointer" : "default",
         minWidth: 0,
+        fontVariantNumeric: "tabular-nums",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-        <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", color: labelColor }}>
+        <span style={{ fontSize: 10.5, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.04em", color: labelColor }}>
           {roleLabel}
         </span>
         {isCommonAncestor && (
-          <span style={{ fontSize: 10, fontWeight: 800, padding: "1px 6px", borderRadius: 999, background: "#f59e0b", color: "#090d16" }}>
+          <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: "#f59e0b", color: "#090d16" }}>
             Linaje común
           </span>
         )}
       </div>
 
       {useParentColor ? (
-        <div style={{ padding: "8px 4px", textAlign: "center", display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ fontWeight: 900, fontSize: 16, letterSpacing: "0.02em" }}>
+        <div style={{ padding: "6px 4px", textAlign: "center", display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ fontWeight: 900, fontSize: 16 }}>
             {placaValue ? `#${placaValue}` : "Sin registro"}
           </div>
           {resolvedAve && (
@@ -703,13 +704,14 @@ function PedigreeNodeCard({
               }}
               style={{
                 alignSelf: "center",
-                padding: "4px 9px",
-                borderRadius: 7,
-                border: `1px solid ${isFemaleRole ? "#ff2190" : "#64b5f6"}`,
-                background: isFemaleRole ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 255, 255, 0.65)",
+                minHeight: 34,
+                padding: "5px 11px",
+                borderRadius: 8,
+                border: `1px solid ${isFemaleRole ? "#db2777" : "#0284c7"}`,
+                background: "rgba(255, 255, 255, 0.72)",
                 color: boxTextColor,
-                fontSize: 11,
-                fontWeight: 700,
+                fontSize: 11.5,
+                fontWeight: 800,
                 cursor: "pointer",
               }}
             >
@@ -718,28 +720,26 @@ function PedigreeNodeCard({
           )}
         </div>
       ) : resolvedAve ? (
-        <>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <img
-              src={getBirdImageSrc(resolvedAve)}
-              alt={resolvedAve.nombre}
-              onError={(e) => {
-                e.currentTarget.src = makeBirdSvgDataUrl(resolvedAve.plumaje, resolvedAve.sexo);
-              }}
-              style={{ width: 38, height: 38, borderRadius: 9, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
-            />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                #{resolvedAve.placa} · {resolvedAve.nombre}
-              </div>
-              <div style={{ fontSize: 11, color: muted }}>
-                {resolvedAve.plumaje} · {getRecordSummary(resolvedAve.peleas).textoCorto}
-              </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <img
+            src={getBirdImageSrc(resolvedAve)}
+            alt={resolvedAve.nombre}
+            onError={(e) => {
+              e.currentTarget.src = makeBirdSvgDataUrl(resolvedAve.plumaje, resolvedAve.sexo);
+            }}
+            style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover", border: `1px solid ${border}`, background: bg, flexShrink: 0 }}
+          />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              #{resolvedAve.placa} · {resolvedAve.nombre}
+            </div>
+            <div style={{ fontSize: 11.5, color: muted }}>
+              {resolvedAve.plumaje} · {getRecordSummary(resolvedAve.peleas).textoCorto}
             </div>
           </div>
-        </>
+        </div>
       ) : (
-        <div style={{ padding: "10px 4px", fontSize: 12, color: muted, textAlign: "center" }}>
+        <div style={{ padding: "8px 4px", fontSize: 12, color: muted, textAlign: "center" }}>
           Sin registro
         </div>
       )}
@@ -1041,6 +1041,7 @@ function ArbolGenealogicoInteractivo({
         </form>
       )}
 
+      {/* Rama de Padres */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
         <PedigreeNodeCard
           roleLabel="Padre"
@@ -1072,63 +1073,79 @@ function ArbolGenealogicoInteractivo({
         />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
-        <PedigreeNodeCard
-          roleLabel="Abuelo Paterno"
-          ave={abueloPaterno}
-          aveIdFallback={padre?.padreId}
-          avesMap={avesMap}
-          isCommonAncestor={commonIds.has(padre?.padreId)}
-          border={border}
-          cardBg={bg}
-          bg={cardBg}
-          text={text}
-          muted={muted}
-          onFocusAve={setFocusedId}
-          onOpenFicha={onSelectFicha}
-        />
-        <PedigreeNodeCard
-          roleLabel="Abuela Paterna"
-          ave={abuelaPaterna}
-          aveIdFallback={padre?.madreId}
-          avesMap={avesMap}
-          isCommonAncestor={commonIds.has(padre?.madreId)}
-          border={border}
-          cardBg={bg}
-          bg={cardBg}
-          text={text}
-          muted={muted}
-          onFocusAve={setFocusedId}
-          onOpenFicha={onSelectFicha}
-        />
-        <PedigreeNodeCard
-          roleLabel="Abuelo Materno"
-          ave={abueloMaterno}
-          aveIdFallback={madre?.padreId}
-          avesMap={avesMap}
-          isCommonAncestor={commonIds.has(madre?.padreId)}
-          border={border}
-          cardBg={bg}
-          bg={cardBg}
-          text={text}
-          muted={muted}
-          onFocusAve={setFocusedId}
-          onOpenFicha={onSelectFicha}
-        />
-        <PedigreeNodeCard
-          roleLabel="Abuela Materna"
-          ave={abuelaMaterna}
-          aveIdFallback={madre?.madreId}
-          avesMap={avesMap}
-          isCommonAncestor={commonIds.has(madre?.madreId)}
-          border={border}
-          cardBg={bg}
-          bg={cardBg}
-          text={text}
-          muted={muted}
-          onFocusAve={setFocusedId}
-          onOpenFicha={onSelectFicha}
-        />
+      {/* Abuelos agrupados por Rama Paterna y Rama Materna */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+        <div style={{ padding: 10, borderRadius: 12, background: bg, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            Rama Paterna · Abuelos
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <PedigreeNodeCard
+              roleLabel="Abuelo Paterno"
+              ave={abueloPaterno}
+              aveIdFallback={padre?.padreId}
+              avesMap={avesMap}
+              isCommonAncestor={commonIds.has(padre?.padreId)}
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+              onFocusAve={setFocusedId}
+              onOpenFicha={onSelectFicha}
+            />
+            <PedigreeNodeCard
+              roleLabel="Abuela Paterna"
+              ave={abuelaPaterna}
+              aveIdFallback={padre?.madreId}
+              avesMap={avesMap}
+              isCommonAncestor={commonIds.has(padre?.madreId)}
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+              onFocusAve={setFocusedId}
+              onOpenFicha={onSelectFicha}
+            />
+          </div>
+        </div>
+
+        <div style={{ padding: 10, borderRadius: 12, background: bg, border: `1px solid ${border}`, display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 800, color: muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            Rama Materna · Abuelos
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <PedigreeNodeCard
+              roleLabel="Abuelo Materno"
+              ave={abueloMaterno}
+              aveIdFallback={madre?.padreId}
+              avesMap={avesMap}
+              isCommonAncestor={commonIds.has(madre?.padreId)}
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+              onFocusAve={setFocusedId}
+              onOpenFicha={onSelectFicha}
+            />
+            <PedigreeNodeCard
+              roleLabel="Abuela Materna"
+              ave={abuelaMaterna}
+              aveIdFallback={madre?.madreId}
+              avesMap={avesMap}
+              isCommonAncestor={commonIds.has(madre?.madreId)}
+              border={border}
+              cardBg={cardBg}
+              bg={bg}
+              text={text}
+              muted={muted}
+              onFocusAve={setFocusedId}
+              onOpenFicha={onSelectFicha}
+            />
+          </div>
+        </div>
       </div>
 
       <PedigreeNodeCard roleLabel="Ave Seleccionada" ave={currentAve} avesMap={avesMap} isCenter border={border} cardBg={bg} bg={cardBg} text={text} muted={muted} onOpenFicha={onSelectFicha} />
@@ -3790,28 +3807,42 @@ export default function TrabaPro() {
                 )}
               </div>
 
-              <form onSubmit={handleSavePeso} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
+              <form onSubmit={handleSavePeso} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12, fontVariantNumeric: "tabular-nums" }}>
                 {[
                   { label: "Lb", key: "lb", min: 0, max: 10 },
                   { label: "Oz", key: "oz", min: 0, max: 15 },
                   { label: "Déc", key: "dec", min: 0, max: 9 },
                 ].map((unit) => (
-                  <div key={unit.key} style={{ display: "flex", alignItems: "center", gap: 6, background: surfaceBg, padding: "6px 10px", borderRadius: 8, border: `1px solid ${border}` }}>
-                    <span style={{ fontSize: 12, color: muted }}>{unit.label}</span>
+                  <div
+                    key={unit.key}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      background: surfaceBg,
+                      padding: "6px 10px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      minHeight: 44,
+                    }}
+                  >
+                    <span style={{ fontSize: 12, fontWeight: 700, color: muted }}>{unit.label}</span>
                     <button
                       type="button"
                       disabled={!canEdit}
+                      aria-label={`Disminuir ${unit.label}`}
                       onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.max(unit.min, Number(prev[unit.key]) - 1) }))}
-                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
+                      style={{ width: 34, height: 34, borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 800, fontSize: 16, cursor: "pointer" }}
                     >
                       -
                     </button>
-                    <strong style={{ minWidth: 18, textAlign: "center" }}>{cuidoForm[unit.key]}</strong>
+                    <strong style={{ minWidth: 20, textAlign: "center", fontSize: 15 }}>{cuidoForm[unit.key]}</strong>
                     <button
                       type="button"
                       disabled={!canEdit}
+                      aria-label={`Aumentar ${unit.label}`}
                       onClick={() => setCuidoForm((prev) => ({ ...prev, [unit.key]: Math.min(unit.max, Number(prev[unit.key]) + 1) }))}
-                      style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${border}`, background: cardBg, color: text, cursor: "pointer" }}
+                      style={{ width: 34, height: 34, borderRadius: 8, border: `1px solid ${border}`, background: cardBg, color: text, fontWeight: 800, fontSize: 16, cursor: "pointer" }}
                     >
                       +
                     </button>
@@ -3821,10 +3852,13 @@ export default function TrabaPro() {
                   value={cuidoForm.notaPeso}
                   onChange={(e) => setCuidoForm((prev) => ({ ...prev, notaPeso: e.target.value }))}
                   placeholder="Nota del pesaje..."
-                  style={{ flex: 1, minWidth: 150, padding: "8px 10px", borderRadius: 8, border: `1px solid ${border}`, background: surfaceBg, color: text }}
+                  style={{ flex: 1, minWidth: 160, minHeight: 44, padding: "8px 12px", borderRadius: 10, border: `1px solid ${border}`, background: surfaceBg, color: text }}
                 />
                 {canEdit && (
-                  <button type="submit" style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: "#16a34a", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                  <button
+                    type="submit"
+                    style={{ minHeight: 44, padding: "8px 16px", borderRadius: 10, border: "none", background: "#16a34a", color: "#fff", fontWeight: 800, cursor: "pointer" }}
+                  >
                     Guardar peso
                   </button>
                 )}
