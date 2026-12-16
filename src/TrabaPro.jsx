@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const STORAGE_KEY = "trabapro_state_v1";
 const LOGO_SRC = "/logo.png";
+const FEMALE_BOTTOM_BORDER = "3px solid #ec4899";
 
 const DEFAULT_AVE_PHOTOS = {
   "ave-109": "/aves/109.png",
@@ -267,6 +268,10 @@ const INITIAL_STATE = {
   showNewAveModal: false,
   showPeleaModal: false,
 };
+
+function isFemaleAve(ave) {
+  return ave?.sexo === "Gallina" || ave?.sexo === "Polla";
+}
 
 function getEstadoMeta(estado) {
   return (
@@ -644,6 +649,7 @@ function PedigreeNodeCard({
           : bird
           ? `1px solid ${border}`
           : `1px dashed ${border}`,
+        borderBottom: isFemaleAve(bird) ? FEMALE_BOTTOM_BORDER : undefined,
         background: cardBg,
         borderRadius: 14,
         padding: 12,
@@ -1451,6 +1457,7 @@ function ArbolGenealogicoInteractivo({
                   borderRadius: 10,
                   background: bg,
                   border: `1px solid ${border}`,
+                  borderBottom: isFemaleAve(child) ? FEMALE_BOTTOM_BORDER : undefined,
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 8,
@@ -1844,7 +1851,7 @@ export default function TrabaPro() {
   const dashboardReport = useMemo(() => {
     const totalAves = state.aves.length;
     const machosCount = state.aves.filter((a) => a.sexo === "Gallo" || a.sexo === "Pollo").length;
-    const hembrasCount = state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla").length;
+    const hembrasCount = state.aves.filter((a) => isFemaleAve(a)).length;
     const enEntrenamientoCount = state.aves.filter((a) => getEstadoMeta(a.estado).value === "Entrenamiento").length;
     const criasCount = state.aves.filter((a) => getEstadoMeta(a.estado).value === "Cría").length;
 
@@ -1943,7 +1950,7 @@ export default function TrabaPro() {
     [state.aves]
   );
   const hembrasDisponibles = useMemo(
-    () => state.aves.filter((a) => a.sexo === "Gallina" || a.sexo === "Polla"),
+    () => state.aves.filter((a) => isFemaleAve(a)),
     [state.aves]
   );
 
@@ -2602,6 +2609,7 @@ export default function TrabaPro() {
                       borderRadius: 12,
                       background: surfaceBg,
                       border: `1px solid ${border}`,
+                      borderBottom: isFemaleAve(ave) ? FEMALE_BOTTOM_BORDER : undefined,
                       display: "flex",
                       alignItems: "center",
                       gap: 10,
@@ -2655,6 +2663,7 @@ export default function TrabaPro() {
       activeDefaultPng &&
       String(activeAve.fotoUrl || activeAve.foto || "").trim() !== activeDefaultPng
   );
+  const isActiveFemale = isFemaleAve(activeAve);
 
   return (
     <div
@@ -3107,6 +3116,7 @@ export default function TrabaPro() {
                         borderRadius: 12,
                         background: surfaceBg,
                         border: `1px solid ${border}`,
+                        borderBottom: isFemaleAve(ave) ? FEMALE_BOTTOM_BORDER : undefined,
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
@@ -3164,6 +3174,7 @@ export default function TrabaPro() {
                         borderRadius: 14,
                         background: surfaceBg,
                         border: `1px solid ${border}`,
+                        borderBottom: isFemaleAve(ave) ? FEMALE_BOTTOM_BORDER : undefined,
                         display: "flex",
                         alignItems: "center",
                         gap: 12,
@@ -3337,12 +3348,14 @@ export default function TrabaPro() {
                 const lastPeso = ave.pesos?.[ave.pesos.length - 1];
                 const checked = state.selectedIds.includes(ave.id);
                 const birdImgSrc = getBirdImageSrc(ave);
+                const isFemale = isFemaleAve(ave);
                 return (
                   <div
                     key={ave.id}
                     style={{
                       background: cardBg,
                       border: checked ? "1.5px solid #2563eb" : `1px solid ${border}`,
+                      borderBottom: isFemale ? FEMALE_BOTTOM_BORDER : undefined,
                       borderRadius: 16,
                       padding: 16,
                       display: "flex",
@@ -3446,6 +3459,7 @@ export default function TrabaPro() {
               style={{
                 background: cardBg,
                 border: `1px solid ${border}`,
+                borderBottom: isActiveFemale ? FEMALE_BOTTOM_BORDER : undefined,
                 borderRadius: 16,
                 padding: isMobile ? 0 : 16,
                 overflow: "hidden",
@@ -4338,7 +4352,7 @@ export default function TrabaPro() {
                       </div>
                     </div>
 
-                    <div style={{ padding: 10, borderRadius: 10, background: cardBg, border: `1px solid ${border}` }}>
+                    <div style={{ padding: 10, borderRadius: 10, background: cardBg, border: `1px solid ${border}`, borderBottom: FEMALE_BOTTOM_BORDER }}>
                       <div style={{ color: muted, fontWeight: 700, fontSize: 11 }}>MADRE</div>
                       <div style={{ fontWeight: 800, marginTop: 3 }}>
                         #{cruceMadre.placa} · {cruceMadre.nombre}
@@ -4408,6 +4422,7 @@ export default function TrabaPro() {
                       borderRadius: 12,
                       background: surfaceBg,
                       border: `1px solid ${border}`,
+                      borderBottom: isFemaleAve(ave) ? FEMALE_BOTTOM_BORDER : undefined,
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
