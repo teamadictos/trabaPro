@@ -351,18 +351,24 @@ function makeBirdSvgDataUrl(plumaje = "Giro", sexo = "Gallo") {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
+function getDefaultPngForAve(ave) {
+  if (!ave) return "";
+  const cleanId = ave.id ? String(ave.id).trim() : "";
+  const cleanPlaca = ave.placa ? String(ave.placa).trim() : "";
+  if (cleanId && DEFAULT_AVE_PHOTOS[cleanId]) return DEFAULT_AVE_PHOTOS[cleanId];
+  if (cleanPlaca && DEFAULT_AVE_PHOTOS[cleanPlaca]) return DEFAULT_AVE_PHOTOS[cleanPlaca];
+  if (cleanPlaca) return `/aves/${cleanPlaca}.png`;
+  return "";
+}
+
 function getBirdImageSrc(ave) {
   if (!ave) return makeBirdSvgDataUrl("Giro", "Gallo");
   const customPhoto = ave.fotoUrl || ave.foto || ave.imagen || "";
   if (typeof customPhoto === "string" && customPhoto.trim().length > 0) {
     return customPhoto.trim();
   }
-  const byId = ave.id ? DEFAULT_AVE_PHOTOS[String(ave.id).trim()] : "";
-  if (byId) return byId;
-  const cleanPlaca = ave.placa ? String(ave.placa).trim() : "";
-  const byPlaca = cleanPlaca ? DEFAULT_AVE_PHOTOS[cleanPlaca] : "";
-  if (byPlaca) return byPlaca;
-  if (cleanPlaca) return `/aves/${cleanPlaca}.png`;
+  const defaultPng = getDefaultPngForAve(ave);
+  if (defaultPng) return defaultPng;
   return makeBirdSvgDataUrl(ave.plumaje, ave.sexo);
 }
 
@@ -1554,6 +1560,24 @@ export default function TrabaPro() {
     return INITIAL_STATE;
   });
 
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(max-width: 680px)").matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 680px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    if (mq.addEventListener) {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, []);
+
   const [logoError, setLogoError] = useState(false);
   const [showAdvancedUx, setShowAdvancedUx] = useState(false);
   const [showMoreInventoryFilters, setShowMoreInventoryFilters] = useState(false);
@@ -1967,6 +1991,25 @@ export default function TrabaPro() {
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleResetDefaultPngPhoto = () => {
+    if (!canEdit || !activeAve) return;
+    const targetAve = { ...activeAve, placa: editAveForm.placa || activeAve.placa };
+    const defaultPng = getDefaultPngForAve(targetAve) || makeBirdSvgDataUrl(editAveForm.plumaje, editAveForm.sexo);
+    setEditAveForm((p) => ({ ...p, fotoUrl: defaultPng }));
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) =>
+        a.id !== activeAve.id
+          ? a
+          : {
+              ...a,
+              fotoUrl: defaultPng,
+              foto: defaultPng,
+            }
+      ),
+    }));
   };
 
   const handleSaveAveEdit = (e) => {
@@ -2605,6 +2648,13 @@ export default function TrabaPro() {
       </section>
     );
   }
+
+  const activeDefaultPng = activeAve ? getDefaultPngForAve(activeAve) : "";
+  const hasNonDefaultPhoto = Boolean(
+    activeAve &&
+      activeDefaultPng &&
+      String(activeAve.fotoUrl || activeAve.foto || "").trim() !== activeDefaultPng
+  );
 
   return (
     <div
@@ -3392,58 +3442,186 @@ export default function TrabaPro() {
               </button>
             </div>
 
-            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <img
-                    src={getBirdImageSrc(activeAve)}
-                    alt={`Foto de ${activeAve.nombre}`}
-                    onError={(e) => {
-                      e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: 16,
+                padding: isMobile ? 0 : 16,
+                overflow: "hidden",
+              }}
+            >
+              {isMobile ? (
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      height: 270,
+                      background: surfaceBg,
+                      overflow: "hidden",
                     }}
-                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg, flexShrink: 0 }}
-                  />
-                  <div>
+                  >
+                    <img
+                      src={getBirdImageSrc(activeAve)}
+                      alt={`Foto de ${activeAve.nombre}`}
+                      onError={(e) => {
+                        e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+                      }}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        objectPosition: "50% 22%",
+                        display: "block",
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: "20%",
+                        background: `linear-gradient(to top, ${cardBg} 0%, transparent 100%)`,
+                        pointerEvents: "none",
+                      }}
+                    />
+                  </div>
+
+                  <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</span>
+                      <span style={{ fontSize: 21, fontWeight: 900, lineHeight: 1.15 }}>
+                        #{activeAve.placa} — {activeAve.nombre}
+                      </span>
                       <EstadoBadge estado={activeAve.estado} border={border} surfaceBg={surfaceBg} text={text} />
                     </div>
-                    <div style={{ fontSize: 13, color: muted, marginTop: 4 }}>
-                      {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
+
+                    <div style={{ fontSize: 13, color: muted }}>
+                      {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · {activeAve.galpon}
+                    </div>
+
+                    <div style={{ fontWeight: 800, fontSize: 14.5 }}>
+                      Récord {activeRecord.textoCorto} · Promedio {activeRecord.promedio}
+                    </div>
+
+                    {canEdit && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 4 }}>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingAve((v) => !v)}
+                          style={{
+                            minHeight: 40,
+                            padding: "8px 14px",
+                            borderRadius: 10,
+                            border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
+                            background: isEditingAve ? "#2563eb" : surfaceBg,
+                            color: isEditingAve ? "#fff" : text,
+                            fontWeight: 700,
+                            fontSize: 12.5,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {isEditingAve ? "Cerrar edición" : "Editar perfil / Foto"}
+                        </button>
+                        {hasNonDefaultPhoto && (
+                          <button
+                            type="button"
+                            onClick={handleResetDefaultPngPhoto}
+                            style={{
+                              minHeight: 40,
+                              padding: "8px 14px",
+                              borderRadius: 10,
+                              border: `1px solid ${border}`,
+                              background: surfaceBg,
+                              color: text,
+                              fontWeight: 700,
+                              fontSize: 12.5,
+                              cursor: "pointer",
+                            }}
+                          >
+                            Restablecer foto (.png)
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <img
+                      src={getBirdImageSrc(activeAve)}
+                      alt={`Foto de ${activeAve.nombre}`}
+                      onError={(e) => {
+                        e.currentTarget.src = makeBirdSvgDataUrl(activeAve.plumaje, activeAve.sexo);
+                      }}
+                      style={{ width: 68, height: 68, borderRadius: 14, objectFit: "cover", border: `1px solid ${border}`, background: surfaceBg, flexShrink: 0 }}
+                    />
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <span style={{ fontSize: 20, fontWeight: 800 }}>#{activeAve.placa} — {activeAve.nombre}</span>
+                        <EstadoBadge estado={activeAve.estado} border={border} surfaceBg={surfaceBg} text={text} />
+                      </div>
+                      <div style={{ fontSize: 13, color: muted, marginTop: 4 }}>
+                        {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · Castador: {activeAve.castador}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-                  <div style={{ fontWeight: 800, fontSize: 15, marginRight: 4 }}>
-                    Récord {activeRecord.textoCorto} · Promedio {activeRecord.promedio}
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                    <div style={{ fontWeight: 800, fontSize: 15, marginRight: 4 }}>
+                      Récord {activeRecord.textoCorto} · Promedio {activeRecord.promedio}
+                    </div>
+                    {canEdit && (
+                      <>
+                        {hasNonDefaultPhoto && (
+                          <button
+                            type="button"
+                            onClick={handleResetDefaultPngPhoto}
+                            style={{
+                              minHeight: 40,
+                              padding: "8px 13px",
+                              borderRadius: 10,
+                              border: `1px solid ${border}`,
+                              background: surfaceBg,
+                              color: text,
+                              fontWeight: 700,
+                              fontSize: 12.5,
+                              cursor: "pointer",
+                            }}
+                          >
+                            Restablecer foto (.png)
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingAve((v) => !v)}
+                          style={{
+                            minHeight: 40,
+                            padding: "8px 14px",
+                            borderRadius: 10,
+                            border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
+                            background: isEditingAve ? "#2563eb" : surfaceBg,
+                            color: isEditingAve ? "#fff" : text,
+                            fontWeight: 700,
+                            fontSize: 12.5,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {isEditingAve ? "Cerrar edición" : "Editar perfil / Foto"}
+                        </button>
+                      </>
+                    )}
                   </div>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingAve((v) => !v)}
-                      style={{
-                        minHeight: 40,
-                        padding: "8px 14px",
-                        borderRadius: 10,
-                        border: `1px solid ${isEditingAve ? "#2563eb" : border}`,
-                        background: isEditingAve ? "#2563eb" : surfaceBg,
-                        color: isEditingAve ? "#fff" : text,
-                        fontWeight: 700,
-                        fontSize: 12.5,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {isEditingAve ? "Cerrar edición" : "Editar perfil / Foto"}
-                    </button>
-                  )}
                 </div>
-              </div>
+              )}
 
               {isEditingAve && canEdit && (
                 <form
                   onSubmit={handleSaveAveEdit}
                   style={{
-                    marginTop: 14,
+                    margin: isMobile ? "0 16px 16px" : "14px 0 0",
                     padding: 14,
                     borderRadius: 12,
                     background: surfaceBg,
@@ -3453,7 +3631,29 @@ export default function TrabaPro() {
                     gap: 12,
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: 14 }}>Editar Perfil y Foto del Ave</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                    <strong style={{ fontSize: 14 }}>Editar Perfil y Foto del Ave</strong>
+                    {activeDefaultPng && (
+                      <button
+                        type="button"
+                        onClick={handleResetDefaultPngPhoto}
+                        style={{
+                          minHeight: 36,
+                          padding: "6px 12px",
+                          borderRadius: 8,
+                          border: `1px solid ${border}`,
+                          background: cardBg,
+                          color: text,
+                          fontWeight: 700,
+                          fontSize: 12,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Restablecer foto por defecto ({activeDefaultPng})
+                      </button>
+                    )}
+                  </div>
+
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: 12, borderRadius: 10, background: cardBg, border: `1px solid ${border}` }}>
                     <img
                       src={getBirdImageSrc({ ...activeAve, fotoUrl: editAveForm.fotoUrl, plumaje: editAveForm.plumaje, sexo: editAveForm.sexo })}
