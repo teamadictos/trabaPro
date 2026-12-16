@@ -4,6 +4,13 @@ const STORAGE_KEY = "trabapro_state_v1";
 const LOGO_SRC = "/logo.png";
 const FEMALE_BOTTOM_BORDER = "3px solid #ec4899";
 
+const SALUD_CATEGORIAS = [
+  { key: "vacunas", label: "Vacunas" },
+  { key: "vitamina", label: "Vitamina" },
+  { key: "tratamiento", label: "Tratamiento" },
+  { key: "desparasitante", label: "Desparasitante" },
+];
+
 const DEFAULT_AVE_PHOTOS = {
   "ave-109": "/aves/109.png",
   "ave-202": "/aves/202.png",
@@ -27,6 +34,38 @@ const ESTADOS_AVE = [
   { value: "Baja", label: "Baja", color: "#dc2626" },
 ];
 
+function createEmptySalud() {
+  return {
+    vacunas: { aplicado: false, fecha: "", detalle: "" },
+    vitamina: { aplicado: false, fecha: "", detalle: "" },
+    tratamiento: { aplicado: false, fecha: "", detalle: "" },
+    desparasitante: { aplicado: false, fecha: "", detalle: "" },
+  };
+}
+
+function normalizeSalud(rawSalud) {
+  const base = createEmptySalud();
+  if (!rawSalud || typeof rawSalud !== "object") return base;
+  const next = { ...base };
+  SALUD_CATEGORIAS.forEach(({ key }) => {
+    const item = rawSalud[key];
+    if (item && typeof item === "object") {
+      next[key] = {
+        aplicado: Boolean(item.aplicado),
+        fecha: item.fecha ? String(item.fecha) : "",
+        detalle: item.detalle ? String(item.detalle) : "",
+      };
+    } else if (typeof item === "boolean") {
+      next[key] = {
+        aplicado: item,
+        fecha: item ? "2026-12-01" : "",
+        detalle: "",
+      };
+    }
+  });
+  return next;
+}
+
 const INITIAL_AVES = [
   {
     id: "ave-641",
@@ -46,6 +85,12 @@ const INITIAL_AVES = [
     abuelaPaternaId: "ave-202",
     abueloMaternoId: "ave-109",
     abuelaMaternaId: "",
+    salud: {
+      vacunas: { aplicado: true, fecha: "2026-10-12", detalle: "Newcastle + Viruela" },
+      vitamina: { aplicado: true, fecha: "2026-12-04", detalle: "Complejo B + electrolitos" },
+      tratamiento: { aplicado: false, fecha: "", detalle: "" },
+      desparasitante: { aplicado: true, fecha: "2026-11-18", detalle: "Levamisol oral" },
+    },
     pesos: [
       { fecha: "2026-11-28", lb: 4, oz: 2, dec: 0, nota: "Inicio de cuido" },
       { fecha: "2026-12-05", lb: 4, oz: 1, dec: 5, nota: "Topón suave" },
@@ -96,6 +141,12 @@ const INITIAL_AVES = [
     abuelaPaternaId: "",
     abueloMaternoId: "",
     abuelaMaternaId: "",
+    salud: {
+      vacunas: { aplicado: true, fecha: "2026-09-20", detalle: "Refuerzo anual" },
+      vitamina: { aplicado: true, fecha: "2026-12-01", detalle: "Vitamina E + Selenio" },
+      tratamiento: { aplicado: false, fecha: "", detalle: "" },
+      desparasitante: { aplicado: true, fecha: "2026-11-10", detalle: "Ivermectina" },
+    },
     pesos: [{ fecha: "2026-12-01", lb: 4, oz: 5, dec: 0, nota: "Semental activo" }],
     peleas: [
       {
@@ -139,6 +190,12 @@ const INITIAL_AVES = [
     abuelaPaternaId: "",
     abueloMaternoId: "",
     abuelaMaternaId: "",
+    salud: {
+      vacunas: { aplicado: true, fecha: "2026-10-05", detalle: "Vacuna reproductora" },
+      vitamina: { aplicado: false, fecha: "", detalle: "" },
+      tratamiento: { aplicado: false, fecha: "", detalle: "" },
+      desparasitante: { aplicado: true, fecha: "2026-11-15", detalle: "Desparasitación preventiva" },
+    },
     pesos: [{ fecha: "2026-12-02", lb: 3, oz: 12, dec: 0, nota: "Postura estable" }],
     peleas: [],
     chat: [{ autor: "Don Tomás", hora: "09:00", texto: "Excelente línea materna de corte rápido." }],
@@ -161,6 +218,12 @@ const INITIAL_AVES = [
     abuelaPaternaId: "",
     abueloMaternoId: "",
     abuelaMaternaId: "",
+    salud: {
+      vacunas: { aplicado: true, fecha: "2026-08-14", detalle: "Esquema completo" },
+      vitamina: { aplicado: true, fecha: "2026-11-22", detalle: "Recuperación de pluma" },
+      tratamiento: { aplicado: true, fecha: "2026-11-24", detalle: "Pomada podal" },
+      desparasitante: { aplicado: false, fecha: "", detalle: "" },
+    },
     pesos: [{ fecha: "2026-11-20", lb: 4, oz: 4, dec: 0, nota: "Descanso post-temporada" }],
     peleas: [
       {
@@ -204,6 +267,7 @@ const INITIAL_AVES = [
     abuelaPaternaId: "",
     abueloMaternoId: "",
     abuelaMaternaId: "",
+    salud: createEmptySalud(),
     pesos: [{ fecha: "2026-11-25", lb: 3, oz: 10, dec: 0, nota: "Madre base" }],
     peleas: [],
     chat: [],
@@ -226,6 +290,12 @@ const INITIAL_AVES = [
     abuelaPaternaId: "",
     abueloMaternoId: "",
     abuelaMaternaId: "",
+    salud: {
+      vacunas: { aplicado: true, fecha: "2026-10-01", detalle: "Newcastle" },
+      vitamina: { aplicado: true, fecha: "2026-12-08", detalle: "Tónico vitamínico" },
+      tratamiento: { aplicado: false, fecha: "", detalle: "" },
+      desparasitante: { aplicado: true, fecha: "2026-11-12", detalle: "Albendazol" },
+    },
     pesos: [{ fecha: "2026-12-10", lb: 4, oz: 0, dec: 5, nota: "Trabajando velocidad" }],
     peleas: [
       {
@@ -919,7 +989,7 @@ function ArbolGenealogicoInteractivo({
     () =>
       aves.filter(
         (item) =>
-          item.id !== ave.id && (item.sexo === "Gallina" || item.sexo === "Polla")
+          item.id !== ave.id && isFemaleAve(item)
       ),
     [aves, ave.id]
   );
@@ -1556,6 +1626,7 @@ export default function TrabaPro() {
                 typeof a.fotoUrl === "string" && a.fotoUrl.trim().length > 0
                   ? a.fotoUrl.trim()
                   : fallbackPhoto,
+              salud: normalizeSalud(a.salud),
             };
           }
         );
@@ -1564,7 +1635,10 @@ export default function TrabaPro() {
     } catch {
       // ignore storage error
     }
-    return INITIAL_STATE;
+    return {
+      ...INITIAL_STATE,
+      aves: INITIAL_AVES.map((a) => ({ ...a, salud: normalizeSalud(a.salud) })),
+    };
   });
 
   const [isMobile, setIsMobile] = useState(() => {
@@ -1599,6 +1673,12 @@ export default function TrabaPro() {
   const [isEditingLineage, setIsEditingLineage] = useState(false);
   const [bulkGalpon, setBulkGalpon] = useState("Galpón A");
   const [bulkEstado, setBulkEstado] = useState("");
+
+  const [saludForm, setSaludForm] = useState(() => ({
+    categoria: "vacunas",
+    fecha: new Date().toISOString().slice(0, 10),
+    detalle: "",
+  }));
 
   const [cuidoForm, setCuidoForm] = useState({
     lb: 4,
@@ -1637,7 +1717,7 @@ export default function TrabaPro() {
     return m ? m.id : "";
   });
   const [cruceMadreId, setCruceMadreId] = useState(() => {
-    const h = state.aves.find((a) => a.sexo === "Gallina" || a.sexo === "Polla");
+    const h = state.aves.find((a) => isFemaleAve(a));
     return h ? h.id : "";
   });
 
@@ -1689,6 +1769,11 @@ export default function TrabaPro() {
     [state.aves, state.activeAveId]
   );
 
+  const activeSalud = useMemo(
+    () => (activeAve ? normalizeSalud(activeAve.salud) : createEmptySalud()),
+    [activeAve]
+  );
+
   const [editAveForm, setEditAveForm] = useState(() => ({
     placa: activeAve?.placa || "",
     nombre: activeAve?.nombre || "",
@@ -1721,9 +1806,68 @@ export default function TrabaPro() {
       oz: last ? Number(last.oz || 0) : 0,
       dec: last ? Number(last.dec || 0) : 0,
     }));
+    setSaludForm({
+      categoria: "vacunas",
+      fecha: new Date().toISOString().slice(0, 10),
+      detalle: "",
+    });
     setIsEditingAve(false);
     setIsEditingLineage(false);
   }, [activeAve]);
+
+  const handleSaveSaludRegistro = (e) => {
+    e.preventDefault();
+    if (!canEdit || !activeAve) return;
+    const catKey = saludForm.categoria || "vacunas";
+    const fechaVal = (saludForm.fecha || "").trim() || new Date().toISOString().slice(0, 10);
+    const detalleVal = (saludForm.detalle || "").trim();
+
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => {
+        if (a.id !== activeAve.id) return a;
+        const prevSalud = normalizeSalud(a.salud);
+        const prevCat = prevSalud[catKey] || { aplicado: false, fecha: "", detalle: "" };
+        return {
+          ...a,
+          salud: {
+            ...prevSalud,
+            [catKey]: {
+              aplicado: true,
+              fecha: fechaVal,
+              detalle: detalleVal || prevCat.detalle || "",
+            },
+          },
+        };
+      }),
+    }));
+    setSaludForm((prev) => ({ ...prev, detalle: "" }));
+  };
+
+  const handleToggleSaludCategoria = (catKey) => {
+    if (!canEdit || !activeAve) return;
+    const today = new Date().toISOString().slice(0, 10);
+    setState((s) => ({
+      ...s,
+      aves: s.aves.map((a) => {
+        if (a.id !== activeAve.id) return a;
+        const prevSalud = normalizeSalud(a.salud);
+        const currentItem = prevSalud[catKey] || { aplicado: false, fecha: "", detalle: "" };
+        const nextAplicado = !currentItem.aplicado;
+        return {
+          ...a,
+          salud: {
+            ...prevSalud,
+            [catKey]: {
+              ...currentItem,
+              aplicado: nextAplicado,
+              fecha: nextAplicado ? currentItem.fecha || today : "",
+            },
+          },
+        };
+      }),
+    }));
+  };
 
   const hasActiveSearchOrFilters =
     Boolean(state.search.trim()) ||
@@ -2179,6 +2323,7 @@ export default function TrabaPro() {
       abuelaPaternaId: "",
       abueloMaternoId: "",
       abuelaMaternaId: "",
+      salud: createEmptySalud(),
       pesos: [{ fecha: new Date().toISOString().slice(0, 10), lb: 4, oz: 0, dec: 0, nota: "Registro inicial" }],
       peleas: [],
       chat: [],
@@ -2664,6 +2809,9 @@ export default function TrabaPro() {
       String(activeAve.fotoUrl || activeAve.foto || "").trim() !== activeDefaultPng
   );
   const isActiveFemale = isFemaleAve(activeAve);
+  const saludCompletosCount = SALUD_CATEGORIAS.filter(
+    ({ key }) => Boolean(activeSalud[key]?.aplicado)
+  ).length;
 
   return (
     <div
@@ -3828,6 +3976,172 @@ export default function TrabaPro() {
                       Guardar cambios
                     </button>
                   </div>
+                </form>
+              )}
+            </div>
+
+            <div style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 16, padding: 16, fontVariantNumeric: "tabular-nums" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+                <strong>Registro de Salud</strong>
+                <span
+                  style={{
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    background: surfaceBg,
+                    border: `1px solid ${border}`,
+                    fontSize: 12,
+                    fontWeight: 800,
+                    color: saludCompletosCount === SALUD_CATEGORIAS.length ? "#16a34a" : text,
+                  }}
+                >
+                  {saludCompletosCount} de {SALUD_CATEGORIAS.length} al día
+                </span>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10, marginBottom: 14 }}>
+                {SALUD_CATEGORIAS.map((cat) => {
+                  const item = activeSalud[cat.key] || { aplicado: false, fecha: "", detalle: "" };
+                  const isOk = Boolean(item.aplicado);
+                  return (
+                    <div
+                      key={cat.key}
+                      style={{
+                        padding: 12,
+                        borderRadius: 12,
+                        background: surfaceBg,
+                        border: `1px solid ${isOk ? "rgba(22, 163, 74, 0.4)" : "rgba(220, 38, 38, 0.35)"}`,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontWeight: 800, fontSize: 14 }}>{cat.label}</span>
+                        <button
+                          type="button"
+                          disabled={!canEdit}
+                          onClick={() => handleToggleSaludCategoria(cat.key)}
+                          title={canEdit ? "Cambiar estado de registro" : "Solo lectura"}
+                          aria-label={`${cat.label}: ${isOk ? "Registrado (Check verde)" : "Sin registro (X roja)"}`}
+                          style={{
+                            minWidth: 34,
+                            minHeight: 34,
+                            width: 34,
+                            height: 34,
+                            borderRadius: 9,
+                            border: isOk ? "1px solid rgba(22, 163, 74, 0.5)" : "1px solid rgba(220, 38, 38, 0.5)",
+                            background: isOk ? "rgba(22, 163, 74, 0.16)" : "rgba(220, 38, 38, 0.16)",
+                            color: isOk ? "#16a34a" : "#dc2626",
+                            fontWeight: 900,
+                            fontSize: 15,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: canEdit ? "pointer" : "default",
+                            flexShrink: 0,
+                          }}
+                        >
+                          {isOk ? "✓" : "✕"}
+                        </button>
+                      </div>
+
+                      <div style={{ fontSize: 12, fontWeight: 700, color: isOk ? "#16a34a" : "#dc2626" }}>
+                        {isOk ? `Registrado${item.fecha ? ` · ${item.fecha}` : ""}` : "Sin registro"}
+                      </div>
+
+                      {item.detalle && (
+                        <div style={{ fontSize: 12, color: muted, lineHeight: 1.35 }}>
+                          {item.detalle}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {canEdit && (
+                <form
+                  onSubmit={handleSaveSaludRegistro}
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 10,
+                    alignItems: "center",
+                    paddingTop: 10,
+                    borderTop: `1px solid ${border}`,
+                  }}
+                >
+                  <select
+                    aria-label="Categoría de salud"
+                    value={saludForm.categoria}
+                    onChange={(e) => setSaludForm((p) => ({ ...p, categoria: e.target.value }))}
+                    style={{
+                      minHeight: 42,
+                      padding: "8px 12px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      background: surfaceBg,
+                      color: text,
+                      fontSize: 13,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {SALUD_CATEGORIAS.map((cat) => (
+                      <option key={cat.key} value={cat.key}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="date"
+                    aria-label="Fecha del registro de salud"
+                    value={saludForm.fecha}
+                    onChange={(e) => setSaludForm((p) => ({ ...p, fecha: e.target.value }))}
+                    style={{
+                      minHeight: 42,
+                      padding: "8px 12px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      background: surfaceBg,
+                      color: text,
+                      fontSize: 13,
+                    }}
+                  />
+
+                  <input
+                    value={saludForm.detalle}
+                    onChange={(e) => setSaludForm((p) => ({ ...p, detalle: e.target.value }))}
+                    placeholder="Producto, dosis o nota (opcional)..."
+                    style={{
+                      flex: 1,
+                      minWidth: 180,
+                      minHeight: 42,
+                      padding: "8px 12px",
+                      borderRadius: 10,
+                      border: `1px solid ${border}`,
+                      background: surfaceBg,
+                      color: text,
+                      fontSize: 13,
+                    }}
+                  />
+
+                  <button
+                    type="submit"
+                    style={{
+                      minHeight: 42,
+                      padding: "8px 16px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: "#16a34a",
+                      color: "#fff",
+                      fontWeight: 800,
+                      fontSize: 13,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Guardar registro
+                  </button>
                 </form>
               )}
             </div>
