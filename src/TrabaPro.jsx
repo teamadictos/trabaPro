@@ -2241,7 +2241,7 @@ export default function TrabaPro() {
       PLACA_NOMBRE: "Placa / Nombre",
       PLUMAJE_MARCA: "Plumaje / Marca",
       GALPON_CASTADOR: "Galpón / Castador",
-      LINAJE_PELEA: "Linaje / Pelea",
+      LINAJE_PELEA: "Padre / Madre / Pelea",
     };
 
     return (
@@ -3486,18 +3486,40 @@ export default function TrabaPro() {
                         height: "20%",
                         background: `linear-gradient(to top, ${cardBg} 0%, transparent 100%)`,
                         pointerEvents: "none",
+                        zIndex: 1,
                       }}
                     />
-                  </div>
-
-                  <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 21, fontWeight: 900, lineHeight: 1.15 }}>
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: 16,
+                        right: 16,
+                        bottom: 8,
+                        zIndex: 2,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 21,
+                          fontWeight: 900,
+                          lineHeight: 1.15,
+                          textShadow: isDark
+                            ? "0 2px 10px rgba(0, 0, 0, 0.72)"
+                            : "0 1px 8px rgba(255, 255, 255, 0.85)",
+                        }}
+                      >
                         #{activeAve.placa} — {activeAve.nombre}
                       </span>
                       <EstadoBadge estado={activeAve.estado} border={border} surfaceBg={surfaceBg} text={text} />
                     </div>
+                  </div>
 
+                  <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ fontSize: 13, color: muted }}>
                       {activeAve.sexo} · {activeAve.plumaje} · Marcaje {activeAve.marcaje} · {activeAve.galpon}
                     </div>
