@@ -3494,6 +3494,7 @@ export default function TrabaPro() {
               {filteredAves.map((ave) => {
                 const rec = getRecordSummary(ave.peleas);
                 const lastPeso = ave.pesos?.[ave.pesos.length - 1];
+                const salud = normalizeSalud(ave.salud);
                 const checked = state.selectedIds.includes(ave.id);
                 const birdImgSrc = getBirdImageSrc(ave);
                 const isFemale = isFemaleAve(ave);
@@ -3547,6 +3548,43 @@ export default function TrabaPro() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                       <EstadoBadge estado={ave.estado} border={border} surfaceBg={surfaceBg} text={text} />
                       <span style={{ fontSize: 13, fontWeight: 600, color: muted }}>{ave.galpon}</span>
+                    </div>
+
+                    <div
+                      aria-label="Resumen de salud"
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        gap: 6,
+                      }}
+                    >
+                      {SALUD_CATEGORIAS.map((cat) => {
+                        const isOk = Boolean(salud[cat.key]?.aplicado);
+                        const shortLabel = cat.label.slice(0, 3);
+                        return (
+                          <span
+                            key={cat.key}
+                            title={`${cat.label}: ${isOk ? "Registrado" : "Sin registro"}${salud[cat.key]?.fecha ? ` (${salud[cat.key].fecha})` : ""}`}
+                            aria-label={`${cat.label}: ${isOk ? "Registrado" : "Sin registro"}`}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 4,
+                              padding: "5px 6px",
+                              borderRadius: 8,
+                              fontSize: 11.5,
+                              fontWeight: 800,
+                              background: isOk ? "rgba(22, 163, 74, 0.14)" : "rgba(220, 38, 38, 0.14)",
+                              border: `1px solid ${isOk ? "rgba(22, 163, 74, 0.45)" : "rgba(220, 38, 38, 0.42)"}`,
+                              color: isOk ? "#16a34a" : "#dc2626",
+                            }}
+                          >
+                            <span>{shortLabel}</span>
+                            <span>{isOk ? "✓" : "✕"}</span>
+                          </span>
+                        );
+                      })}
                     </div>
 
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, paddingTop: 8, borderTop: `1px solid ${border}` }}>
